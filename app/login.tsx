@@ -54,7 +54,7 @@ export default function Login() {
           onIconPress={() => setShowPassword((show) => !show)}
         />
 
-        <TouchableOpacity style={styles.button} onPress={() => {router.replace(ROUTES.home)
+        <TouchableOpacity style={styles.button} onPress={() => {router.replace("/")
  }}>
           <Text style={styles.buttonText}>LOGIN</Text>
         </TouchableOpacity>

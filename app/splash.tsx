@@ -1,42 +1,48 @@
+import { SplashProps } from '@/.expo/types/screen';
 import COLORS from '@/constants/colors';
 import { useRouter } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet } from 'react-native';
 
-SplashScreen.preventAutoHideAsync();
-
-const Splash = () => {
+export const Splash: React.FC<SplashProps> = ({ onFinish }) => {
   const router = useRouter();
 
-  const scaleAnim = useRef(new Animated.Value(1.4)).current; 
+  const scaleAnim = useRef(new Animated.Value(1.4)).current;
   const textOpacity = useRef(new Animated.Value(0)).current;
+  const containerOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    Animated.sequence([
-      // Step 1: Scale down to final size (shrink)
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 3,
-        tension: 40,
-        useNativeDriver: true,
-      }),
-      // Step 2: Delay then fade in text
-      Animated.delay(300),
-      Animated.timing(textOpacity, {
-        toValue: 1,
-        duration: 600,
-        useNativeDriver: true,
-      }),
-      Animated.delay(800),
-    ]).start(async () => {
-      await SplashScreen.hideAsync();
-      router.replace("/onboarding");
+    Animated.timing(scaleAnim, {
+      toValue: 1,
+      duration: 1000,
+      easing: Easing.out(Easing.elastic(1.2)),
+      useNativeDriver: true,
+    }).start(() => {
+      setTimeout(() => {
+        Animated.timing(textOpacity, {
+          toValue: 1,
+          duration: 800,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }).start(() => {
+          Animated.timing(containerOpacity, {
+            toValue: 0,
+            duration: 500,
+            useNativeDriver: true,
+          }).start(() => {
+            if (onFinish) onFinish(); 
+            // Navigation logic is handled in RootLayout,
+            // but if you need to navigate early, you can use:
+            // const onboarded = false;
+    //  router.push(ROUTES.home)
+          });
+        });
+      }, 300);
     });
-  }, []);
+  }, [scaleAnim, textOpacity, containerOpacity, onFinish]);
 
   return (
-    <View style={styles.container}>
+    <Animated.View style={[styles.container, { opacity: containerOpacity }]}>
       <Animated.Image
         source={require('../assets/images/icon.png')}
         style={[styles.logo, { transform: [{ scale: scaleAnim }] }]}
@@ -45,7 +51,7 @@ const Splash = () => {
       <Animated.Text style={[styles.text, { opacity: textOpacity }]}>
         GRESSIO
       </Animated.Text>
-    </View>
+    </Animated.View>
   );
 };
 
@@ -59,14 +65,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    width: 160,
-    height: 160,
+    width: 200,
+    height: 200,
   },
   text: {
     marginTop: 20,
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: '700',
     color: COLORS.primary,
-    letterSpacing: 2,
+    letterSpacing: 3,
   },
 });

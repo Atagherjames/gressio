@@ -2,7 +2,6 @@ import ScreenWrapper from '@/components/ScreenWrapper';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Dimensions, Image, StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { ROUTES } from '../constants/routes';
 
 const { width, height } = Dimensions.get('window');
 
@@ -29,7 +28,7 @@ export default function Onboarding() {
     if (page < onboardingPages.length - 1) {
       setPage(page + 1);
     } else {
-      router.replace(ROUTES.login);
+      router.replace("/");
     }
   };
 
