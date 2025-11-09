@@ -1,0 +1,82 @@
+import ScreenWrapper from '@/components/ScreenWrapper';
+import COLORS from '@/constants/colors';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Prosetting from "../../../assets/images/icons/prosetting.svg";
+
+const exploreItems = [
+  { label: 'Profile', icon: 'person-outline', route: '/explore/profile' },
+  { label: 'Chat', icon: 'chatbubble-outline', route: '/explore/chat' },
+  { label: 'Notification', icon: 'notifications-outline', route: '/explore/notification' },
+  { label: 'Sleep Screen', icon: 'bed-outline', route: '/explore/sleep' },
+  { label: 'Opportunity', icon: 'briefcase-outline', route: '/explore/opportunity' },
+  { label: 'Task / Note', icon: 'document-text-outline', route: '/explore/task' },
+];
+
+const Index = () => {
+  const navigation = useNavigation();
+    const router = useRouter();
+
+
+  return (
+    <ScreenWrapper bg={COLORS.milky}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
+        </TouchableOpacity>
+        <View style={{ flex: 1 }} />
+        <TouchableOpacity>
+    <Prosetting height={30} width={30}/>
+        </TouchableOpacity>
+      </View>
+      <View style={styles.grid}>
+        {exploreItems.map((item) => (
+          <TouchableOpacity key={item.label} style={styles.card}    onPress={() => router.push('/explore/notification')}
+>
+            <Ionicons name={item.icon as any} size={28} color="#fff" style={{ marginBottom: 8 }} />
+            <Text style={styles.cardLabel}>{item.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </ScreenWrapper>
+  );
+};
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 18,
+    paddingBottom: 6,
+    backgroundColor: 'transparent',
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    padding: 18,
+    gap: 12,
+  },
+  card: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 10,
+    width: '30%',
+    aspectRatio: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 14,
+    elevation: 2,
+  },
+  cardLabel: {
+    color: '#fff',
+    fontSize: 14,
+    textAlign: 'center',
+    marginTop: 6,
+  },
+});
+
+export default Index;

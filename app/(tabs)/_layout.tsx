@@ -53,7 +53,7 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="explore"
+        name="explore/index"
         options={{
           title: 'EXPLORE',
           tabBarButton: (props: BottomTabBarButtonProps) => (
