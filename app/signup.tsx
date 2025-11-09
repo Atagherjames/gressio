@@ -9,7 +9,6 @@ import Google from "../assets/images/icons/google.svg";
 import Icon2 from "../assets/images/icons/icon2.svg";
 import { ROUTES } from '../constants/routes';
 
-
 const { width } = Dimensions.get('window');
 
 export default function SignUp() {
