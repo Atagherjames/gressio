@@ -7,6 +7,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Prosetting from "../../../assets/images/icons/prosetting.svg";
 
+// Define the explore items with literal types using "as const"
 const exploreItems = [
   { label: 'Profile', icon: 'person-outline', route: '/explore/profile' },
   { label: 'Chat', icon: 'chatbubble-outline', route: '/explore/chat' },
@@ -14,28 +15,33 @@ const exploreItems = [
   { label: 'Sleep Screen', icon: 'bed-outline', route: '/explore/sleep' },
   { label: 'Opportunity', icon: 'briefcase-outline', route: '/explore/opportunity' },
   { label: 'Task / Note', icon: 'document-text-outline', route: '/explore/task' },
-];
+] as const;
+
+type ExploreItem = typeof exploreItems[number]; 
 
 const Index = () => {
-  const navigation = useNavigation();
-    const router = useRouter();
-
+  const router = useRouter();
+  const navigation = useNavigation()
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }} />
         <TouchableOpacity>
-    <Prosetting height={30} width={30}/>
+          <Prosetting height={30} width={30} />
         </TouchableOpacity>
       </View>
+
       <View style={styles.grid}>
-        {exploreItems.map((item) => (
-          <TouchableOpacity key={item.label} style={styles.card}    onPress={() => router.push('/explore/notification')}
->
+        {exploreItems.map((item: ExploreItem) => (
+          <TouchableOpacity
+            key={item.label}
+            style={styles.card}
+            onPress={() => router.push(item.route)} 
+          >
             <Ionicons name={item.icon as any} size={28} color="#fff" style={{ marginBottom: 8 }} />
             <Text style={styles.cardLabel}>{item.label}</Text>
           </TouchableOpacity>

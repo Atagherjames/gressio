@@ -3,20 +3,21 @@ import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Bank from "../../../assets/images/icons/bank-card.svg";
+import Message from "../../../assets/images/icons/message.svg";
 
-// Example data
 const notifications = [
-  { icon: 'md-cart-outline', title: 'Successful purchase!', time: 'Just now', id: '1' },
-  { icon: 'md-ribbon-outline', title: 'Congratulations on completing the ...', time: 'Just now', id: '2' },
-  { icon: 'md-folder-open-outline', title: 'Your course has been updated, you ...', time: 'Just now', id: '3' },
-  { icon: 'md-school-outline', title: 'Congratulations, you have ...', time: 'Just now', id: '4' },
+  { type: 'bank', title: 'Successful purchase!', time: 'Just now', id: '1' },
+  { type: 'message', title: 'You received a message.', time: '10 mins ago', id: '2' },
+  { type: 'bank', title: 'Your invoice is ready.', time: '1 hour ago', id: '3' },
+  { type: 'message', title: 'Reminder: Your course has been updated.', time: 'Yesterday', id: '4' },
 ];
 
 const messages = [
-  { name: 'Bert Pullman', online: true, time: '04:32 pm', message: 'Congratulations on completing the first lesson, keep up the good work!', id: 'm1' },
+  { name: 'Bert Pullman', online: true, time: '04:32 pm', message: 'Congratulations on completing the first lesson, keep up the good work!', id: 'm1', image: require("../../../assets/images/pic.png") },
   { name: 'Daniel Lawson', online: true, time: '04:32 pm', message: 'Your course has been updated, you can check the new course in your study course.', id: 'm2' },
-  { name: 'Nguyen Shane', online: false, time: '12:00 am', message: 'Congratulations, you have completed your registration! Let\'s start your learning journey next.', id: 'm3' },
+  { name: 'Nguyen Shane', online: false, time: '12:00 am', message: 'Congratulations, you have completed your registration! Let\'s start your learning journey next.', id: 'm3', image: require("../../../assets/images/pic.png") },
 ];
 
 const Index = () => {
@@ -51,11 +52,18 @@ const Index = () => {
           renderItem={({item}) => (
             <View style={styles.notificationCard}>
               <View style={styles.notificationIconWrap}>
-                <Ionicons name={item.icon as any} size={22} color={COLORS.primary} />
+                {item.type === 'bank' ? (
+                  <Bank height={20} width={20} />
+                ) : (
+                  <Message height={20} width={20} />
+                )}
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.notificationTitle} numberOfLines={1}>{item.title}</Text>
-                <Text style={styles.notificationTime}>{item.time}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2 }}>
+                  <Ionicons name="time-outline" size={16} color={COLORS.grey} style={{ marginRight: 4 }} />
+                  <Text style={styles.notificationTime}>{item.time}</Text>
+                </View>
               </View>
             </View>
           )}
@@ -72,8 +80,20 @@ const Index = () => {
                 <View style={[styles.avatar, item.online && styles.online]} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.messageTitle}>{item.name} <Text style={styles.messageStatus}>{item.online ? 'Online' : 'Offline'}</Text></Text>
+                {/* Title */}
+                <Text style={styles.messageTitle}>{item.name}</Text>
+                {/* Online status below the title */}
+                <Text style={styles.messageStatus}>{item.online ? 'Online' : 'Offline'}</Text>
+                {/* Message Text */}
                 <Text style={styles.messageText}>{item.message}</Text>
+                {/* Full-width image */}
+                {item.image && (
+                  <Image
+                    source={item.image}
+                    style={styles.messageImage}
+                    resizeMode="cover"
+                  />
+                )}
               </View>
               <Text style={styles.messageTime}>{item.time}</Text>
             </View>
@@ -130,7 +150,7 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingHorizontal: 14,
-    paddingBottom: 50,
+    paddingBottom: 100,
   },
   notificationCard: {
     flexDirection: 'row',
@@ -201,12 +221,19 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     fontSize: 12,
     color: '#3FCF4C',
+    marginBottom: 2,
   },
   messageText: {
     fontSize: 13,
     color: COLORS.grey,
     marginBottom: 6,
     marginTop: 2,
+  },
+  messageImage: {
+    alignSelf: 'stretch',
+    aspectRatio: 1.6,
+    borderRadius: 6,
+    marginTop: 6,
   },
   messageTime: {
     fontSize: 12,
