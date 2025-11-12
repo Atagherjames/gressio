@@ -41,7 +41,7 @@ const CustomTabButton: React.FC<CustomTabButtonProps> = (props) => {
 
 const styles = StyleSheet.create({
   container: {
-    height: 82, // Match the tab bar height for perfect vertical alignment
+    height: 82, 
     minWidth: 64,
     alignItems: 'center',
     justifyContent: 'center',
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   innerWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4, // spacing between icon and label
+    gap: 4, 
   },
   iconCircle: {
     width: 44,

@@ -1,60 +1,155 @@
+import ProfileClips from '@/components/ProfileClip';
+import ProfileHeader from '@/components/ProfileHeader';
+import ProfilePosts from '@/components/ProfilePost';
+import ProfileTabs from '@/components/ProfileTabs';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import COLORS from '@/constants/colors';
-import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+const TABS = ['ALL', 'POST', 'CLIP', 'SAVED'];
 
-const Index = () => {
-  const navigation = useNavigation();
+const profileData = {
+  username: 'JOHNSON SARAH',
+  bio: 'Bio',
+  followers: 267,
+  following: 26700,
+  likes: 206700,
+  profilePic: require('@/assets/images/profile.png'),
+  clips: [
+    { id: '1', image: require('@/assets/images/podtwo.png') },
+    { id: '2', image: require('@/assets/images/podone.png') },
+    { id: '3', image: require('@/assets/images/podthree.png') },
+    { id: '4', image: require('@/assets/images/profile.png') }
+  ],
+  posts: [
+    {
+      id: '1',
+      profileImg: require('@/assets/images/profile.png'),
+      username: 'JOHNSON SARAH',
+      handle: '@rahson',
+      text: 'Lorem ipsum id aenean aliquet lectus mi eu augue ut volutpat...',
+      images: [
+        require('@/assets/images/podtwo.png'),
+        require('@/assets/images/podtwo.png'),
+        require('@/assets/images/podtwo.png'),
+        require('@/assets/images/podtwo.png'),
+      ],
+    },
+    {
+      id: '2',
+      profileImg: require('@/assets/images/profile.png'),
+      username: 'JOHNSON SARAH',
+      handle: '@rahson',
+      text: 'Another example post with different text and images...',
+      images: [
+        require('@/assets/images/podtwo.png'),
+        require('@/assets/images/podtwo.png'),
+      ],
+    }
+  ],
+  saved: [
+    {
+      id: 's1',
+      profileImg: require('@/assets/images/profile.png'),
+      username: 'JOHNSON SARAH',
+      handle: '@rahson',
+      text: 'This is a saved post example, just like normal posts.',
+      images: [
+        require('@/assets/images/podone.png'),
+        require('@/assets/images/podthree.png'),
+      ],
+    },
+    {
+      id: 's2',
+      profileImg: require('@/assets/images/profile.png'),
+      username: 'JOHNSON SARAH',
+      handle: '@rahson',
+      text: 'Another saved post, for testing.',
+      images: [
+        require('@/assets/images/podthree.png')
+      ],
+    }
+  ]
+};
+
+const ProfileScreen: React.FC = () => {
+  const [activeTab, setActiveTab] = useState(TABS[0]);
 
   return (
-    <ScreenWrapper bg={COLORS.milky}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
-        </TouchableOpacity>
-        <View style={{ flex: 1 }} />
-  
+    <ScreenWrapper bg={COLORS.primary}>
+      {/* Profile header is now fixed */}
+      <View style={styles.profileCard}>
+        <ProfileHeader {...profileData} />
       </View>
-      <Text style={styles.screenTitle}>Profile</Text>
-      {/* Main chat content goes here */}
-      <View style={styles.placeholder}>
-        <Text style={styles.placeholderText}>This is the Profile screen.</Text>
+      <View style={styles.milkySection}>
+        <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} tabs={TABS} />
+        {activeTab === 'ALL' ? (
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1 }}
+            showsVerticalScrollIndicator={false}
+          >
+            <ProfileClips clips={profileData.clips} />
+            <ProfilePosts posts={profileData.posts} />
+          </ScrollView>
+        ) : activeTab === 'CLIP' ? (
+          <ProfileClips clips={profileData.clips} grid />
+        ) : activeTab === 'POST' ? (
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1 }}
+            showsVerticalScrollIndicator={false}
+          >
+            <ProfilePosts posts={profileData.posts} />
+          </ScrollView>
+        ) : activeTab === 'SAVED' ? (
+          profileData.saved && profileData.saved.length > 0 ? (
+            <ScrollView
+              contentContainerStyle={{ flexGrow: 1 }}
+              showsVerticalScrollIndicator={false}
+            >
+              <ProfilePosts posts={profileData.saved} />
+            </ScrollView>
+          ) : (
+            <View style={{ paddingVertical: 40 }}>
+              <Text style={{ color: COLORS.grey, fontSize: 16, textAlign: "center" }}>No saved posts</Text>
+            </View>
+          )
+        ) : null}
       </View>
     </ScreenWrapper>
   );
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
+  profileCard: {
+    backgroundColor: COLORS.primary,
+    borderBottomLeftRadius: 14, 
+    borderBottomRightRadius: 14, 
     paddingTop: 18,
-    paddingBottom: 6,
-    backgroundColor: 'transparent',
+    paddingBottom: 18,
+    zIndex: 2,
   },
-  screenTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: COLORS.primary,
-    marginLeft: 18,
-    marginTop: 5,
-    marginBottom: 12,
-  },
-  placeholder: {
+  milkySection: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  placeholderText: {
-    fontSize: 16,
-    color: COLORS.grey,
-    marginTop: 20,
-    fontWeight: '500',
+    backgroundColor: COLORS.milky,
+    marginTop: -3, 
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+    zIndex: 1,
+    minHeight: '87%',
   },
 });
 
-export default Index;
+export default ProfileScreen;
+
+
+
+
+
+
+
+
+
+
+
+

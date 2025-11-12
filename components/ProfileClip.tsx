@@ -1,0 +1,81 @@
+import { ProfileClipsProps } from '@/.expo/types/screen';
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { Dimensions, FlatList, Image, StyleSheet, View } from 'react-native';
+
+const { width } = Dimensions.get('window');
+const GRID_SIZE = (width - 40) / 3; 
+
+type Props = ProfileClipsProps & {
+  grid?: boolean;
+};
+
+const ProfileClips: React.FC<Props> = ({ clips, grid }) => (
+  <FlatList
+    data={clips}
+    horizontal={!grid}
+    numColumns={grid ? 3 : 1}
+    showsHorizontalScrollIndicator={false}
+    keyExtractor={item => item.id}
+    key={grid ? "grid" : "row"} 
+    contentContainerStyle={grid ? styles.gridContainer : styles.container}
+    renderItem={({ item }) =>
+      grid ? (
+        <View style={styles.gridBox}>
+          <Image source={item.image} style={styles.gridImage} />
+          <View style={styles.overlay}>
+            <Ionicons name="play-circle" size={30} color="white" style={styles.playIcon} />
+          </View>
+        </View>
+      ) : (
+        <View style={styles.clipBox}>
+          <Image source={item.image} style={styles.clipImage} />
+          <View style={styles.overlay}>
+            <Ionicons name="play-circle" size={38} color="white" style={styles.playIcon} />
+          </View>
+        </View>
+      )
+    }
+  />
+);
+
+const styles = StyleSheet.create({
+  container: { paddingHorizontal: 8 },
+  clipBox: {
+    overflow: 'hidden',
+    marginRight: 9,
+    backgroundColor: '#333',
+    width: 110,
+    height: 135,
+    position: 'relative',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  clipImage: { width: 110, height: 135 },
+  gridContainer: { paddingHorizontal: 12, marginTop: 10 },
+  gridBox: {
+    width: GRID_SIZE,
+    height: GRID_SIZE,
+    margin: 4,
+    backgroundColor: '#333',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  gridImage: {
+    width: GRID_SIZE,
+    height: GRID_SIZE,
+    resizeMode: 'cover'
+  },
+  overlay: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.1)',
+  },
+  playIcon: {
+    opacity: 0.91,
+  },
+});
+
+export default ProfileClips;
