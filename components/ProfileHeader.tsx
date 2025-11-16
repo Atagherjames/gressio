@@ -1,13 +1,9 @@
 import { ProfileHeaderProps } from "@/.expo/types/screen";
 import Bio from "@/assets/images/icons/bio.svg";
-import Hamburger from "@/assets/images/icons/hamburger.svg";
 import COLORS from '@/constants/colors';
 import { formatStat } from '@/hooks/function';
-import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
 
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   username,
@@ -17,19 +13,8 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   likes,
   profilePic,
 }) => {
-  const navigation = useNavigation();
-
   return (
     <View style={styles.container}>
-      <View style={styles.headerRow}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={22} color={COLORS.white} />
-        </TouchableOpacity>
-        <View style={{ flex: 1 }} />
-        <TouchableOpacity>
-          <Hamburger width={24} height={24} />
-        </TouchableOpacity>
-      </View>
       <Image source={profilePic} style={styles.avatar} />
       <Text style={styles.username}>{username}</Text>
       <View style={styles.bioRow}>
@@ -63,13 +48,20 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', marginBottom: 10, marginTop: 8 },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  container: {
     width: '100%',
-    paddingHorizontal: 14,
-    marginBottom: 4,
+    backgroundColor: COLORS.primary,
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    paddingTop: 12,
+    paddingBottom: 24,
+    alignItems: 'center',
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 4,
+    marginBottom: 8
   },
   avatar: { width: 74, height: 74, borderRadius: 37, marginBottom: 6 },
   username: { color: COLORS.white, fontSize: 17, fontWeight: '700' },

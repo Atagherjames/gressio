@@ -3,11 +3,14 @@ import ProfileHeader from '@/components/ProfileHeader';
 import ProfilePosts from '@/components/ProfilePost';
 import ProfileTabs from '@/components/ProfileTabs';
 import ScreenWrapper from '@/components/ScreenWrapper';
+import ProfileHeaderRow from '@/components/ui/ProfileHeaderRow';
 import COLORS from '@/constants/colors';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const TABS = ['ALL', 'POST', 'CLIP', 'SAVED'];
+const HEADER_ROW_HEIGHT = 44;
 
 const profileData = {
   username: 'JOHNSON SARAH',
@@ -75,81 +78,73 @@ const profileData = {
 
 const ProfileScreen: React.FC = () => {
   const [activeTab, setActiveTab] = useState(TABS[0]);
+  const insets = useSafeAreaInsets();
+
+  const TAB_BAR_HEIGHT = 90 + (Platform.OS === 'ios' ? 20 : 10) + insets.bottom;
 
   return (
-    <ScreenWrapper bg={COLORS.primary}>
-      {/* Profile header is now fixed */}
-      <View style={styles.profileCard}>
-        <ProfileHeader {...profileData} />
-      </View>
-      <View style={styles.milkySection}>
-        <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} tabs={TABS} />
-        {activeTab === 'ALL' ? (
-          <ScrollView
-            contentContainerStyle={{ flexGrow: 1 }}
-            showsVerticalScrollIndicator={false}
-          >
-            <ProfileClips clips={profileData.clips} />
+    <ScreenWrapper bg={COLORS.milky}>
+      <SafeAreaView style={{ flex: 1 }}>
+        {/* Fixed header row: back + hamburger */}
+        
+          <ProfileHeaderRow />
+      
+        {/* Scrollable profile content */}
+        <ScrollView
+          style={{ backgroundColor: COLORS.milky }}
+          contentContainerStyle={{
+            paddingBottom: TAB_BAR_HEIGHT,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* The visible ProfileHeader section (avatar, bio, stats, buttons) */}
+          <ProfileHeader
+            username={profileData.username}
+            bio={profileData.bio}
+            followers={profileData.followers}
+            following={profileData.following}
+            likes={profileData.likes}
+            profilePic={profileData.profilePic}
+          />
+
+          <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} tabs={TABS} />
+
+          {activeTab === 'ALL' ? (
+            <>
+              <ProfileClips clips={profileData.clips} />
+              <ProfilePosts posts={profileData.posts} />
+            </>
+          ) : activeTab === 'CLIP' ? (
+            <ProfileClips clips={profileData.clips} grid />
+          ) : activeTab === 'POST' ? (
             <ProfilePosts posts={profileData.posts} />
-          </ScrollView>
-        ) : activeTab === 'CLIP' ? (
-          <ProfileClips clips={profileData.clips} grid />
-        ) : activeTab === 'POST' ? (
-          <ScrollView
-            contentContainerStyle={{ flexGrow: 1 }}
-            showsVerticalScrollIndicator={false}
-          >
-            <ProfilePosts posts={profileData.posts} />
-          </ScrollView>
-        ) : activeTab === 'SAVED' ? (
-          profileData.saved && profileData.saved.length > 0 ? (
-            <ScrollView
-              contentContainerStyle={{ flexGrow: 1 }}
-              showsVerticalScrollIndicator={false}
-            >
+          ) : activeTab === 'SAVED' ? (
+            profileData.saved && profileData.saved.length > 0 ? (
               <ProfilePosts posts={profileData.saved} />
-            </ScrollView>
-          ) : (
-            <View style={{ paddingVertical: 40 }}>
-              <Text style={{ color: COLORS.grey, fontSize: 16, textAlign: "center" }}>No saved posts</Text>
-            </View>
-          )
-        ) : null}
-      </View>
+            ) : (
+              <View style={{ paddingVertical: 40 }}>
+                <Text style={{ color: COLORS.grey, fontSize: 16, textAlign: 'center' }}>
+                  No saved posts
+                </Text>
+              </View>
+            )
+          ) : null}
+        </ScrollView>
+      </SafeAreaView>
     </ScreenWrapper>
   );
 };
 
 const styles = StyleSheet.create({
-  profileCard: {
+  fixedHeaderRow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: HEADER_ROW_HEIGHT,
+    zIndex: 30,
     backgroundColor: COLORS.primary,
-    borderBottomLeftRadius: 14, 
-    borderBottomRightRadius: 14, 
-    paddingTop: 18,
-    paddingBottom: 18,
-    zIndex: 2,
-  },
-  milkySection: {
-    flex: 1,
-    backgroundColor: COLORS.milky,
-    marginTop: -3, 
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 0,
-    zIndex: 1,
-    minHeight: '87%',
   },
 });
 
 export default ProfileScreen;
-
-
-
-
-
-
-
-
-
-
-
-

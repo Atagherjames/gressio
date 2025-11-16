@@ -16,8 +16,7 @@ export default function ScreenWrapper({
     <SafeAreaView
       style={[
         styles.container,
-        style,
-        { backgroundColor: statusBarBg || COLORS.primary },
+        style
       ]}
       edges={['top', 'bottom', 'left', 'right']}
     >
