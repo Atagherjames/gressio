@@ -3,7 +3,7 @@ import { CustomTabButtonProps } from '@/.expo/types/screen';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-const ICON_SIZE = 24;
+const ICON_SIZE = 22;
 
 const CustomTabButton: React.FC<CustomTabButtonProps> = (props) => {
   const { icon: IconComponent, title, onPress, accessibilityState } = props;
@@ -41,7 +41,7 @@ const CustomTabButton: React.FC<CustomTabButtonProps> = (props) => {
 
 const styles = StyleSheet.create({
   container: {
-    height: 82, 
+    height: 70, 
     minWidth: 64,
     alignItems: 'center',
     justifyContent: 'center',
@@ -52,15 +52,15 @@ const styles = StyleSheet.create({
     gap: 4, 
   },
   iconCircle: {
-    width: 44,
-    height: 44,
+    width: 35,
+    height: 35,
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 10,
+    fontWeight: '700',
     letterSpacing: 0.6,
     textAlign: 'center',
     color: '#fff',

@@ -31,7 +31,7 @@ const BUTTONS = [
 export default function Dashboard() {
   const router = useRouter();
   return (
-    <ScreenWrapper bg={COLORS.milky}>
+    <ScreenWrapper bg={COLORS.milky}   statusBarBg={COLORS.primary}>
       {/* Header */}
       <View style={styles.headerBar}>
         <TouchableOpacity

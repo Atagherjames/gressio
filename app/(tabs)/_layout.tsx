@@ -1,4 +1,3 @@
-
 import CustomTabButton from '@/components/CustomTabButton';
 import ExploreIcon from '@/components/icons/Explore';
 import HomeIcon from '@/components/icons/Home';
@@ -10,9 +9,30 @@ import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+// Custom tab bar background
 function CustomTabBarBackground() {
   return <View style={styles.tabBarBg} />;
 }
+
+const styles = StyleSheet.create({
+  tabBarBg: {
+    flex: 1,
+    marginLeft: 10,
+    marginRight: 10,
+    backgroundColor: '#111827',
+    borderRadius: 20,
+  },
+  tabBarStyle: {
+    backgroundColor: 'transparent', 
+    borderTopWidth: 0,              
+    elevation: 0,                 
+    shadowOpacity: 0,              
+    position: 'absolute',          
+    height: 70,                   
+    left: 0,                        
+    right: 0,
+  },
+});
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -22,7 +42,7 @@ export default function TabLayout() {
       screenOptions={{
         tabBarShowLabel: false,
         tabBarStyle: [
-          styles.tabBar,
+          styles.tabBarStyle,
           { bottom: insets.bottom + (Platform.OS === 'ios' ? 20 : 10) },
         ],
         tabBarBackground: CustomTabBarBackground,
@@ -68,30 +88,3 @@ export default function TabLayout() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  tabBar: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    height: 82,
-    backgroundColor: '#232742',
-    borderRadius: 40,
-    elevation: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'flex-start', 
-    justifyContent: 'space-around', 
-    borderTopWidth: 0,
-    overflow: 'visible',
-    zIndex: 20,
-  },
-  tabBarBg: {
-    flex: 1,
-    backgroundColor: '#232742',
-    borderRadius: 40,
-  },
-});

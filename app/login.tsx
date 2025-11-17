@@ -19,7 +19,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <ScreenWrapper style={styles.container}>
+    <ScreenWrapper style={styles.container} statusBarBg={COLORS.primary}>
       <View style={styles.header}>
         <Image
           source={require('../assets/images/icon.png')}

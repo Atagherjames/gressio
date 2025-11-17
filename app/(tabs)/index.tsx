@@ -30,7 +30,7 @@ const BUTTONS = [
 export default function Dashboard() {
   const router = useRouter();
   return (
-    <ScreenWrapper bg={COLORS.milky} style={{ flex: 1 }}>
+    <ScreenWrapper bg={COLORS.milky} style={{ flex: 1 }} statusBarBg={COLORS.primary}>
       <View style={{ flex: 1 }}>
         {/* Header */}
         <View style={styles.headerBar}>

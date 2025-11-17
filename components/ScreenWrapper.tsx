@@ -12,17 +12,22 @@ export default function ScreenWrapper({
   bg,
   style,
 }: ScreenWrapperProps) {
+  
+  const statusBarBackground = statusBarBg || COLORS.primary;
+
   return (
     <SafeAreaView
       style={[
         styles.container,
+        { backgroundColor: statusBarBackground },
         style
       ]}
       edges={['top', 'bottom', 'left', 'right']}
     >
       <StatusBar
-        style={statusBarBg ? 'light' : statusBarStyle}
-        backgroundColor={statusBarBg || COLORS.primary}
+        style={statusBarStyle}
+        backgroundColor={statusBarBackground} 
+        translucent={false}
       />
       <View style={{ flex: 1, backgroundColor: bg || COLORS.background }}>
         {children}
@@ -34,5 +39,5 @@ export default function ScreenWrapper({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  }
+  },
 });
