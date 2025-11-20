@@ -1,16 +1,24 @@
-import ScreenWrapper from '@/components/ScreenWrapper';
 import COLORS from '@/constants/colors';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Book from "../assets/images/icons/book.svg";
-import Gist from "../assets/images/icons/gist.svg";
-import People from "../assets/images/icons/people.svg";
-import Play from "../assets/images/icons/play.svg";
-import Space from "../assets/images/icons/space.svg";
-import Speaker from "../assets/images/icons/speaker.svg";
+import React, { useState } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
+import LoginRequiredModal from '@/components/LoginRequiredModal';
+import ScreenWrapper from '@/components/ScreenWrapper';
+// SVG imports
+import Book from '../assets/images/icons/book.svg';
+import Gist from '../assets/images/icons/gist.svg';
+import People from '../assets/images/icons/people.svg';
+import Play from '../assets/images/icons/play.svg';
+import Space from '../assets/images/icons/space.svg';
+import Speaker from '../assets/images/icons/speaker.svg';
 
 const TASKS = [
   { text: 'Visit a friend', time: '3:00 PM' },
@@ -19,20 +27,25 @@ const TASKS = [
   { text: 'Visit a friend', time: '3:00 PM' },
 ];
 
+const RESTRICTED = ['LEARN DECK', 'MY SPACE', 'COMMUNITY'];
+
 const BUTTONS = [
-  { label: 'LEARN DECK', icon:  <Book  height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'CAMPUS GIST', icon:  <Gist  height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'MY SPACE', icon:  <Space  height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'CLIP', icon: <Play  height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'OPPORTUNITY', icon: <Speaker  height={28} width={28} color="#fff" />, color: COLORS.primary },
+  { label: 'LEARN DECK', icon: <Book height={28} width={28} color="#fff" /> },
+  { label: 'CAMPUS GIST', icon: <Gist height={28} width={28} color="#fff" /> },
+  { label: 'MY SPACE', icon: <Space height={28} width={28} color="#fff" /> },
+  { label: 'CLIP', icon: <Play height={28} width={28} color="#fff" /> },
+  { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" /> },
+  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" /> },
 ];
 
 export default function Dashboard() {
   const router = useRouter();
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const handleRestrictedPress = () => setModalVisible(true);
+
   return (
-    <ScreenWrapper bg={COLORS.milky}   statusBarBg={COLORS.primary}>
-      {/* Header */}
+    <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
       <View style={styles.headerBar}>
         <TouchableOpacity
           style={styles.row}
@@ -45,10 +58,7 @@ export default function Dashboard() {
         <Feather name="settings" size={24} color={COLORS.primary} />
       </View>
 
-      {/* Scrollable content: tasks + buttons */}
-      <ScrollView  showsVerticalScrollIndicator={false}>
-
-        {/* Task and Quote */}
+      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.taskBarWrapper}>
           <View style={styles.taskBarSection}>
             <Text style={styles.taskBarTitle}>Task Reminder</Text>
@@ -66,7 +76,6 @@ export default function Dashboard() {
               </View>
             ))}
           </View>
-
           <View style={styles.timeSection}>
             <View style={styles.timeBox}>
               <View style={styles.timeBoxTitle}>
@@ -92,27 +101,52 @@ export default function Dashboard() {
 
         {/* Main buttons */}
         <View style={styles.buttonGrid}>
-          {BUTTONS.map((btn, idx) => (
-            <TouchableOpacity key={idx} style={styles.gridBtn}>
-              {btn.icon}
-              <Text style={styles.mainBtnText}>{btn.label}</Text>
-            </TouchableOpacity>
-          ))}
+          {BUTTONS.map((btn, idx) => {
+            const isRestricted = RESTRICTED.includes(btn.label);
+            return (
+              <TouchableOpacity
+                key={idx}
+                style={[
+                  styles.gridBtn,
+                  { backgroundColor: isRestricted ? '#312E3F' : COLORS.primary },
+                ]}
+                onPress={
+                  isRestricted
+                    ? handleRestrictedPress
+                    : () => {
+                        // Add navigation logic for allowed actions
+                      }
+                }
+                activeOpacity={0.85}
+              >
+                {btn.icon}
+                <Text style={styles.mainBtnText}>{btn.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
-
       </ScrollView>
 
-      {/* Login button */}
-      <TouchableOpacity style={styles.bottomBtn} onPress={() => router.replace('/(tabs)')}>
+      <LoginRequiredModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        onLoginPress={() => {
+          setModalVisible(false);
+          router.replace('/login');
+        }}
+      />
+
+      <TouchableOpacity
+        style={styles.bottomBtn}
+        onPress={() => router.replace('/(tabs)')}
+      >
         <Text style={styles.bottomBtnText}>LOGIN / SIGN UP</Text>
       </TouchableOpacity>
-
     </ScreenWrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  /* your existing styles as is */
   headerBar: {
     backgroundColor: COLORS.milky,
     flexDirection: 'row',
@@ -192,11 +226,20 @@ const styles = StyleSheet.create({
     padding: 6,
     justifyContent: 'center',
     alignItems: 'center',
-    width: "auto",
+    width: 'auto',
     height: '100%',
   },
-  taskText: { marginLeft: 6, color: COLORS.black, flex: 1, fontSize: 13 },
-  taskTime: { color: COLORS.black, fontWeight: '700', fontSize: 13 },
+  taskText: {
+    marginLeft: 6,
+    color: COLORS.black,
+    flex: 1,
+    fontSize: 13,
+  },
+  taskTime: {
+    color: COLORS.black,
+    fontWeight: '700',
+    fontSize: 13,
+  },
   timeSection: {
     flex: 1,
     alignItems: 'center',
@@ -281,37 +324,42 @@ const styles = StyleSheet.create({
   buttonGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     marginTop: 10,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
   },
   gridBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 16,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 18,
+    marginHorizontal: 10,
     elevation: 2,
     shadowColor: COLORS.primary,
-    width: '47%', // 2-column grid
+    width: '38%',
     aspectRatio: 1,
   },
   mainBtnText: {
     marginTop: 10,
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 17,
+    fontSize: 16,
     textAlign: 'center',
     letterSpacing: 1,
   },
-  bottomBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 10,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginHorizontal: 18,
-    marginTop: 24,
-  },
+ bottomBtn: {
+  backgroundColor: COLORS.primary,
+  borderRadius: 8,
+  width: '80%',   
+  elevation: 3,
+  paddingVertical: 16,
+  alignItems: 'center',
+  alignSelf: 'center',
+  marginTop: 24,
+  marginBottom: 24,
+}
+
+,
   bottomBtnText: {
     color: COLORS.white,
     fontWeight: 'bold',

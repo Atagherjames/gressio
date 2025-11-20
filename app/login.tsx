@@ -4,7 +4,7 @@ import COLORS from '@/constants/colors';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Google from "../assets/images/icons/google.svg";
 import Icon2 from "../assets/images/icons/icon2.svg";
 import { ROUTES } from '../constants/routes';
@@ -19,7 +19,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <ScreenWrapper style={styles.container} statusBarBg={COLORS.primary}>
+    <ScreenWrapper statusBarBg={COLORS.primary}>
+          <ScrollView contentContainerStyle={{ flexGrow: 1 }}>  
       <View style={styles.header}>
         <Image
           source={require('../assets/images/icon.png')}
@@ -74,6 +75,7 @@ export default function Login() {
           </View>
         </View>
       </View>
+          </ScrollView>
     </ScreenWrapper>
   );
 }

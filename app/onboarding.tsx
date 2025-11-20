@@ -1,11 +1,12 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { Dimensions, Image, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { OnboardingPageProps as OnboardingPage } from "../.expo/types/screen";
 
 const { width, height } = Dimensions.get('window');
 
-const onboardingPages = [
+const onboardingPages: OnboardingPage[] = [
   {
     bgColor: '#EEF0FF',
     image: require('../assets/images/onboard1.png'),
@@ -20,54 +21,80 @@ const onboardingPages = [
   },
 ];
 
-export default function Onboarding() {
-  const [page, setPage] = useState(0);
-  const router = useRouter();
+const AUTO_SWITCH_INTERVAL = 3500; 
 
-  const handleNext = () => {
+const Onboarding: React.FC = () => {
+  const [page, setPage] = useState<number>(0);
+  const router = useRouter();
+  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
     if (page < onboardingPages.length - 1) {
-      setPage(page + 1);
+      intervalRef.current = setTimeout(() => {
+        setPage(prev => prev + 1);
+      }, AUTO_SWITCH_INTERVAL);
     } else {
-      router.replace("/");
+      intervalRef.current = setTimeout(() => {
+        router.replace('/');
+      }, AUTO_SWITCH_INTERVAL);
     }
+    return () => {
+      if (intervalRef.current) {
+        clearTimeout(intervalRef.current);
+      }
+    };
+  }, [page, router]);
+
+  const handleGetStarted = (): void => {
+    router.replace('/');
   };
 
   const current = onboardingPages[page];
 
-  const buttonLabel = page === onboardingPages.length - 1 ? "GET STARTED" : "NEXT";
-
   return (
-    <ScreenWrapper style={[styles.page, { backgroundColor: current.bgColor }]}>
-      <Image source={current.image} style={styles.image} resizeMode="contain" />
-      <TouchableOpacity style={styles.button} onPress={handleNext}>
-        <Text style={styles.buttonText}>{buttonLabel}</Text>
-      </TouchableOpacity>
+    <ScreenWrapper bg={current.bgColor} style={{ flex: 1 }}>
+      <View style={styles.flex}>
+        <Image
+          source={current.image}
+          style={styles.image}
+          resizeMode="cover"
+        />
+        <TouchableOpacity style={styles.button} onPress={handleGetStarted}>
+          <Text style={styles.buttonText}>GET STARTED</Text>
+        </TouchableOpacity>
+      </View>
     </ScreenWrapper>
   );
-}
+};
+
+export default Onboarding;
 
 const styles = StyleSheet.create({
-  page: {
+  flex: {
     flex: 1,
     justifyContent: 'flex-end',
     alignItems: 'center',
+    position: 'relative',
+    width: '100%',
   },
   image: {
-    width: width * 0.95,
+    width: width,
     height: height * 0.7,
-    alignSelf: 'center',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
   },
   button: {
     backgroundColor: '#111827',
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 18,
     width: '90%',
     alignSelf: 'center',
     position: 'absolute',
-    bottom: 100,
+    bottom: 60, 
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 2
+    elevation: 2,
   },
   buttonText: {
     color: '#FFF',

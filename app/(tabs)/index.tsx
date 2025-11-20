@@ -1,15 +1,23 @@
-import ScreenWrapper from '@/components/ScreenWrapper';
 import COLORS from '@/constants/colors';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Book from "../../assets/images/icons/book.svg";
-import Gist from "../../assets/images/icons/gist.svg";
-import People from "../../assets/images/icons/people.svg";
-import Play from "../../assets/images/icons/play.svg";
-import Space from "../../assets/images/icons/space.svg";
-import Speaker from "../../assets/images/icons/speaker.svg";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+import ScreenWrapper from '@/components/ScreenWrapper';
+// SVG imports
+import Book from '@/assets/images/icons/book.svg';
+import Gist from '@/assets/images/icons/gist.svg';
+import People from '@/assets/images/icons/people.svg';
+import Play from '@/assets/images/icons/play.svg';
+import Space from '@/assets/images/icons/space.svg';
+import Speaker from '@/assets/images/icons/speaker.svg';
 
 const TASKS = [
   { text: 'Visit a friend', time: '3:00 PM' },
@@ -19,90 +27,89 @@ const TASKS = [
 ];
 
 const BUTTONS = [
-  { label: 'LEARN DECK', icon:  <Book  height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'CAMPUS GIST', icon:  <Gist  height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'MY SPACE', icon:  <Space  height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'CLIP', icon: <Play  height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" />, color: COLORS.primary },
-  { label: 'OPPORTUNITY', icon: <Speaker  height={28} width={28} color="#fff" />, color: COLORS.primary },
+  { label: 'LEARN DECK', icon: <Book height={28} width={28} color="#fff" /> },
+  { label: 'CAMPUS GIST', icon: <Gist height={28} width={28} color="#fff" /> },
+  { label: 'MY SPACE', icon: <Space height={28} width={28} color="#fff" /> },
+  { label: 'CLIP', icon: <Play height={28} width={28} color="#fff" /> },
+  { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" /> },
+  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" /> },
 ];
 
 export default function Dashboard() {
   const router = useRouter();
+
   return (
-    <ScreenWrapper bg={COLORS.milky} style={{ flex: 1 }} statusBarBg={COLORS.primary}>
-      <View style={{ flex: 1 }}>
-        {/* Header */}
-        <View style={styles.headerBar}>
-          <TouchableOpacity
-            style={styles.row}
-            onPress={() => router.push('/login')}
-            activeOpacity={0.8}
-          >
-            <MaterialIcons name="account-circle" size={28} color={COLORS.primary} />
-            <Text style={styles.headerTitle}>HI! Smith</Text>
-          </TouchableOpacity>
-          <Feather name="settings" size={24} color={COLORS.primary} />
-        </View>
-
-        {/* Scrollable content: tasks + buttons */}
-        <ScrollView 
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ flexGrow: 1 }}
+    <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
+      <View style={styles.headerBar}>
+        <TouchableOpacity
+          style={styles.row}
+          // onPress={() => router.push('/splash')}
+          activeOpacity={0.8}
         >
-          {/* Task and Quote */}
-          <View style={styles.taskBarWrapper}>
-            <View style={styles.taskBarSection}>
-              <Text style={styles.taskBarTitle}>Task Reminder</Text>
-              {TASKS.map((task, idx) => (
-                <View key={idx} style={styles.taskRow}>
-                  <View style={styles.iconContainer}>
-                    <MaterialIcons name="radio-button-unchecked" size={18} color={COLORS.black} />
-                  </View>
-                  <View style={styles.taskLabelContainer}>
-                    <Text style={styles.taskText}>{task.text}</Text>
-                  </View>
-                  <View style={styles.timeContainer}>
-                    <Text style={styles.taskTime}>{task.time}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
+          <MaterialIcons name="account-circle" size={28} color={COLORS.primary} />
+          <Text style={styles.headerTitle}>HI! Login</Text>
+        </TouchableOpacity>
+        <Feather name="settings" size={24} color={COLORS.primary} />
+      </View>
 
-            <View style={styles.timeSection}>
-              <View style={styles.timeBox}>
-                <View style={styles.timeBoxTitle}>
-                  <Text style={styles.timeTitleText}>Time</Text>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={styles.taskBarWrapper}>
+          <View style={styles.taskBarSection}>
+            <Text style={styles.taskBarTitle}>Task Reminder</Text>
+            {TASKS.map((task, idx) => (
+              <View key={idx} style={styles.taskRow}>
+                <View style={styles.iconContainer}>
+                  <MaterialIcons name="radio-button-unchecked" size={18} color={COLORS.black} />
                 </View>
-                <View style={styles.timeBoxCount}>
-                  <Text style={styles.timeCountText}>2:37</Text>
+                <View style={styles.taskLabelContainer}>
+                  <Text style={styles.taskText}>{task.text}</Text>
+                </View>
+                <View style={styles.timeContainer}>
+                  <Text style={styles.taskTime}>{task.time}</Text>
                 </View>
               </View>
-              <View style={styles.quoteBox}>
-                <View style={styles.quoteBoxTitle}>
-                  <Text style={styles.quoteTitle}>Quote</Text>
-                </View>
-                <View style={styles.quoteBoxContent}>
-                  <Text style={styles.quoteText}>
-                    "Success is not final, failure is not fatal: it is the courage to continue that counts."
-                  </Text>
-                  <Text style={styles.quoteAuthor}>- Winston S. Churchill</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {/* Main buttons */}
-          <View style={styles.buttonGrid}>
-            {BUTTONS.map((btn, idx) => (
-              <TouchableOpacity key={idx} style={styles.gridBtn}>
-                {btn.icon}
-                <Text style={styles.mainBtnText}>{btn.label}</Text>
-              </TouchableOpacity>
             ))}
           </View>
-        </ScrollView>
-      </View>
+          <View style={styles.timeSection}>
+            <View style={styles.timeBox}>
+              <View style={styles.timeBoxTitle}>
+                <Text style={styles.timeTitleText}>Time</Text>
+              </View>
+              <View style={styles.timeBoxCount}>
+                <Text style={styles.timeCountText}>2:37</Text>
+              </View>
+            </View>
+            <View style={styles.quoteBox}>
+              <View style={styles.quoteBoxTitle}>
+                <Text style={styles.quoteTitle}>Quote</Text>
+              </View>
+              <View style={styles.quoteBoxContent}>
+                <Text style={styles.quoteText}>
+                  "Success is not final, failure is not fatal: it is the courage to continue that counts."
+                </Text>
+                <Text style={styles.quoteAuthor}>- Winston S. Churchill</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Main buttons */}
+        <View style={styles.buttonGrid}>
+          {BUTTONS.map((btn, idx) => (
+            <TouchableOpacity
+              key={idx}
+              style={styles.gridBtn}
+              onPress={() => {
+                // Add navigation or other logic here
+              }}
+              activeOpacity={0.85}
+            >
+              {btn.icon}
+              <Text style={styles.mainBtnText}>{btn.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </ScrollView>
     </ScreenWrapper>
   );
 }
@@ -171,7 +178,6 @@ const styles = StyleSheet.create({
   },
   taskLabelContainer: {
     backgroundColor: '#938DA4',
-    borderRadius: 0,
     paddingHorizontal: 12,
     justifyContent: 'center',
     alignItems: 'center',
@@ -187,11 +193,20 @@ const styles = StyleSheet.create({
     padding: 6,
     justifyContent: 'center',
     alignItems: 'center',
-    width: "auto",
+    width: 'auto',
     height: '100%',
   },
-  taskText: { marginLeft: 6, color: COLORS.black, flex: 1, fontSize: 13 },
-  taskTime: { color: COLORS.black, fontWeight: '700', fontSize: 13 },
+  taskText: { 
+    marginLeft: 6, 
+    color: COLORS.black, 
+    flex: 1, 
+    fontSize: 13 
+  },
+  taskTime: { 
+    color: COLORS.black, 
+    fontWeight: '700', 
+    fontSize: 13 
+  },
   timeSection: {
     flex: 1,
     alignItems: 'center',
@@ -276,26 +291,27 @@ const styles = StyleSheet.create({
   buttonGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     marginTop: 10,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
   },
   gridBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 16,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 18,
+    marginHorizontal: 10,
     elevation: 2,
     shadowColor: COLORS.primary,
-    width: '47%', // 2-column grid
+    width: '38%',
     aspectRatio: 1,
+    backgroundColor: COLORS.primary,
   },
   mainBtnText: {
     marginTop: 10,
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 17,
+    fontSize: 16,
     textAlign: 'center',
     letterSpacing: 1,
   },
