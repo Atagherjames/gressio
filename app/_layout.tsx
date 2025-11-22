@@ -1,4 +1,4 @@
-import { ROUTES } from '@/constants/routes';
+import { AuthProvider, useAuth } from '@/hooks/ctx';
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
 import Splash from './splash';
@@ -10,17 +10,31 @@ export default function RootLayout() {
     return <Splash onFinish={() => setShowSplash(false)} />;
   }
 
-  // Map routes to screens after splash is hidden
-  const screens = Object.entries(ROUTES).map(([name]) => ({ name }));
+  return (
+    <AuthProvider>
+      <ProtectedStack />
+    </AuthProvider>
+  );
+}
+
+function ProtectedStack() {
+  const { isLoggedIn, hasOnboarded } = useAuth();
 
   return (
     <Stack>
+      <Stack.Protected guard={!hasOnboarded}>
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={hasOnboarded && !isLoggedIn}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
-      {screens.map(({ name }) => (
-        <Stack.Screen key={name} name={name} options={{ headerShown: false }} />
-      ))}
-      {/* Special screens */}
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="signup" options={{ headerShown: false }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={isLoggedIn && hasOnboarded}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack.Protected>
     </Stack>
   );
 }

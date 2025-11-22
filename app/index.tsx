@@ -1,4 +1,5 @@
 import COLORS from '@/constants/colors';
+import { ROUTES } from '@/constants/routes';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
@@ -19,6 +20,7 @@ import People from '../assets/images/icons/people.svg';
 import Play from '../assets/images/icons/play.svg';
 import Space from '../assets/images/icons/space.svg';
 import Speaker from '../assets/images/icons/speaker.svg';
+
 
 const TASKS = [
   { text: 'Visit a friend', time: '3:00 PM' },
@@ -49,7 +51,7 @@ export default function Dashboard() {
       <View style={styles.headerBar}>
         <TouchableOpacity
           style={styles.row}
-          onPress={() => router.push('/login')}
+          onPress={() => router.push(ROUTES.login)}
           activeOpacity={0.8}
         >
           <MaterialIcons name="account-circle" size={28} color={COLORS.primary} />
@@ -132,13 +134,13 @@ export default function Dashboard() {
         onClose={() => setModalVisible(false)}
         onLoginPress={() => {
           setModalVisible(false);
-          router.replace('/login');
+          router.push(ROUTES.login);
         }}
       />
 
       <TouchableOpacity
         style={styles.bottomBtn}
-        onPress={() => router.replace('/(tabs)')}
+        onPress={() => router.push(ROUTES.login)}
       >
         <Text style={styles.bottomBtnText}>LOGIN / SIGN UP</Text>
       </TouchableOpacity>

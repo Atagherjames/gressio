@@ -1,4 +1,5 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
+import { useAuth } from '@/hooks/ctx';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -27,6 +28,7 @@ const Onboarding: React.FC = () => {
   const [page, setPage] = useState<number>(0);
   const router = useRouter();
   const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const { setHasOnboarded } = useAuth()
 
   useEffect(() => {
     if (page < onboardingPages.length - 1) {
@@ -35,6 +37,7 @@ const Onboarding: React.FC = () => {
       }, AUTO_SWITCH_INTERVAL);
     } else {
       intervalRef.current = setTimeout(() => {
+        setHasOnboarded(true);       
         router.replace('/');
       }, AUTO_SWITCH_INTERVAL);
     }
@@ -46,6 +49,7 @@ const Onboarding: React.FC = () => {
   }, [page, router]);
 
   const handleGetStarted = (): void => {
+    setHasOnboarded(true);       
     router.replace('/');
   };
 

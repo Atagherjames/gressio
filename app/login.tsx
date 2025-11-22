@@ -1,6 +1,7 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
+import { useAuth } from '@/hooks/ctx';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -17,6 +18,12 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+   const { setIsLoggedIn } = useAuth();
+
+    const handleLogin = () => {
+    setIsLoggedIn(true);
+    router.replace('/(tabs)'); 
+  };
 
   return (
     <ScreenWrapper statusBarBg={COLORS.primary}>
@@ -55,8 +62,7 @@ export default function Login() {
           onIconPress={() => setShowPassword((show) => !show)}
         />
 
-        <TouchableOpacity style={styles.button} onPress={() => {router.replace("/")
- }}>
+        <TouchableOpacity style={styles.button} onPress={() => handleLogin()}>
           <Text style={styles.buttonText}>LOGIN</Text>
         </TouchableOpacity>
         <Text style={styles.prompt}>
