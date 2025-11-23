@@ -7,9 +7,9 @@ const COLORS = {
   white: '#FFFFFF',
   grey: '#9CA3AF',
   red:"#E8083E",
-  black: "#000000",
-  tabColor:"#938DA4"
- 
+  black: "#050404ff",
+  tabColor:"#938DA4",
+  yellow: "#FACC15",
 
 };
 

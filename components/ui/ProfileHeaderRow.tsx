@@ -1,13 +1,20 @@
-// ProfileHeaderRow.tsx
 import Hamburger from "@/assets/images/icons/hamburger.svg";
+import ProfileSettingIcon from "../icons/ProfileSetting";
+
 import COLORS from "@/constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import { useSegments } from "expo-router";
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 const ProfileHeaderRow: React.FC = () => {
   const navigation = useNavigation();
+  const segments = useSegments();
+  const isTabsSpaceScreen =
+    segments.length === 2 &&
+    segments[0] === "(tabs)" &&
+    segments[1] === "space";
 
   return (
     <View style={styles.headerRow}>
@@ -16,7 +23,10 @@ const ProfileHeaderRow: React.FC = () => {
       </TouchableOpacity>
       <View style={{ flex: 1 }} />
       <TouchableOpacity>
-        <Hamburger width={24} height={24} />
+        {isTabsSpaceScreen
+          ? <ProfileSettingIcon width={24} height={24} />
+          : <Hamburger width={24} height={24} />
+        }
       </TouchableOpacity>
     </View>
   );

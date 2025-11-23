@@ -18,7 +18,7 @@ export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <ScreenWrapper statusBarBg={COLORS.primary}>
+    <ScreenWrapper bg={COLORS.milky}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>  
       <View style={styles.header}>
         <Image

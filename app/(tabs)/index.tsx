@@ -47,7 +47,7 @@ export default function Dashboard() {
           activeOpacity={0.8}
         >
           <MaterialIcons name="account-circle" size={28} color={COLORS.primary} />
-          <Text style={styles.headerTitle}>HI! Login</Text>
+          <Text style={styles.headerTitle}>HI! Victor</Text>
         </TouchableOpacity>
         <Feather name="settings" size={24} color={COLORS.primary} />
       </View>

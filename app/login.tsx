@@ -26,7 +26,7 @@ export default function Login() {
   };
 
   return (
-    <ScreenWrapper statusBarBg={COLORS.primary}>
+    <ScreenWrapper bg={COLORS.milky}>
           <ScrollView contentContainerStyle={{ flexGrow: 1 }}>  
       <View style={styles.header}>
         <Image
