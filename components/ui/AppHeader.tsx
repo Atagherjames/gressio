@@ -5,20 +5,25 @@ import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-const AppHeader: React.FC<AppHeaderProps> = ({ title }) => {
+const AppHeader: React.FC<AppHeaderProps> = ({ title, right,  backgroundColor, titleColor }) => {
   const navigation = useNavigation();
 
   return (
-    <View style={styles.headerRow}>
+    <View style={[styles.headerRow, { backgroundColor: backgroundColor || COLORS.primary }]}>
+      {/* Left: always back icon */}
       <TouchableOpacity onPress={() => navigation.goBack()}>
-        <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+        <Ionicons name="arrow-back" size={22} color={backgroundColor ? COLORS.black : COLORS.white} />
       </TouchableOpacity>
+
+      {/* Center: title */}
       <View style={styles.centerContainer}>
-        {title && (
-          <Text style={styles.headerTitle}>{title}</Text>
-        )}
+        {title && <Text style={[styles.headerTitle, { color: titleColor || COLORS.white }]}>{title}</Text>}
       </View>
-      {/* <Hamburger width={24} height={24} /> */}
+
+      {/* Right: optional */}
+      <View style={styles.rightContainer}>
+        {right ?? null}
+      </View>
     </View>
   );
 };
@@ -38,6 +43,11 @@ const styles = StyleSheet.create({
   },
   centerContainer: {
     flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rightContainer: {
+    width: 40,
     alignItems: "center",
     justifyContent: "center",
   },
