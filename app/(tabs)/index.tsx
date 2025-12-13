@@ -1,7 +1,9 @@
 import COLORS from '@/constants/colors';
+import { FONTS } from '@/constants/font';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
+import Checkbox from 'expo-checkbox';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -14,83 +16,101 @@ import ScreenWrapper from '@/components/ScreenWrapper';
 // SVG imports
 import Book from '@/assets/images/icons/book.svg';
 import Gist from '@/assets/images/icons/gist.svg';
+import Heart from '@/assets/images/icons/heart.svg';
 import People from '@/assets/images/icons/people.svg';
 import Play from '@/assets/images/icons/play.svg';
-import Space from '@/assets/images/icons/space.svg';
 import Speaker from '@/assets/images/icons/speaker.svg';
 
 const TASKS = [
-  { text: 'Visit a friend', time: '3:00 PM' },
-  { text: 'Visit a friend', time: '3:00 PM' },
-  { text: 'Visit a friend', time: '3:00 PM' },
-  { text: 'Visit a friend', time: '3:00 PM' },
+  { text: 'Visit a Friend' },
+  { text: 'Item 2' },
+  { text: 'Item 3' },
+  { text: 'Item 4' },
+];
+
+const NOTIFICATIONS = [
+  '2 new followers',
+  'new course upload',
+  '10 new messages',
+  '1 comment',
+  '3 unfinished course',
+  '3 unfinished course',
+  '3 unfinished course',
 ];
 
 const BUTTONS = [
-  { label: 'LEARN DECK', icon: <Book height={28} width={28} color="#fff" /> },
-  { label: 'CAMPUS GIST', icon: <Gist height={28} width={28} color="#fff" /> },
-  { label: 'MY SPACE', icon: <Space height={28} width={28} color="#fff" /> },
-  { label: 'CLIP', icon: <Play height={28} width={28} color="#fff" /> },
-  { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" /> },
-  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" /> },
+  { label: 'MATERIALS', icon: <Book height={28} width={28} color="#fff" />, route: '/materials' },
+  { label: 'CAMPUS GIST', icon: <Gist height={28} width={28} color="#fff" />, route: '/' },
+  { label: 'MY SPACE', icon: <Heart height={28} width={28} color="#fff" />, route: '/space' },
+  { label: 'CLIPS', icon: <Play height={28} width={28} color="#fff" /> , route: '/'},
+  { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" /> , route: '/' },
+  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" />, route: '/' },
 ];
 
 export default function Dashboard() {
   const router = useRouter();
 
+  const [checkedTasks, setCheckedTasks] = useState(
+    TASKS.map(() => false)
+  );
+
+  const toggleTask = (index: number) => {
+    setCheckedTasks(prev =>
+      prev.map((v, i) => (i === index ? !v : v))
+    );
+  };
+
   return (
     <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
+      {/* Header */}
       <View style={styles.headerBar}>
-        <TouchableOpacity
-          style={styles.row}
-          // onPress={() => router.push('/splash')}
-          activeOpacity={0.8}
-        >
+        <TouchableOpacity style={styles.row} activeOpacity={0.8}>
           <MaterialIcons name="account-circle" size={28} color={COLORS.primary} />
-          <Text style={styles.headerTitle}>HI! Victor</Text>
+          <Text style={styles.headerTitle}>HI! Sarah</Text>
         </TouchableOpacity>
         <Feather name="settings" size={24} color={COLORS.primary} />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={styles.taskBarWrapper}>
-          <View style={styles.taskBarSection}>
-            <Text style={styles.taskBarTitle}>Task Reminder</Text>
+        {/* Reminder + Notification card */}
+        <View style={styles.topCardWrapper}>
+          {/* REMINDER COLUMN */}
+          <View style={styles.reminderSection}>
+            <Text style={styles.reminderTitle}>REMINDER</Text>
+
             {TASKS.map((task, idx) => (
-              <View key={idx} style={styles.taskRow}>
-                <View style={styles.iconContainer}>
-                  <MaterialIcons name="radio-button-unchecked" size={18} color={COLORS.black} />
-                </View>
-                <View style={styles.taskLabelContainer}>
-                  <Text style={styles.taskText}>{task.text}</Text>
-                </View>
-                <View style={styles.timeContainer}>
-                  <Text style={styles.taskTime}>{task.time}</Text>
-                </View>
+              <View key={idx} style={styles.reminderItem}>
+                <Checkbox
+                  style={styles.checkbox}
+                  value={checkedTasks[idx]}
+                  onValueChange={() => toggleTask(idx)}
+                  color={checkedTasks[idx] ? '#9EA8FF' : undefined}
+                />
+                <Text style={styles.reminderItemText}>{task.text}</Text>
               </View>
             ))}
           </View>
-          <View style={styles.timeSection}>
-            <View style={styles.timeBox}>
-              <View style={styles.timeBoxTitle}>
-                <Text style={styles.timeTitleText}>Time</Text>
-              </View>
-              <View style={styles.timeBoxCount}>
-                <Text style={styles.timeCountText}>2:37</Text>
-              </View>
-            </View>
-            <View style={styles.quoteBox}>
-              <View style={styles.quoteBoxTitle}>
-                <Text style={styles.quoteTitle}>Quote</Text>
-              </View>
-              <View style={styles.quoteBoxContent}>
-                <Text style={styles.quoteText}>
-                  "Success is not final, failure is not fatal: it is the courage to continue that counts."
-                </Text>
-                <Text style={styles.quoteAuthor}>- Winston S. Churchill</Text>
-              </View>
-            </View>
-          </View>
+
+          {/* VERTICAL DIVIDER */}
+          <View style={styles.verticalDivider} />
+
+          {/* NOTIFICATION COLUMN */}
+         <View style={styles.notificationSection}>
+  {/* white title bar, centered text */}
+  <View style={styles.notificationTitleContainer}>
+    <Text style={styles.notificationTitle}>NOTIFICATION</Text>
+  </View>
+
+  {/* bordered message container */}
+  <View style={styles.notificationList}>
+    {NOTIFICATIONS.map((item, idx) => (
+      <Text key={idx} style={styles.notificationText}>
+        • {item}
+      </Text>
+    ))}
+  </View>
+</View>
+
         </View>
 
         {/* Main buttons */}
@@ -99,10 +119,9 @@ export default function Dashboard() {
             <TouchableOpacity
               key={idx}
               style={styles.gridBtn}
-              onPress={() => {
-                // Add navigation or other logic here
-              }}
+              // onPress={() => {router.push(btn.route)}}
               activeOpacity={0.85}
+
             >
               {btn.icon}
               <Text style={styles.mainBtnText}>{btn.label}</Text>
@@ -114,13 +133,15 @@ export default function Dashboard() {
   );
 }
 
+const CARD_BG = '#111321';
+
 const styles = StyleSheet.create({
   headerBar: {
     backgroundColor: COLORS.milky,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 36,
+    paddingTop: 10,
     paddingHorizontal: 14,
     paddingBottom: 10,
   },
@@ -131,163 +152,103 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontWeight: 'bold',
   },
-  taskBarWrapper: {
+
+  topCardWrapper: {
     flexDirection: 'row',
-    backgroundColor: COLORS.primary,
+    backgroundColor: CARD_BG,
+    marginTop: 4,
     marginBottom: 18,
     paddingVertical: 12,
-    elevation: 3,
-    shadowColor: COLORS.primary,
+    paddingHorizontal: 10,
   },
-  taskBarSection: {
-    flex: 2,
-    padding: 8,
-    borderTopLeftRadius: 12,
-    borderBottomLeftRadius: 12,
-    justifyContent: 'center',
+
+  /* REMINDER (left) */
+  reminderSection: {
+    flex: 1,
+    alignItems: 'center',       
   },
-  taskBarTitle: {
+  reminderTitle: {
+    color: '#FFFFFF',
     fontWeight: 'bold',
-    color: COLORS.white,
-    fontSize: 16,
-    backgroundColor: COLORS.blue,
+    fontSize: 12,
+    letterSpacing: 1,
+    marginBottom: 10,
     textAlign: 'center',
-    paddingVertical: 7,
-    borderRadius: 8,
-    letterSpacing: 1.5,
-    marginBottom: 12,
+    fontFamily: FONTS.opensan,
   },
-  taskRow: {
+  reminderItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 4,
-    height: 38,
-  },
-  iconContainer: {
-    backgroundColor: '#938DA4',
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
-    padding: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 8,
-    width: 32,
-    height: '100%',
-  },
-  taskLabelContainer: {
-    backgroundColor: '#938DA4',
-    paddingHorizontal: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 8,
-    height: '100%',
-  },
-  timeContainer: {
-    backgroundColor: '#938DA4',
-    borderTopLeftRadius: 0,
-    borderBottomLeftRadius: 0,
-    borderTopRightRadius: 10,
-    borderBottomRightRadius: 10,
-    padding: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 'auto',
-    height: '100%',
-  },
-  taskText: { 
-    marginLeft: 6, 
-    color: COLORS.black, 
-    flex: 1, 
-    fontSize: 13 
-  },
-  taskTime: { 
-    color: COLORS.black, 
-    fontWeight: '700', 
-    fontSize: 13 
-  },
-  timeSection: {
-    flex: 1,
-    alignItems: 'center',
-    paddingLeft: 7,
-  },
-  timeBox: {
-    width: 105,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-    overflow: 'hidden',
-    marginBottom: 10,
-    alignSelf: 'center',
-  },
-  timeBoxTitle: {
-    backgroundColor: COLORS.milky,
+    backgroundColor: "#EEF0FF",
     paddingVertical: 6,
-    alignItems: 'center',
+    paddingHorizontal: 8,
+    marginBottom: 6,
+    width: '100%',
   },
-  timeTitleText: {
-    color: COLORS.blue,
-    fontWeight: 'bold',
-    fontSize: 13,
-    letterSpacing: 1,
+  checkbox: {
+    width: 18,
+    height: 18,
+    borderRadius: 3,
+    borderWidth: 1,
+    borderColor: '#C8C5CB',
+    marginRight: 8,
   },
-  timeBoxCount: {
-    backgroundColor: COLORS.blue,
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
-  timeCountText: {
-    color: COLORS.white,
-    fontWeight: 'bold',
-    fontSize: 24,
-    letterSpacing: 2,
-  },
-  quoteBox: {
-    width: 105,
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 0,
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
-    overflow: 'hidden',
-    alignSelf: 'center',
-    elevation: 2,
-    shadowColor: COLORS.primary,
-    marginBottom: 10,
-  },
-  quoteBoxTitle: {
-    backgroundColor: COLORS.blue,
-    alignItems: 'center',
-    paddingVertical: 6,
-  },
-  quoteTitle: {
-    color: COLORS.white,
-    fontWeight: 'bold',
-    fontSize: 13,
-    textAlign: 'center',
-    letterSpacing: 1,
-  },
-  quoteBoxContent: {
-    backgroundColor: COLORS.milky,
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 6,
-  },
-  quoteText: {
-    color: COLORS.primary,
+  reminderItemText: {
+    color: "#180E25",
     fontSize: 11,
-    fontStyle: 'italic',
-    textAlign: 'center',
-    marginVertical: 4,
+    fontFamily: FONTS.opensan,
   },
-  quoteAuthor: {
-    color: COLORS.primary,
-    fontSize: 9,
-    marginTop: 1,
+
+  /* VERTICAL DIVIDER */
+  verticalDivider: {
+    width: 1,
+    backgroundColor: COLORS.grey,
+    marginHorizontal: 10,
+  },
+
+ 
+
+  notificationSection: {
+    flex: 1,
+  },
+
+  // white bar with centered title
+  notificationTitleContainer: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    paddingVertical: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  notificationTitle: {
+    color: '#111321',
     fontWeight: 'bold',
+    fontSize: 12,
+    letterSpacing: 1,
     textAlign: 'center',
   },
+
+  // bordered container for list
+  notificationList: {
+    borderWidth: 1,
+    borderColor: '#4A4F6C',
+    borderBottomLeftRadius: 6,
+    borderBottomRightRadius: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+  },
+  notificationText: {
+    color: '#D6D7F5',
+    fontSize: 12,
+    marginBottom: 2,
+    fontFamily: FONTS.opensan,
+
+  },
+
+
+
+  /* main buttons */
   buttonGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -296,7 +257,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   gridBtn: {
-    borderRadius: 8,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 18,
@@ -305,14 +266,15 @@ const styles = StyleSheet.create({
     shadowColor: COLORS.primary,
     width: '38%',
     aspectRatio: 1,
-    backgroundColor: COLORS.primary,
+    backgroundColor: CARD_BG,
   },
   mainBtnText: {
     marginTop: 10,
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 14,
     textAlign: 'center',
     letterSpacing: 1,
+    fontFamily: FONTS.opensan,
   },
 });

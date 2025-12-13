@@ -1,36 +1,50 @@
-import React, { createContext, useContext, useState } from 'react';
+import { AuthContextType } from '@/.expo/types/screen';
+import { Splash } from '@/app/splash';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { deleteSecureItem, getSecureItem } from './function';
 
-// Context type definition
-type AuthContextType = {
-  isLoggedIn: boolean;
-  setIsLoggedIn: (v: boolean) => void;
-  hasOnboarded: boolean;
-  setHasOnboarded: (v: boolean) => void;
-  logout: () => void;
-};
 
 const AuthContext = createContext<AuthContextType>({
   isLoggedIn: false,
   setIsLoggedIn: () => {},
   hasOnboarded: false,
   setHasOnboarded: () => {},
-  logout: () => {},
+  logout: async () => {},
 });
 
-// Context hook
 export function useAuth() {
   return useContext(AuthContext);
 }
 
-// Provider for your entire app
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [hasOnboarded, setHasOnboarded] = useState(false);
+  const [authLoaded, setAuthLoaded] = useState(false);
 
+  useEffect(() => {
+    async function hydrate() {
+      try {
+        const onboardingData = await getSecureItem<{ hasOnboarded: boolean }>('onboardingStatus');
+        setHasOnboarded(!!onboardingData?.hasOnboarded);
 
-  const logout = () => {
+        const authData = await getSecureItem<{ token?: string }>('auth');
+        setIsLoggedIn(!!authData?.token);
+      } finally {
+        setAuthLoaded(true);
+      }
+    }
+
+    hydrate();
+  }, []);
+
+  const logout = async () => {
+    await deleteSecureItem('auth');
     setIsLoggedIn(false);
   };
+
+ if (!authLoaded) {
+    return <Splash onFinish={undefined} />;
+  }
 
   return (
     <AuthContext.Provider

@@ -2,8 +2,10 @@ import Chats from "@/assets/images/icons/chats.svg";
 import Double from "@/assets/images/icons/double.svg";
 import Study from "@/assets/images/icons/study.svg";
 import COLORS from "@/constants/colors";
+import { router } from "expo-router";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
 
 const gridCards = [
   { label: 'Finished Course', icon: <Double width={25} height={25} /> },
@@ -22,7 +24,7 @@ const DarkCardGrid = () => (
         style={styles.gridCard}
         activeOpacity={0.8}
         onPress={() => {
-          // Add your navigation or function here
+          idx == 5 && router.push('/space/downloads');
         }}
       >
         {item.icon}

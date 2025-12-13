@@ -1,5 +1,6 @@
 import { CustomInputProps } from '@/.expo/types/screen';
 import COLORS from '@/constants/colors';
+import { FONTS } from '@/constants/font';
 import React from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -11,6 +12,7 @@ export default function CustomInput({
   icon,
   secureTextEntry,
   onIconPress,
+  keyboardType
 }: CustomInputProps) {
   return (
     <View style={styles.inputWrapper}>
@@ -21,6 +23,7 @@ export default function CustomInput({
         onChangeText={onChangeText}
         style={styles.input}
         secureTextEntry={secureTextEntry}
+        keyboardType={keyboardType}
       />
       {icon && (
         <TouchableOpacity onPress={onIconPress} style={styles.iconContainer}>
@@ -47,6 +50,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 15,
     color: COLORS.primary,
+    fontFamily: FONTS.opensan,
   },
   iconContainer: {
     position: 'absolute',

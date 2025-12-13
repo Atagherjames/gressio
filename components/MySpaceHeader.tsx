@@ -4,6 +4,7 @@ import Call from "@/assets/images/icons/call.svg";
 import Chat from "@/assets/images/icons/chat.svg";
 import Family from "@/assets/images/icons/family.svg";
 import COLORS from '@/constants/colors';
+import { FONTS } from "@/constants/font";
 import { formatStat } from '@/hooks/function';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -75,7 +76,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   avatar: { width: 74, height: 74, borderRadius: 37, marginBottom: 6 },
-  username: { color: COLORS.white, fontSize: 17, fontWeight: '700' },
+  username: {fontFamily: FONTS.italic,color: COLORS.white, fontSize: 17, fontWeight: '700' },
   bioRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   bio: { color: COLORS.white, fontSize: 12, marginBottom: 6 },
   bioIcon: { marginLeft: 5 },

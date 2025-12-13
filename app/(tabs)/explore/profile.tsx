@@ -5,6 +5,7 @@ import ProfileTabs from '@/components/ProfileTabs';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import ProfileHeaderRow from '@/components/ui/ProfileHeaderRow';
 import COLORS from '@/constants/colors';
+import { profileData } from '@/constants/data';
 import React, { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,75 +13,11 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 const TABS = ['ALL', 'POST', 'CLIP', 'SAVED'];
 const HEADER_ROW_HEIGHT = 44;
 
-const profileData = {
-  username: 'JOHNSON SARAH',
-  bio: 'Bio',
-  followers: 267,
-  following: 26700,
-  likes: 206700,
-  profilePic: require('@/assets/images/profile.png'),
-  clips: [
-    { id: '1', image: require('@/assets/images/podtwo.png') },
-    { id: '2', image: require('@/assets/images/podone.png') },
-    { id: '3', image: require('@/assets/images/podthree.png') },
-    { id: '4', image: require('@/assets/images/profile.png') }
-  ],
-  posts: [
-    {
-      id: '1',
-      profileImg: require('@/assets/images/profile.png'),
-      username: 'JOHNSON SARAH',
-      handle: '@rahson',
-      text: 'Lorem ipsum id aenean aliquet lectus mi eu augue ut volutpat...',
-      images: [
-        require('@/assets/images/podtwo.png'),
-        require('@/assets/images/podtwo.png'),
-        require('@/assets/images/podtwo.png'),
-        require('@/assets/images/podtwo.png'),
-      ],
-    },
-    {
-      id: '2',
-      profileImg: require('@/assets/images/profile.png'),
-      username: 'JOHNSON SARAH',
-      handle: '@rahson',
-      text: 'Another example post with different text and images...',
-      images: [
-        require('@/assets/images/podtwo.png'),
-        require('@/assets/images/podtwo.png'),
-      ],
-    }
-  ],
-  saved: [
-    {
-      id: 's1',
-      profileImg: require('@/assets/images/profile.png'),
-      username: 'JOHNSON SARAH',
-      handle: '@rahson',
-      text: 'This is a saved post example, just like normal posts.',
-      images: [
-        require('@/assets/images/podone.png'),
-        require('@/assets/images/podthree.png'),
-      ],
-    },
-    {
-      id: 's2',
-      profileImg: require('@/assets/images/profile.png'),
-      username: 'JOHNSON SARAH',
-      handle: '@rahson',
-      text: 'Another saved post, for testing.',
-      images: [
-        require('@/assets/images/podthree.png')
-      ],
-    }
-  ]
-};
-
 const ProfileScreen: React.FC = () => {
   const [activeTab, setActiveTab] = useState(TABS[0]);
   const insets = useSafeAreaInsets();
 
-  const TAB_BAR_HEIGHT = 90 + (Platform.OS === 'ios' ? 20 : 10) + insets.bottom;
+  const TAB_BAR_HEIGHT = 20 + (Platform.OS === 'ios' ? 20 : 10) + insets.bottom;
 
   return (
     <ScreenWrapper bg={COLORS.milky}>

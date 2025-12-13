@@ -1,5 +1,6 @@
 // CustomTabButton.tsx
 import { CustomTabButtonProps } from '@/.expo/types/screen';
+import { FONTS } from '@/constants/font';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -64,6 +65,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     textAlign: 'center',
     color: '#fff',
+    fontFamily: FONTS.opensan,
   },
 });
 

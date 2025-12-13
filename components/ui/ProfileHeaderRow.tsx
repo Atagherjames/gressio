@@ -4,7 +4,7 @@ import ProfileSettingIcon from "../icons/ProfileSetting";
 import COLORS from "@/constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
-import { useSegments } from "expo-router";
+import { router, useSegments } from "expo-router";
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 
@@ -24,7 +24,7 @@ const ProfileHeaderRow: React.FC = () => {
       <View style={{ flex: 1 }} />
       <TouchableOpacity>
         {isTabsSpaceScreen
-          ? <ProfileSettingIcon width={24} height={24} />
+          ? <TouchableOpacity onPress={() => router.push('/space/settings')}><ProfileSettingIcon width={24} height={24} /></TouchableOpacity >
           : <Hamburger width={24} height={24} />
         }
       </TouchableOpacity>

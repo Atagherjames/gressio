@@ -1,8 +1,10 @@
 import CaretDown from '@/assets/images/icons/caretdown.svg';
 import Folder from '@/assets/images/icons/file.svg';
 import COLORS from '@/constants/colors';
+import { router } from "expo-router";
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
 
 const cards = [
   { label: 'Personal Note', color: COLORS.yellow },
@@ -13,7 +15,7 @@ const cards = [
 const MySpaceBarSection = () => (
   <View style={styles.container}>
     {cards.map((card, idx) => (
-      <TouchableOpacity key={card.label} style={styles.bar} activeOpacity={0.85}>
+      <TouchableOpacity key={card.label} style={styles.bar} activeOpacity={0.85} onPress={()=> idx === 0 && router.push('/space/notes')}>
         <View style={[styles.iconContainer, { backgroundColor: card.color }]}>
           <Folder width={22} height={22} />
         </View>

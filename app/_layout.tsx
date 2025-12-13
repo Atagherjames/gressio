@@ -1,14 +1,10 @@
 import { AuthProvider, useAuth } from '@/hooks/ctx';
 import { Stack } from 'expo-router';
-import React, { useState } from 'react';
-import Splash from './splash';
+import React from 'react';
+
 
 export default function RootLayout() {
-  const [showSplash, setShowSplash] = useState(true);
 
-  if (showSplash) {
-    return <Splash onFinish={() => setShowSplash(false)} />;
-  }
 
   return (
     <AuthProvider>

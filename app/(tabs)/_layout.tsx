@@ -3,12 +3,13 @@ import ExploreIcon from '@/components/icons/Explore';
 import HomeIcon from '@/components/icons/Home';
 import MaterialIcon from '@/components/icons/Materials';
 import SpaceIcon from '@/components/icons/Space';
+import { FONTS } from '@/constants/font';
 import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+ 
 // Custom tab bar background
 function CustomTabBarBackground() {
   return <View style={styles.tabBarBg} />;
@@ -21,16 +22,19 @@ const styles = StyleSheet.create({
     marginRight: 10,
     backgroundColor: '#111827',
     borderRadius: 20,
+    fontFamily: FONTS.opensan,
   },
   tabBarStyle: {
     backgroundColor: 'transparent', 
     borderTopWidth: 0,              
     elevation: 0,                 
     shadowOpacity: 0,              
-    position: 'absolute',          
+    position: 'absolute',  
+    paddingHorizontal:30,        
     height: 70,                   
     left: 0,                        
     right: 0,
+    fontFamily: FONTS.opensan,
   },
 });
 

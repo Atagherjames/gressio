@@ -7,8 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "gressio",
     "userInterfaceStyle": "automatic",
- 
-    
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
@@ -22,7 +20,7 @@
       "supportsTablet": true
     },
     "plugins": [
-     "expo-router",
+      "expo-router",
       [
         "expo-splash-screen",
         {
@@ -30,6 +28,19 @@
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false,
+          "faceIDPermission": "Allow $(PRODUCT_NAME) to access your Face ID biometric data."
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": ["./assets/fonts/OpenSans-VariableFont_wdth,wght.ttf", "./assets/fonts/OpenSans-Italic-VariableFont_wdth,wght.ttf"]
         }
       ]
     ],

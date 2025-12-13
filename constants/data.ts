@@ -71,3 +71,101 @@ export const steps = [
   { label: 'Step 3', time: '07:21–10:00' },
   { label: 'Step 4', time: '10:01–12:30' },
 ];
+
+export const profileData = {
+  username: 'JOHNSON SARAH',
+  bio: 'Bio',
+  followers: 267,
+  following: 26700,
+  likes: 206700,
+  profilePic: require('@/assets/images/profile.png'),
+  clips: [
+    { id: '1', image: require('@/assets/images/podtwo.png') },
+    { id: '2', image: require('@/assets/images/podone.png') },
+    { id: '3', image: require('@/assets/images/podthree.png') },
+    { id: '4', image: require('@/assets/images/profile.png') }
+  ],
+  posts: [
+    {
+      id: '1',
+      profileImg: require('@/assets/images/profile.png'),
+      username: 'JOHNSON SARAH',
+      handle: '@rahson',
+      text: 'Lorem ipsum id aenean aliquet lectus mi eu augue ut volutpat...',
+      images: [
+        require('@/assets/images/podtwo.png'),
+        require('@/assets/images/podtwo.png'),
+        require('@/assets/images/podtwo.png'),
+        require('@/assets/images/podtwo.png'),
+      ],
+    },
+    {
+      id: '2',
+      profileImg: require('@/assets/images/profile.png'),
+      username: 'JOHNSON SARAH',
+      handle: '@rahson',
+      text: 'Another example post with different text and images...',
+      images: [
+        require('@/assets/images/podtwo.png'),
+        require('@/assets/images/podtwo.png'),
+      ],
+    }
+  ],
+  saved: [
+    {
+      id: 's1',
+      profileImg: require('@/assets/images/profile.png'),
+      username: 'JOHNSON SARAH',
+      handle: '@rahson',
+      text: 'This is a saved post example, just like normal posts.',
+      images: [
+        require('@/assets/images/podone.png'),
+        require('@/assets/images/podthree.png'),
+      ],
+    },
+    {
+      id: 's2',
+      profileImg: require('@/assets/images/profile.png'),
+      username: 'JOHNSON SARAH',
+      handle: '@rahson',
+      text: 'Another saved post, for testing.',
+      images: [
+        require('@/assets/images/podthree.png')
+      ],
+    }
+  ]
+};
+
+
+export const finishedNotes = [
+  {
+    id: '1',
+    type: 'Interesting Idea',
+    title: 'New Product Idea Design',
+    description:
+      'Create a mobile app UI kit that provides a basic notes functionality but with some improvement.',
+    withImage: false,
+  },
+  {
+    id: '2',
+    type: 'Interesting Idea',
+    title: 'New Product Idea Design',
+    description:
+      'Create a mobile app UI kit that provides a basic notes functionality but with some improvement.',
+    withImage: true,
+  },
+  {
+    id: '3',
+    type: 'Monthly Buy List',
+    title: 'Monthly Buy List',
+    description: '',
+    checklist: ['Item 1', 'Item 2', 'Item 3', 'Item 4'],
+  },
+  {
+    id: '4',
+    type: 'Monthly Buy List',
+    title: 'Monthly Buy List',
+    description: '',
+    checklist: ['Item 1', 'Sub item 1', 'Sub item 2'],
+  },
+];

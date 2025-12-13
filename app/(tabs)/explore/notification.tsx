@@ -1,5 +1,6 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import COLORS from '@/constants/colors';
+import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
@@ -122,6 +123,7 @@ const styles = StyleSheet.create({
     marginLeft: 18,
     marginTop: 5,
     marginBottom: 10,
+    fontFamily: FONTS.opensan,
   },
   tabs: {
     flexDirection: 'row',
@@ -137,6 +139,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: COLORS.grey,
     fontWeight: '600',
+    fontFamily: FONTS.opensan,
   },
   tabTextActive: {
     color: COLORS.primary,
@@ -150,7 +153,7 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingHorizontal: 14,
-    paddingBottom: 100,
+    paddingBottom: 80,
   },
   notificationCard: {
     flexDirection: 'row',
@@ -179,10 +182,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.primary,
     marginBottom: 4,
+    fontFamily: FONTS.opensan,
   },
   notificationTime: {
     fontSize: 12,
     color: COLORS.grey,
+    fontFamily: FONTS.opensan,
   },
   messageCard: {
     flexDirection: 'row',
@@ -216,18 +221,21 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: COLORS.primary,
     marginBottom: 2,
+    fontFamily: FONTS.opensan,
   },
   messageStatus: {
     fontWeight: '400',
     fontSize: 12,
     color: '#3FCF4C',
     marginBottom: 2,
+    fontFamily: FONTS.opensan,
   },
   messageText: {
     fontSize: 13,
     color: COLORS.grey,
     marginBottom: 6,
     marginTop: 2,
+    fontFamily: FONTS.opensan,
   },
   messageImage: {
     alignSelf: 'stretch',
@@ -241,6 +249,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginLeft: 8,
     fontWeight: '500',
+    fontFamily: FONTS.opensan,
   },
 });
 

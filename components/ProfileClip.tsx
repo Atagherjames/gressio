@@ -1,46 +1,68 @@
 import { ProfileClipsProps } from '@/.expo/types/screen';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Dimensions, FlatList, Image, StyleSheet, View } from 'react-native';
+import { Dimensions, Image, ScrollView, StyleSheet, View } from 'react-native';
 
 const { width } = Dimensions.get('window');
-const GRID_SIZE = (width - 40) / 3; 
+const GRID_SIZE = (width - 56) / 3; 
 
 type Props = ProfileClipsProps & {
   grid?: boolean;
 };
 
-const ProfileClips: React.FC<Props> = ({ clips, grid }) => (
-  <FlatList
-    data={clips}
-    horizontal={!grid}
-    numColumns={grid ? 3 : 1}
-    showsHorizontalScrollIndicator={false}
-    keyExtractor={item => item.id}
-    key={grid ? "grid" : "row"} 
-    contentContainerStyle={grid ? styles.gridContainer : styles.container}
-    renderItem={({ item }) =>
-      grid ? (
-        <View style={styles.gridBox}>
-          <Image source={item.image} style={styles.gridImage} />
-          <View style={styles.overlay}>
-            <Ionicons name="play-circle" size={30} color="white" style={styles.playIcon} />
+const ProfileClips: React.FC<Props> = ({ clips, grid }) => {
+  if (grid) {
+    // GRID MODE (CLIP tab) – 3 items per row, no FlatList
+    return (
+      <View style={styles.gridContainer}>
+        {clips.map(item => (
+          <View key={item.id} style={styles.gridBox}>
+            <Image source={item.image} style={styles.gridImage} />
+            <View style={styles.overlay}>
+              <Ionicons
+                name="play-circle"
+                size={30}
+                color="white"
+                style={styles.playIcon}
+              />
+            </View>
           </View>
-        </View>
-      ) : (
-        <View style={styles.clipBox}>
+        ))}
+      </View>
+    );
+  }
+
+  // HORIZONTAL SCROLL MODE
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.container}
+    >
+      {clips.map(item => (
+        <View key={item.id} style={styles.clipBox}>
           <Image source={item.image} style={styles.clipImage} />
           <View style={styles.overlay}>
-            <Ionicons name="play-circle" size={38} color="white" style={styles.playIcon} />
+            <Ionicons
+              name="play-circle"
+              size={38}
+              color="white"
+              style={styles.playIcon}
+            />
           </View>
         </View>
-      )
-    }
-  />
-);
+      ))}
+    </ScrollView>
+  );
+};
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 8 },
+  // horizontal list container
+  container: {
+    paddingHorizontal: 8,
+  },
+
+  // horizontal clip card
   clipBox: {
     overflow: 'hidden',
     marginRight: 9,
@@ -51,24 +73,39 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  clipImage: { width: 110, height: 135 },
-  gridContainer: { paddingHorizontal: 12, marginTop: 10 },
+  clipImage: {
+    width: 110,
+    height: 135,
+  },
+
+  // grid container for CLIP tab
+  gridContainer: {
+    paddingHorizontal: 12,
+    marginTop: 10,
+    flexDirection: 'row',
+    flexWrap: 'wrap', 
+  },
   gridBox: {
     width: GRID_SIZE,
     height: GRID_SIZE,
     margin: 4,
     backgroundColor: '#333',
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   gridImage: {
     width: GRID_SIZE,
     height: GRID_SIZE,
-    resizeMode: 'cover'
+    resizeMode: 'cover',
   },
+
+  // common overlay and icon
   overlay: {
     position: 'absolute',
-    top: 0, left: 0, right: 0, bottom: 0,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(0,0,0,0.1)',
