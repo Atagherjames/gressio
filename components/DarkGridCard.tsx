@@ -24,7 +24,7 @@ const DarkCardGrid = () => (
         style={styles.gridCard}
         activeOpacity={0.8}
         onPress={() => {
-          idx == 5 && router.push('/space/downloads');
+          idx == 5 && router.push('/space/downloads') || idx==4 && router.push('/space/studyai')|| idx==3 && router.push('/space/notes');
         }}
       >
         {item.icon}

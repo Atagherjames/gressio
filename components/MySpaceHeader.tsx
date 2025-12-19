@@ -6,6 +6,7 @@ import Family from "@/assets/images/icons/family.svg";
 import COLORS from '@/constants/colors';
 import { FONTS } from "@/constants/font";
 import { formatStat } from '@/hooks/function';
+import { router } from "expo-router";
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -44,7 +45,7 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
       
       {/* Floating icons row */}
       <View style={styles.floatingIconRow}>
-        <TouchableOpacity style={styles.iconCircle}>
+        <TouchableOpacity style={styles.iconCircle} onPress={() => router.push("/(tabs)/space/community")}>
           <Family width={22} height={22} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconCircle}>

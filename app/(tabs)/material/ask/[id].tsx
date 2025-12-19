@@ -59,7 +59,7 @@ const Index = () => {
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={80} // tweak based on header height
+        keyboardVerticalOffset={80} 
       >
         <ScrollView
           style={{ backgroundColor: '#000000E5' }}

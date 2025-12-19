@@ -1,26 +1,43 @@
-// app/space/notes/summary.tsx (or similar route)
+// app/space/notes/summary.tsx
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import COLORS from '@/constants/colors';
 import { finishedNotes } from '@/constants/data';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
+import Checkbox from 'expo-checkbox';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import {
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+
+
 
 const TAB_BAR_HEIGHT = 90;
 
 const Index = () => {
+  // Track checked state per note id and per item index
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean[]>>(
+    {},
+  );
+
+  const handleToggleItem = (noteId: string, itemIndex: number) => {
+    setCheckedItems(prev => {
+      const current = prev[noteId] ?? [];
+      const next = [...current];
+      next[itemIndex] = !next[itemIndex];
+      return { ...prev, [noteId]: next };
+    });
+  };
+
   const handleOpenNote = (id: string) => {
-    // router.push(`/space/notes/detail/${id}`);
+    router.push(`/space/[id]`);
   };
 
   const handleCreateQuick = () => {
@@ -30,7 +47,7 @@ const Index = () => {
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <AppHeader
-        backgroundColor={"#6A3EA1"}
+        backgroundColor={'#6A3EA1'}
         left={
           <TouchableOpacity
             style={{ flexDirection: 'row', alignItems: 'center' }}
@@ -69,75 +86,101 @@ const Index = () => {
             </Text>
           </View>
 
-          {/* Illustration placeholder */}
           <View style={styles.heroIllustration}>
-          <Image
-                      source={require('@/assets/images/Illustration.png')}
-                      style={styles.cardImage}
-                      resizeMode="cover"
-            
-                    />
+            <Image
+              source={require('@/assets/images/Illustration.png')}
+              style={styles.heroImage}
+              resizeMode="cover"
+            />
           </View>
         </View>
 
         {/* Notes grid */}
         <View style={styles.sectionWrapper}>
           <View style={styles.notesGrid}>
-            {finishedNotes.map(note => (
-              <TouchableOpacity
-                key={note.id}
-                style={styles.noteCard}
-                activeOpacity={0.9}
-                onPress={() => handleOpenNote(note.id)}
-              >
-                {/* Header: icon + title */}
-                <View style={styles.cardHeaderRow}>
-                  <View style={styles.cardIconCircle}>
-                    {/* Put Bulb/Cart/etc based on note.type if you want */}
-                    <Ionicons
-                      name="bulb-outline"
-                      size={16}
-                      color="#FACC15"
-                    />
-                  </View>
-                  <Text style={styles.cardTitle} numberOfLines={2}>
-                    {note.title}
-                  </Text>
-                </View>
+            {finishedNotes.map(note => {
+              const isBuyList = note.type === 'Monthly Buy List';
 
-                {/* Body */}
-                {note.withImage ? (
-                  <View style={styles.cardImageBlock}>
-                    <Image
-                      source={require('@/assets/images/courseone.jpg')}
-                      style={styles.cardImage}
-                      resizeMode="cover"
-                    />
-                    <Text style={styles.cardBody} numberOfLines={3}>
-                      {note.description}
+              return (
+                <TouchableOpacity
+                  key={note.id}
+                  style={[
+                    styles.noteCard,
+                    { backgroundColor: note.cardColor ?? '#FFFFFF' },
+                  ]}
+                  activeOpacity={0.9}
+                  onPress={() => handleOpenNote(note.id)}
+                >
+                  {/* Header: icon + title */}
+                  <View style={styles.cardHeaderRow}>
+                    <View style={styles.cardIconCircle}>
+                      <Ionicons
+                        name={isBuyList ? 'cart-outline' : 'bulb-outline'}
+                        size={16}
+                        color={isBuyList ? '#0F172A' : '#FACC15'}
+                      />
+                    </View>
+                    <Text style={styles.cardTitle} numberOfLines={2}>
+                      {note.title}
                     </Text>
                   </View>
-                ) : note.checklist ? (
-                  <View style={styles.cardChecklistBlock}>
-                    {note.checklist.map((item, index) => (
-                      <View style={styles.checkRow} key={index.toString()}>
-                        <View style={styles.checkbox} />
-                        <Text style={styles.checkText}>{item}</Text>
-                      </View>
-                    ))}
-                  </View>
-                ) : (
-                  <Text style={styles.cardBody} numberOfLines={4}>
-                    {note.description}
-                  </Text>
-                )}
 
-                {/* Footer tag */}
-                <View style={styles.cardFooterTag}>
-                  <Text style={styles.cardFooterText}>{note.type}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
+                  {/* Body */}
+                  {note.withImage ? (
+                    <View style={styles.cardImageBlock}>
+                      <Image
+                        source={require('@/assets/images/courseone.jpg')}
+                        style={styles.cardImage}
+                        resizeMode="cover"
+                      />
+                      <Text style={styles.cardBody} numberOfLines={3}>
+                        {note.description}
+                      </Text>
+                    </View>
+                  ) : note.checklist ? (
+                    <View style={styles.cardChecklistBlock}>
+                      {note.checklist.map((item, index) => {
+                        const isChecked =
+                          checkedItems[note.id]?.[index] ?? false;
+
+                        return (
+                          <View
+                            style={styles.checkRow}
+                            key={index.toString()}
+                          >
+                            <Checkbox
+                              style={styles.checkbox}
+                              value={isChecked}
+                              onValueChange={() =>
+                                handleToggleItem(note.id, index)
+                              }
+                              color={isChecked ? '#6A3EA1' : undefined}
+                            />
+                            <Text style={styles.checkText}>{item}</Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  ) : (
+                    <Text style={styles.cardBody} numberOfLines={4}>
+                      {note.description}
+                    </Text>
+                  )}
+
+                  {/* Footer: inside the card, flush bottom */}
+                  <View style={styles.cardFooterRow}>
+                    <View
+                      style={[
+                        styles.cardFooterTag,
+                        { backgroundColor: note.footerColor },
+                      ]}
+                    >
+                      <Text style={styles.cardFooterText}>{note.type}</Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       </ScrollView>
@@ -156,7 +199,7 @@ const Index = () => {
 
 const styles = StyleSheet.create({
   heroWrapper: {
-    backgroundColor: "#6A3EA1",
+    backgroundColor: '#6A3EA1',
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 24,
@@ -183,6 +226,11 @@ const styles = StyleSheet.create({
     height: 80,
     marginLeft: 8,
     borderRadius: 16,
+    overflow: 'hidden',
+  },
+  heroImage: {
+    width: '100%',
+    height: '100%',
   },
 
   sectionWrapper: {
@@ -196,11 +244,13 @@ const styles = StyleSheet.create({
   },
   noteCard: {
     width: '48%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 8,
     paddingHorizontal: 10,
-    paddingVertical: 10,
+    paddingTop: 10,
+    paddingBottom: 0,
     marginBottom: 14,
+    overflow: 'hidden',
+    flexDirection: 'column',
   },
 
   cardHeaderRow: {
@@ -212,7 +262,6 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#FFF7CC',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 6,
@@ -229,22 +278,22 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 15,
     color: '#6B647F',
-    marginBottom: 8,
+    marginBottom: 10,
     fontFamily: FONTS.opensan,
   },
 
   cardImageBlock: {
-    marginBottom: 8,
+    marginBottom: 10,
   },
   cardImage: {
     width: '100%',
     height: 80,
     borderRadius: 8,
-    marginBottom: 6,
+    marginBottom: 4,
   },
 
   cardChecklistBlock: {
-    marginBottom: 8,
+    marginBottom: 4,
   },
   checkRow: {
     flexDirection: 'row',
@@ -261,21 +310,24 @@ const styles = StyleSheet.create({
   },
   checkText: {
     fontSize: 11,
-    color: '#1F1B2E',
+    color: COLORS.primary,
     fontFamily: FONTS.opensan,
   },
 
+  cardFooterRow: {
+    marginTop: 'auto',
+    marginLeft: -10,
+    marginRight: -10,
+  },
   cardFooterTag: {
-    marginTop: 2,
-    borderRadius: 8,
-    backgroundColor: '#F4F4F5',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    alignSelf: 'flex-start',
+    width: '100%',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
   cardFooterText: {
-    fontSize: 10,
-    color: '#6B647F',
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#1F1B2E',
     fontFamily: FONTS.opensan,
   },
 

@@ -1,5 +1,35 @@
 import { Question } from '@/.expo/types/screen';
 
+export const pagesToHideTabBar = ['material/ask/[id]', 'material/course/[id]'];
+
+export const mockCommunities = [
+  {
+    id: 'unijos',
+    name: 'Unijos Community',
+    members: 2569,
+    avatar: require('@/assets/images/Avatar.png'),
+  },
+  {
+    id: 'abu-zaria',
+    name: 'ABU Zaria Community',
+    members: 1469,
+    avatar: require('@/assets/images/Avatar.png'),
+  },
+  {
+    id: 'bida-poly',
+    name: 'Bida Poly Community',
+    members: 1503,
+    avatar: require('@/assets/images/Avatar.png'),
+  },
+  {
+    id: 'lautech',
+    name: 'LAUTECH Community',
+    members: 5090,
+    avatar: require('@/assets/images/Avatar.png'),
+  },
+];
+
+
 export const mockQuestions: Question[] = [
   {
     id: '1',
@@ -145,6 +175,8 @@ export const finishedNotes = [
     description:
       'Create a mobile app UI kit that provides a basic notes functionality but with some improvement.',
     withImage: false,
+    footerColor: '#EFEEF0',
+    cardColor: '#FFFFFF', 
   },
   {
     id: '2',
@@ -153,19 +185,23 @@ export const finishedNotes = [
     description:
       'Create a mobile app UI kit that provides a basic notes functionality but with some improvement.',
     withImage: true,
+    footerColor: '#6A3EA1',
+    cardColor: '#EFE9F7', 
   },
   {
     id: '3',
     type: 'Monthly Buy List',
     title: 'Monthly Buy List',
-    description: '',
     checklist: ['Item 1', 'Item 2', 'Item 3', 'Item 4'],
+    footerColor: '#F8C715',
+    cardColor: '#FDEBAB', 
   },
   {
     id: '4',
     type: 'Monthly Buy List',
     title: 'Monthly Buy List',
-    description: '',
     checklist: ['Item 1', 'Sub item 1', 'Sub item 2'],
+    footerColor: '#DEDC52',
+    cardColor: '#F7F6D4',
   },
 ];
