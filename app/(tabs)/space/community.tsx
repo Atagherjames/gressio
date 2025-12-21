@@ -19,6 +19,7 @@ const Index = () => {
   const {
     isMenuOpen,
     menuAnim,
+
     openMenu,
     closeMenu,
     handleMenuItemPress,
@@ -49,7 +50,7 @@ const Index = () => {
       />
 
       <CreateCommunityFab
-        visible={activeTab === 'community'}
+        visible={activeTab === 'community' || activeTab === 'trends'}
         tabBarHeight={TAB_BAR_HEIGHT}
         onPress={handleCreateCommunity}
       />

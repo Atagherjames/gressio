@@ -1,6 +1,6 @@
 import { Question } from '@/.expo/types/screen';
 
-export const pagesToHideTabBar = ['material/ask/[id]', 'material/course/[id]'];
+export const pagesToHideTabBar = ['[chat]', '[group]'];
 
 export const mockCommunities = [
   {

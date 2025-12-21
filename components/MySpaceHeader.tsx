@@ -48,7 +48,7 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
         <TouchableOpacity style={styles.iconCircle} onPress={() => router.push("/(tabs)/space/community")}>
           <Family width={22} height={22} />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.iconCircle}>
+        <TouchableOpacity style={styles.iconCircle}  onPress={() => router.push("/(tabs)/space/chats")}>
           <Chat width={22} height={22} />
         </TouchableOpacity>
             <TouchableOpacity style={styles.iconCircle}>

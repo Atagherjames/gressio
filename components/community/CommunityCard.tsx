@@ -56,7 +56,7 @@ const CommunityCard: React.FC<Props> = ({ community, onPress }) => {
   );
 };
 
-const AVATAR_SIZE = 56;
+const AVATAR_SIZE = 50;
 
 const styles = StyleSheet.create({
   communityCard: {
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     paddingHorizontal: 14,
-    paddingVertical: 16,
+    paddingVertical: 10,
   },
 
   avatarOuter: {

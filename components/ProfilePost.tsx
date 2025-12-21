@@ -1,16 +1,9 @@
+import { Post } from '@/.expo/types/screen';
 import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-type Post = { 
-  id: string; 
-  images?: any[]; // Array of image sources
-  text: string;
-  profileImg: any;
-  username: string;
-  handle: string;
-};
 
 type Props = { posts: Post[]; };
 

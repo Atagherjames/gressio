@@ -12,7 +12,8 @@ export default function CustomInput({
   icon,
   secureTextEntry,
   onIconPress,
-  keyboardType
+  keyboardType,
+  style
 }: CustomInputProps) {
   return (
     <View style={styles.inputWrapper}>
@@ -21,7 +22,7 @@ export default function CustomInput({
         placeholderTextColor={COLORS.grey}
         value={value}
         onChangeText={onChangeText}
-        style={styles.input}
+        style={[styles.input, style]}
         secureTextEntry={secureTextEntry}
         keyboardType={keyboardType}
       />
