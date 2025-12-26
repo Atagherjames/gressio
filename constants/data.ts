@@ -1,6 +1,6 @@
 import { Question } from '@/.expo/types/screen';
 
-export const pagesToHideTabBar = ['[chat]', '[group]'];
+export const pagesToHideTabBar = ['[chat]', '[group]', 'meeting', 'videocall','incoming'];
 
 export const mockCommunities = [
   {

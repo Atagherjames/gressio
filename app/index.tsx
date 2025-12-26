@@ -11,8 +11,10 @@ import {
   View,
 } from 'react-native';
 
+import { ButtonConfig } from '@/.expo/types/screen';
 import LoginRequiredModal from '@/components/LoginRequiredModal';
 import ScreenWrapper from '@/components/ScreenWrapper';
+import { Href } from 'expo-router';
 // SVG imports
 import Book from '../assets/images/icons/book.svg';
 import Gist from '../assets/images/icons/gist.svg';
@@ -31,14 +33,21 @@ const TASKS = [
 
 const RESTRICTED = ['LEARN DECK', 'MY SPACE', 'COMMUNITY'];
 
-const BUTTONS = [
+
+
+const BUTTONS: ButtonConfig[] = [
   { label: 'LEARN DECK', icon: <Book height={28} width={28} color="#fff" /> },
   { label: 'CAMPUS GIST', icon: <Gist height={28} width={28} color="#fff" /> },
   { label: 'MY SPACE', icon: <Space height={28} width={28} color="#fff" /> },
   { label: 'CLIP', icon: <Play height={28} width={28} color="#fff" /> },
   { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" /> },
-  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" /> },
+  {
+    label: 'MARKET PLACE',
+    icon: <Speaker height={28} width={28} color="#fff" />,
+    screen: '/(advert)/main',
+  },
 ];
+
 
 export default function Dashboard() {
   const router = useRouter();
@@ -116,7 +125,9 @@ export default function Dashboard() {
                   isRestricted
                     ? handleRestrictedPress
                     : () => {
-                        // Add navigation logic for allowed actions
+                        if (btn.screen) {
+                          router.push(btn.screen as Href);
+                        }
                       }
                 }
                 activeOpacity={0.85}
@@ -154,7 +165,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 36,
+    paddingTop: 20,
     paddingHorizontal: 14,
     paddingBottom: 10,
   },

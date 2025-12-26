@@ -11,7 +11,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   right,
   backgroundColor,
   titleColor,
-  left,               // <-- you added this in the type
+  left,           
 }) => {
   const navigation = useNavigation();
 

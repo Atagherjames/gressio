@@ -1,4 +1,7 @@
 // components/chats/CallItem.tsx
+import Missed from '@/assets/images/icons/missed.svg';
+import Outgoing from '@/assets/images/icons/outgoing.svg';
+import Received from '@/assets/images/icons/received.svg';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,9 +15,9 @@ export type CallPreview = {
   id: string;
   name: string;
   avatar: any;
-  subtitle: string;     
-  direction: CallDirection;  
-  status: CallStatus;       
+  subtitle: string;
+  direction: CallDirection;
+  status: CallStatus;
 };
 
 type Props = { item: CallPreview };
@@ -22,10 +25,15 @@ type Props = { item: CallPreview };
 const CallItem: React.FC<Props> = ({ item }) => {
   const isMissed = item.status === 'missed';
 
-  const directionIcon =
-    item.direction === 'incoming' ? 'arrow-down-left' : 'arrow-up-right';
+  // only the direction icon now uses SVG
+  const DirectionIcon =
+    item.direction === 'incoming'
+      ? isMissed
+        ? Missed
+        : Received
+      : Outgoing;
 
-  const directionColor = isMissed ? '#EF4444' : COLORS.primary;
+  const directionColor = isMissed ? COLORS.red : COLORS.primary;
 
   return (
     <View style={styles.row}>
@@ -35,10 +43,11 @@ const CallItem: React.FC<Props> = ({ item }) => {
         <Text style={styles.name}>{item.name}</Text>
 
         <View style={styles.subtitleRow}>
-          <Ionicons
-            name={directionIcon as any}
-            size={14}
-            color={directionColor}
+          <DirectionIcon
+            width={14}
+            height={14}
+            // if your SVG supports dynamic color:
+            // fill={directionColor}
             style={{ marginRight: 4 }}
           />
           <Text

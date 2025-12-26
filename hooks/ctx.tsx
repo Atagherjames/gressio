@@ -41,7 +41,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await deleteSecureItem('auth');
     setIsLoggedIn(false);
   };
-
+ 
  if (!authLoaded) {
     return <Splash onFinish={undefined} />;
   }

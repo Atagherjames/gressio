@@ -1,15 +1,18 @@
 import { AuthProvider, useAuth } from '@/hooks/ctx';
 import { Stack } from 'expo-router';
 import React from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 
 export default function RootLayout() {
 
 
   return (
-    <AuthProvider>
-      <ProtectedStack />
-    </AuthProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AuthProvider>
+        <ProtectedStack />
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -20,6 +23,12 @@ function ProtectedStack() {
     <Stack>
       <Stack.Protected guard={!hasOnboarded}>
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+      </Stack.Protected>
+
+
+      <Stack.Protected guard={hasOnboarded}>
+        <Stack.Screen name="(advert)/main" options={{ headerShown: false }} />
+           <Stack.Screen name="(advert)/details" options={{ headerShown: false }} />
       </Stack.Protected>
 
       <Stack.Protected guard={hasOnboarded && !isLoggedIn}>

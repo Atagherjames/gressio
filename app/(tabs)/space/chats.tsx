@@ -1,9 +1,12 @@
 // app/chat/index.tsx
+import { useLocalSearchParams } from 'expo-router';
+import React, { useMemo, useState } from 'react';
+
 import ScreenWrapper from '@/components/ScreenWrapper';
 import COLORS from '@/constants/colors';
-import React, { useState } from 'react';
 
 import { ChatPreview } from '@/.expo/types/screen';
+import CallsHeader from '@/components/chats/CallHeader';
 import { CallPreview } from '@/components/chats/CallItem';
 import CallList from '@/components/chats/CallList';
 import ChatList from '@/components/chats/ChatList';
@@ -14,37 +17,12 @@ import ChatTopTabs, { ChatTab } from '@/components/chats/ChatTopTabs';
 // ---------- MOCK DATA ----------
 
 const mockStories: ChatStory[] = [
-  {
-    id: 'me',
-    name: 'My story',
-    avatar: require('@/assets/images/chat4.png'),
-    isMine: true,
-  },
-  {
-    id: 'adil',
-    name: 'Adil',
-    avatar: require('@/assets/images/chat2.png'),
-  },
-  {
-    id: 'marina',
-    name: 'Marina',
-    avatar: require('@/assets/images/chat3.png'),
-  },
-  {
-    id: 'dean',
-    name: 'Dean',
-    avatar: require('@/assets/images/chat5.png'),
-  },
-  {
-    id: 'max',
-    name: 'Max',
-    avatar: require('@/assets/images/chat6.png'),
-  },
-  {
-    id: 'sara',
-    name: 'Sara',
-    avatar: require('@/assets/images/chat2.png'),
-  },
+  { id: 'me', name: 'My story', avatar: require('@/assets/images/chat4.png'), isMine: true },
+  { id: 'adil', name: 'Adil', avatar: require('@/assets/images/chat2.png') },
+  { id: 'marina', name: 'Marina', avatar: require('@/assets/images/chat3.png') },
+  { id: 'dean', name: 'Dean', avatar: require('@/assets/images/chat5.png') },
+  { id: 'max', name: 'Max', avatar: require('@/assets/images/chat6.png') },
+  { id: 'sara', name: 'Sara', avatar: require('@/assets/images/chat2.png') },
 ];
 
 const mockChats: ChatPreview[] = [
@@ -135,7 +113,14 @@ const mockCalls: CallPreview[] = [
 // ---------- SCREEN ----------
 
 const Index = () => {
-  const [activeTab, setActiveTab] = useState<ChatTab>('message');
+  const { tab } = useLocalSearchParams<{ tab?: ChatTab }>();
+
+  const initialTab: ChatTab = useMemo(
+    () => (tab === 'calls' ? 'calls' : 'message'),
+    [tab]
+  );
+
+  const [activeTab, setActiveTab] = useState<ChatTab>(initialTab);
 
   const handleOpenChat = (id: string) => {
     // router.push(`/chat/${id}`);
@@ -148,7 +133,10 @@ const Index = () => {
   return (
     <ScreenWrapper bg={COLORS.primary}>
       <ChatTopTabs activeTab={activeTab} onChangeTab={setActiveTab} />
-      <ChatStories stories={mockStories} />
+
+      {activeTab === 'message' && <ChatStories stories={mockStories} />}
+      {activeTab === 'calls' && <CallsHeader />}
+
       <ChatSheet>
         {activeTab === 'message' && (
           <ChatList data={mockChats} onOpenChat={handleOpenChat} />

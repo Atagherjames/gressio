@@ -2,7 +2,7 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 import Checkbox from 'expo-checkbox';
-import { useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ScrollView,
@@ -44,7 +44,7 @@ const BUTTONS = [
   { label: 'MY SPACE', icon: <Heart height={28} width={28} color="#fff" />, route: '/space' },
   { label: 'CLIPS', icon: <Play height={28} width={28} color="#fff" /> , route: '/'},
   { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" /> , route: '/' },
-  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" />, route: '/' },
+  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" />, route: '/(advert)/main' },
 ];
 
 export default function Dashboard() {
@@ -119,7 +119,9 @@ export default function Dashboard() {
             <TouchableOpacity
               key={idx}
               style={styles.gridBtn}
-              // onPress={() => {router.push(btn.route)}}
+              onPress={() => {  if (btn.route) {
+                                        router.push(btn.route as Href);
+                                      }}}
               activeOpacity={0.85}
 
             >
