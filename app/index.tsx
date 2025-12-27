@@ -16,6 +16,7 @@ import LoginRequiredModal from '@/components/LoginRequiredModal';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import { Href } from 'expo-router';
 // SVG imports
+import { FONTS } from '@/constants/font';
 import Book from '../assets/images/icons/book.svg';
 import Gist from '../assets/images/icons/gist.svg';
 import People from '../assets/images/icons/people.svg';
@@ -33,8 +34,6 @@ const TASKS = [
 
 const RESTRICTED = ['LEARN DECK', 'MY SPACE', 'COMMUNITY'];
 
-
-
 const BUTTONS: ButtonConfig[] = [
   { label: 'LEARN DECK', icon: <Book height={28} width={28} color="#fff" /> },
   { label: 'CAMPUS GIST', icon: <Gist height={28} width={28} color="#fff" /> },
@@ -49,12 +48,10 @@ const BUTTONS: ButtonConfig[] = [
 ];
 
 
-export default function Dashboard() {
+export default function Index() {
   const router = useRouter();
   const [modalVisible, setModalVisible] = useState(false);
-
   const handleRestrictedPress = () => setModalVisible(true);
-
   return (
     <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
       <View style={styles.headerBar}>
@@ -170,12 +167,15 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   row: { flexDirection: 'row', alignItems: 'center' },
+
   headerTitle: {
     marginLeft: 10,
     fontSize: 16,
     color: COLORS.primary,
+    fontFamily: FONTS.opensan,
     fontWeight: 'bold',
   },
+
   taskBarWrapper: {
     flexDirection: 'row',
     backgroundColor: COLORS.primary,
@@ -187,21 +187,31 @@ const styles = StyleSheet.create({
   taskBarSection: {
     flex: 2,
     padding: 8,
+    paddingTop:0,
     borderTopLeftRadius: 12,
     borderBottomLeftRadius: 12,
     justifyContent: 'center',
   },
+
   taskBarTitle: {
+    fontFamily: FONTS.opensan,
     fontWeight: 'bold',
     color: COLORS.white,
     fontSize: 16,
     backgroundColor: COLORS.blue,
     textAlign: 'center',
     paddingVertical: 7,
+  
     borderRadius: 8,
     letterSpacing: 1.5,
     marginBottom: 12,
+    marginLeft:-10,
+  alignSelf: 'center',
+marginTop:-40,
+  width: '95%',   
+  maxWidth: 250,     
   },
+
   taskRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -242,17 +252,22 @@ const styles = StyleSheet.create({
     width: 'auto',
     height: '100%',
   },
+
   taskText: {
     marginLeft: 6,
     color: COLORS.black,
     flex: 1,
     fontSize: 13,
+    fontFamily: FONTS.opensan,
   },
+
   taskTime: {
     color: COLORS.black,
+    fontFamily: FONTS.opensan,
     fontWeight: '700',
     fontSize: 13,
   },
+
   timeSection: {
     flex: 1,
     alignItems: 'center',
@@ -273,23 +288,29 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     alignItems: 'center',
   },
+
   timeTitleText: {
     color: COLORS.blue,
+    fontFamily: FONTS.opensan,
     fontWeight: 'bold',
     fontSize: 13,
     letterSpacing: 1,
   },
+
   timeBoxCount: {
     backgroundColor: COLORS.blue,
     paddingVertical: 10,
     alignItems: 'center',
   },
+
   timeCountText: {
     color: COLORS.white,
+    fontFamily: FONTS.opensan,
     fontWeight: 'bold',
     fontSize: 24,
     letterSpacing: 2,
   },
+
   quoteBox: {
     width: 105,
     borderTopLeftRadius: 0,
@@ -307,40 +328,49 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 6,
   },
+
   quoteTitle: {
     color: COLORS.white,
+    fontFamily: FONTS.opensan,
     fontWeight: 'bold',
     fontSize: 13,
     textAlign: 'center',
     letterSpacing: 1,
   },
+
   quoteBoxContent: {
     backgroundColor: COLORS.milky,
     alignItems: 'center',
     paddingVertical: 10,
     paddingHorizontal: 6,
   },
+
   quoteText: {
     color: COLORS.primary,
     fontSize: 11,
-    fontStyle: 'italic',
+    fontFamily: FONTS.italic,
     textAlign: 'center',
     marginVertical: 4,
   },
+
   quoteAuthor: {
     color: COLORS.primary,
     fontSize: 9,
     marginTop: 1,
+    fontFamily: FONTS.opensan,
     fontWeight: 'bold',
     textAlign: 'center',
   },
+
   buttonGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
     marginTop: 10,
     paddingHorizontal: 14,
+    marginBottom: -100,
   },
+
   gridBtn: {
     borderRadius: 8,
     alignItems: 'center',
@@ -352,35 +382,40 @@ const styles = StyleSheet.create({
     width: '38%',
     aspectRatio: 1,
   },
+
   mainBtnText: {
     marginTop: 10,
     color: '#fff',
+    fontFamily: FONTS.opensan,
     fontWeight: 'bold',
     fontSize: 16,
     textAlign: 'center',
     letterSpacing: 1,
   },
- bottomBtn: {
-  backgroundColor: COLORS.primary,
-  borderRadius: 8,
-  width: '80%',   
-  elevation: 3,
-  paddingVertical: 16,
-  alignItems: 'center',
-  alignSelf: 'center',
-  marginTop: 24,
-  marginBottom: 24,
-}
 
-,
+  bottomBtn: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 8,
+    width: '80%',
+    elevation: 3,
+    paddingVertical: 16,
+    alignItems: 'center',
+    alignSelf: 'center',
+    marginTop: 24,
+    marginBottom: 24,
+  },
+
   bottomBtnText: {
     color: COLORS.white,
+    fontFamily: FONTS.opensan,
     fontWeight: 'bold',
     fontSize: 17,
     letterSpacing: 2,
   },
+
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
   },
 });
+

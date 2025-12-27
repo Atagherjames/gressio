@@ -1,12 +1,22 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
+import { FONTS } from '@/constants/font';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Google from "../assets/images/icons/google.svg";
-import Icon2 from "../assets/images/icons/icon2.svg";
+import {
+  Dimensions,
+  Image,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Google from '../assets/images/icons/google.svg';
+import Icon2 from '../assets/images/icons/icon2.svg';
 import { ROUTES } from '../constants/routes';
 
 const { width } = Dimensions.get('window');
@@ -16,66 +26,193 @@ export default function SignUp() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [legalVisible, setLegalVisible] = useState(false);
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>  
-      <View style={styles.header}>
-        <Image
-          source={require('../assets/images/icon.png')}
-          style={styles.logoImage}
-          resizeMode="contain"
-        />
-        <Text style={styles.welcome}>Welcome Back</Text>
-        <Text style={styles.subtitle}>progress and social</Text>
-      </View>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <View style={styles.header}>
+          <Image
+            source={require('../assets/images/logintwo.png')}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
+          <Image
+            source={require('../assets/images/loginone.png')}
+            style={styles.logoImagetwo}
+            resizeMode="contain"
+          />
+          <Text style={styles.welcome}>SIGN UP NOW</Text>
+        </View>
 
-      <View style={styles.form}>
-        <CustomInput
-          placeholder="USERNAME"
-          value={username}
-          onChangeText={setUsername}
-          icon={<MaterialIcons name="person" size={22} color={COLORS.grey} />}
-        />
-        <CustomInput
-          placeholder="EMAIL/MAT. NO/PHONE NO"
-          value={identifier}
-          onChangeText={setIdentifier}
-        />
-        <CustomInput
-          placeholder="PASSWORD"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry={!showPassword}
-          icon={
-            <MaterialIcons
-              name={showPassword ? 'visibility-off' : 'visibility'}
-              size={22}
-              color={COLORS.grey}
-            />
-          }
-          onIconPress={() => setShowPassword((show) => !show)}
-        />
+        <View style={styles.form}>
+          <CustomInput
+            placeholder="USERNAME"
+            value={username}
+            onChangeText={setUsername}
+            icon={<MaterialIcons name="person" size={22} color={COLORS.grey} />}
+          />
+          <CustomInput
+            placeholder="EMAIL/MAT. NO/PHONE NO"
+            value={identifier}
+            onChangeText={setIdentifier}
+          />
+          <CustomInput
+            placeholder="PASSWORD"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!showPassword}
+            icon={
+              <MaterialIcons
+                name={showPassword ? 'visibility-off' : 'visibility'}
+                size={22}
+                color={COLORS.grey}
+              />
+            }
+            onIconPress={() => setShowPassword(show => !show)}
+          />
 
-        <TouchableOpacity style={styles.button}>
-          <Text style={styles.buttonText}>SIGN UP</Text>
-        </TouchableOpacity>
-        <Text style={styles.prompt}>
-          {"dont have an account. "}
-          <Text style={styles.link} onPress={() => router.replace(ROUTES.login)}>
-            Login.
+          <TouchableOpacity style={styles.button}>
+            <Text style={styles.buttonText}>SIGN UP</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.prompt}>
+            {'Already have an account? '}
+            <Text
+              style={styles.link}
+              onPress={() => router.replace(ROUTES.login)}
+            >
+              Login.
+            </Text>
           </Text>
-        </Text>
-        <View style={styles.separator}></View>
-        <View style={styles.socialContainer}>
-          <Text style={styles.orText}>or sign up using</Text>
-          <View style={styles.socialIcons}>
-             < Google width={32} height={32} style={styles.socialIcon} /> 
-              <Icon2 width={32} height={32} style={styles.socialIcon} />
+
+          <View style={styles.separator} />
+
+          <View style={styles.socialContainer}>
+            <Text style={styles.orText}>or sign up using</Text>
+            <View style={styles.socialIcons}>
+              <TouchableOpacity
+                style={styles.socialPillLeft}
+                activeOpacity={0.8}
+                onPress={() => {}}
+              >
+                <Google width={36} height={20} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.socialPillRight}
+                activeOpacity={0.8}
+                onPress={() => {}}
+              >
+                <Icon2 width={36} height={20} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.legalText}>
+              By signing up you agree to the{' '}
+              <Text style={styles.legalLink} onPress={() => setLegalVisible(true)}>
+                Terms
+                {' '}
+              and{' '}
+              </Text>
+              <Text style={styles.legalLink} onPress={() => setLegalVisible(true)}>
+                Privacy Policy
+              </Text>
+              .
+            </Text>
           </View>
         </View>
-      </View>
       </ScrollView>
+
+      <Modal
+        visible={legalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setLegalVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          {/* Backdrop press to close */}
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={() => setLegalVisible(false)}
+          />
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>GRESSIO TERMS OF USE</Text>
+
+            <ScrollView
+              style={styles.modalBody}
+              showsVerticalScrollIndicator={false}
+            >
+              <Text style={styles.modalSectionTitle}>Acceptance</Text>
+              <Text style={styles.modalText}>
+                By using <Text style={styles.modalBrand}>Gressio</Text>, you agree to
+                these terms and our privacy policy.
+              </Text>
+
+              <Text style={styles.modalSectionTitle}>Eligibility</Text>
+              <Text style={styles.modalText}>
+                You must be a verified student or authorized user to use{' '}
+                <Text style={styles.modalBrand}>Gressio</Text>. Some features may require
+                identity confirmation (e.g., student ID, edu email).
+              </Text>
+
+              <Text style={styles.modalSectionTitle}>User Responsibilities</Text>
+              <Text style={styles.modalText}>
+                You agree to.{'\n'}
+                • Use <Text style={styles.modalBrand}>Gressio</Text> for lawful purposes.
+                {'\n'}
+                • Not upload harmful, abusive, or misleading content.{'\n'}
+                • Respect intellectual property and copyright rules.{'\n'}
+                • Keep your login details private.
+              </Text>
+
+              <Text style={styles.modalSectionTitle}>Content Ownership</Text>
+              <Text style={styles.modalText}>
+                You retain ownership of your uploaded content. By uploading, you grant{' '}
+                <Text style={styles.modalBrand}>Gressio</Text> a limited license to
+                display and distribute it within the app.{' '}
+                <Text style={styles.modalBrand}>Gressio</Text> reserves the right to
+                remove content violating policies.
+              </Text>
+
+              <Text style={styles.modalSectionTitle}>AI Study Helper Disclaimer</Text>
+              <Text style={styles.modalText}>
+                The AI feature is for educational support only and does not replace
+                lecturers or official academic sources.
+              </Text>
+
+              <Text style={styles.modalSectionTitle}>Limitation of Liability</Text>
+              <Text style={styles.modalText}>
+                <Text style={styles.modalBrand}>Gressio</Text> is provided "as is." We do
+                not guarantee uninterrupted service or absolute accuracy of content. We
+                are not responsible for loss, damage, or academic errors caused by user
+                misuse or third‑party actions.
+              </Text>
+
+              <Text style={styles.modalSectionTitle}>Termination</Text>
+              <Text style={styles.modalText}>
+                We may suspend or terminate accounts that violate terms or abuse platform
+                features.
+              </Text>
+
+              <Text style={styles.modalSectionTitle}>Governing Law</Text>
+              <Text style={styles.modalText}>
+                These terms are governed by the laws of the Federal Republic of Nigeria
+                (and applicable international data laws for global users).
+              </Text>
+            </ScrollView>
+
+            <TouchableOpacity
+              style={styles.modalPrimaryBtn}
+              onPress={() => setLegalVisible(false)}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.modalPrimaryText}>Accept All</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </ScreenWrapper>
   );
 }
@@ -90,13 +227,25 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 18,
   },
   logoImage: {
-    width: 80,
-    height: 80,
+    width: 37,
+    height: 40,
     marginBottom: 10,
   },
-  welcome: { fontSize: 24, fontWeight: 'bold', color: '#fff', marginTop: 10 },
-  subtitle: { fontSize: 14, color: '#eef', marginTop: 2, marginBottom: 8 },
+  logoImagetwo: {
+    width: 181,
+    height: 25,
+    marginBottom: 10,
+  },
+  welcome: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginTop: 10,
+    fontFamily: FONTS.opensan,
+  },
+
   form: { padding: 20 },
+
   button: {
     backgroundColor: COLORS.primary,
     borderRadius: 8,
@@ -104,17 +253,135 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
-  prompt: { textAlign: 'center', marginTop: 8, color: '#333', fontSize: 14 },
-  link: { color: "#E8083E", fontWeight: 'bold' },
+  buttonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+    fontFamily: FONTS.opensan,
+  },
+  prompt: {
+    textAlign: 'center',
+    marginTop: 8,
+    color: '#333',
+    fontSize: 14,
+    fontFamily: FONTS.opensan,
+  },
+  link: {
+    color: '#E8083E',
+    fontWeight: 'bold',
+    fontFamily: FONTS.opensan,
+  },
   separator: {
-    borderBottomWidth: 2,
+    borderBottomWidth: 5,
     borderColor: COLORS.primary,
     marginVertical: 12,
     marginHorizontal: 10,
   },
+
   socialContainer: { marginTop: 12, alignItems: 'center' },
-  orText: { marginBottom: 8, color: COLORS.primary },
-  socialIcons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  socialIcon: { width: 32, height: 32, marginHorizontal: 10 },
+  orText: {
+    marginBottom: 8,
+    color: COLORS.primary,
+    fontFamily: FONTS.opensan,
+  },
+  socialIcons: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 2,
+  },
+
+  socialPillLeft: {
+    width: 57,
+    height: 19,
+    backgroundColor: '#BFC3FF',
+    borderTopLeftRadius: 8,
+    borderBottomLeftRadius: 8,
+    borderTopRightRadius: 0,
+    borderBottomRightRadius: 0,
+    opacity: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  socialPillRight: {
+    width: 57,
+    height: 19,
+    backgroundColor: '#BFC3FF',
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+    borderTopLeftRadius: 0,
+    borderBottomLeftRadius: 0,
+    opacity: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  legalText: {
+    marginTop: 10,
+    fontSize: 12,
+    color: '#000',
+    fontFamily: FONTS.italic,
+    textAlign: 'center',
+  },
+  legalLink: {
+    color: '#E8083E',
+    fontFamily: FONTS.italic,
+  },
+
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '85%',
+    maxHeight: '70%',
+    backgroundColor: COLORS.milky,
+    borderRadius: 12,
+    padding: 16,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    fontFamily: FONTS.opensan,
+    marginBottom: 8,
+    color: COLORS.primary,
+    textAlign: 'center',
+  },
+  modalBody: {
+    marginBottom: 12,
+  },
+  modalSectionTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    fontFamily: FONTS.opensan,
+    color: '#000',
+    marginTop: 8,
+    marginBottom: 2,
+  },
+  modalBrand: {
+    fontFamily: FONTS.opensan,
+    fontWeight: '700',
+  },
+  modalText: {
+    fontSize: 12,
+    color: '#333',
+    fontFamily: FONTS.opensan,
+    lineHeight: 18,
+  },
+  modalPrimaryBtn: {
+    marginTop: 4,
+    alignSelf: 'center',
+    paddingHorizontal: 28,
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: '#563CF9',
+  },
+  modalPrimaryText: {
+    color: '#fff',
+    fontFamily: FONTS.opensan,
+    fontWeight: '700',
+    fontSize: 13,
+  },
 });

@@ -1,6 +1,7 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
+import { FONTS } from '@/constants/font';
 import { useAuth } from '@/hooks/ctx';
 import { saveSecureItem } from '@/hooks/function';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -54,16 +55,20 @@ export default function Login() {
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      <Spinner visible={loading}  color={COLORS.primary} />
+      <Spinner visible={loading} color={COLORS.primary} />
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View style={styles.header}>
           <Image
-            source={require('../assets/images/icon.png')}
+            source={require('../assets/images/logintwo.png')}
             style={styles.logoImage}
             resizeMode="contain"
           />
-          <Text style={styles.welcome}>Welcome Back</Text>
-          <Text style={styles.subtitle}>CONNECT, LEARN & EARN</Text>
+          <Image
+            source={require('../assets/images/loginone.png')}
+            style={styles.logoImagetwo}
+            resizeMode="contain"
+          />
+          <Text style={styles.welcome}>LOGIN NOW</Text>
         </View>
 
         <View style={styles.form}>
@@ -88,12 +93,20 @@ export default function Login() {
             onIconPress={() => setShowPassword(show => !show)}
           />
 
+          {/* Forgot password */}
+          <TouchableOpacity
+            // onPress={() => router.push(ROUTES.forgotPassword)}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.forgotPassword}>Forgot Password?</Text>
+          </TouchableOpacity>
+
           <TouchableOpacity style={styles.button} onPress={handleLogin}>
             <Text style={styles.buttonText}>LOGIN</Text>
           </TouchableOpacity>
 
           <Text style={styles.prompt}>
-            {'dont have an account '}
+            {'dont have an account? '}
             <Text
               style={styles.link}
               onPress={() => router.replace(ROUTES.signup)}
@@ -107,8 +120,27 @@ export default function Login() {
           <View style={styles.socialContainer}>
             <Text style={styles.orText}>or sign up using</Text>
             <View style={styles.socialIcons}>
-              <Google width={32} height={32} style={styles.socialIcon} />
-              <Icon2 width={32} height={32} style={styles.socialIcon} />
+              {/* LEFT button: outer left rounded, inner (right) flat */}
+              <TouchableOpacity
+                style={styles.socialPillLeft}
+                activeOpacity={0.8}
+                onPress={() => {
+                  // handle Google auth
+                }}
+              >
+                <Google width={36} height={20} />
+              </TouchableOpacity>
+
+              {/* RIGHT button: inner (left) flat, outer right rounded */}
+              <TouchableOpacity
+                style={styles.socialPillRight}
+                activeOpacity={0.8}
+                onPress={() => {
+                  // handle SheerID auth
+                }}
+              >
+                <Icon2 width={36} height={20} />
+              </TouchableOpacity>
             </View>
           </View>
         </View>
@@ -128,13 +160,34 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 18,
   },
   logoImage: {
-    width: 80,
-    height: 80,
+    width: 37,
+    height: 40,
     marginBottom: 10,
   },
-  welcome: { fontSize: 24, fontWeight: 'bold', color: '#fff', marginTop: 10 },
-  subtitle: { fontSize: 14, color: '#eef', marginTop: 2, marginBottom: 8 },
+  logoImagetwo: {
+    width: 181,
+    height: 25,
+    marginBottom: 10,
+  },
+  welcome: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginTop: 10,
+    fontFamily: FONTS.opensan,
+  },
   form: { padding: 20 },
+
+  forgotPassword: {
+    marginTop: 6,
+    marginBottom: 14,
+    alignSelf: 'flex-start',
+    color: '#E8083E',
+    fontFamily: FONTS.italic,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+
   button: {
     backgroundColor: COLORS.primary,
     borderRadius: 8,
@@ -142,21 +195,68 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
-  prompt: { textAlign: 'center', marginTop: 8, color: '#333', fontSize: 14 },
-  link: { color: '#E8083E', fontWeight: 'bold' },
+  buttonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+    fontFamily: FONTS.opensan,
+  },
+  prompt: {
+    textAlign: 'center',
+    marginTop: 8,
+    color: '#333',
+    fontSize: 14,
+    fontFamily: FONTS.opensan,
+  },
+  link: {
+    color: '#E8083E',
+    fontWeight: 'bold',
+    fontFamily: FONTS.opensan,
+  },
   separator: {
-    borderBottomWidth: 2,
-    borderColor: COLORS.primary,
+    borderBottomWidth: 5,
+    borderColor: '#000000',
     marginVertical: 12,
     marginHorizontal: 10,
   },
   socialContainer: { marginTop: 12, alignItems: 'center' },
-  orText: { marginBottom: 8, color: COLORS.primary },
+  orText: {
+    marginBottom: 8,
+    color: COLORS.primary,
+    fontFamily: FONTS.opensan,
+  },
   socialIcons: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    gap: 2,
   },
-  socialIcon: { width: 32, height: 32, marginHorizontal: 10 },
+
+  // LEFT button (Google): rounded only on the outside (left)
+  socialPillLeft: {
+    width: 57,
+    height: 19,
+    backgroundColor: '#BFC3FF',
+    borderTopLeftRadius: 8,
+    borderBottomLeftRadius: 8,
+    borderTopRightRadius: 0,     // inner side flat
+    borderBottomRightRadius: 0,  // inner side flat
+    opacity: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // RIGHT button (Sheer ID): rounded only on the outside (right)
+  socialPillRight: {
+    width: 57,
+    height: 19,
+    backgroundColor: '#BFC3FF',
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+    borderTopLeftRadius: 0,      // inner side flat
+    borderBottomLeftRadius: 0,   // inner side flat
+    opacity: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
