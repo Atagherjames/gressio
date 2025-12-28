@@ -73,26 +73,36 @@ export const courses = [
     title: 'Data Management',
     image: require('@/assets/images/courseone.jpg'),
     label: 'See Course',
+    videoUrl:
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+    // thumbnailUri: 'https://...' // optional, if you ever pre-generate thumbs
   },
   {
     id: '2',
     title: 'Data Management',
     image: require('@/assets/images/coursetwo.jpg'),
     label: 'See Course',
+    videoUrl:
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
   },
   {
     id: '3',
     title: 'Data Management',
     image: require('@/assets/images/coursethree.jpg'),
     label: 'See Course',
+    videoUrl:
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
   },
   {
     id: '4',
     title: 'Data Management',
     image: require('@/assets/images/coursefour.jpg'),
     label: 'See Course',
+    videoUrl:
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
   },
 ];
+
 
 export const steps = [
   { label: 'INTRO', time: '00:00–01:35' },

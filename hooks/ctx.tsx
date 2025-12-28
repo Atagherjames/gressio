@@ -42,10 +42,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoggedIn(false);
   };
  
- if (!authLoaded) {
+   if (!authLoaded) {
     return <Splash onFinish={undefined} />;
   }
-
   return (
     <AuthContext.Provider
       value={{

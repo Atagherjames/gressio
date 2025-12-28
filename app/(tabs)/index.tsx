@@ -20,6 +20,7 @@ import Heart from '@/assets/images/icons/heart.svg';
 import People from '@/assets/images/icons/people.svg';
 import Play from '@/assets/images/icons/play.svg';
 import Speaker from '@/assets/images/icons/speaker.svg';
+import { Route } from 'expo-router';
 
 const TASKS = [
   { text: 'Visit a Friend' },
@@ -38,13 +39,16 @@ const NOTIFICATIONS = [
   '3 unfinished course',
 ];
 
+
+const route: Route = "/(advert)/main"
+
 const BUTTONS = [
-  { label: 'MATERIALS', icon: <Book height={28} width={28} color="#fff" />, route: '/materials' },
+  { label: 'MATERIALS', icon: <Book height={28} width={28} color="#fff" />, route: '/(tabs)/material' },
   { label: 'CAMPUS GIST', icon: <Gist height={28} width={28} color="#fff" />, route: '/' },
-  { label: 'MY SPACE', icon: <Heart height={28} width={28} color="#fff" />, route: '/space' },
+  { label: 'MY SPACE', icon: <Heart height={28} width={28} color="#fff" />, route: '/(tabs)/space' },
   { label: 'CLIPS', icon: <Play height={28} width={28} color="#fff" /> , route: '/'},
-  { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" /> , route: '/' },
-  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" />, route: '/(advert)/main' },
+  { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" /> , route: '/(tabs)/space/community' },
+  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" />, route: '/(advert)/main2' },
 ];
 
 export default function Dashboard() {

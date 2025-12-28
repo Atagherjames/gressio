@@ -10,9 +10,8 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#111827"
       },
-      
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.neuroscience.GRESSIO"
@@ -25,8 +24,8 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "image": "./assets/images/icon1.png",
+          "imageWidth": 75,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
@@ -41,7 +40,16 @@
       [
         "expo-font",
         {
-          "fonts": ["./assets/fonts/OpenSans-VariableFont_wdth,wght.ttf", "./assets/fonts/OpenSans-Italic-VariableFont_wdth,wght.ttf"]
+          "fonts": [
+            "./assets/fonts/OpenSans-VariableFont_wdth,wght.ttf",
+            "./assets/fonts/OpenSans-Italic-VariableFont_wdth,wght.ttf"
+          ]
+        }
+      ],
+   [  "expo-video",
+        {
+          "supportsBackgroundPlayback": true,
+          "supportsPictureInPicture": true
         }
       ]
     ],

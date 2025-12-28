@@ -14,26 +14,31 @@ const courses = [
   {
     id: '1',
     title: 'Data Management',
-    image: require('@/assets/images/courseone.jpg'),
     label: 'See Course',
+    videoUrl:
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', // test URL [web:26]
+    // thumbnailUri: 'https://...' // optional if you precompute thumbs
   },
   {
     id: '2',
     title: 'Data Management',
-    image: require('@/assets/images/coursetwo.jpg'),
     label: 'See Course',
+    videoUrl:
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
   },
   {
     id: '3',
     title: 'Data Management',
-    image: require('@/assets/images/coursethree.jpg'),
     label: 'See Course',
+    videoUrl:
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
   },
   {
     id: '4',
     title: 'Data Management',
-    image: require('@/assets/images/coursefour.jpg'),
     label: 'See Course',
+    videoUrl:
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
   },
 ];
 
