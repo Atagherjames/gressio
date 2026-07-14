@@ -1,0 +1,167 @@
+import type { ReactNode } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+
+export interface QuestionOption {
+  id: string;
+  text: string;
+}
+
+export interface Question {
+  id: string;
+  text: string;
+  options: QuestionOption[];
+  correctId: string;
+}
+
+/**
+ * SecureValue
+ * Any value that can be serialised and stored in expo-secure-store.
+ */
+export type SecureValue = string | number | boolean | object | null;
+
+export interface ButtonConfig {
+  label: string;
+  icon: ReactNode;
+  screen?: string;
+}
+
+export interface SplashProps {
+  onFinish?: () => void;
+}
+
+export interface OnboardingPageProps {
+  bgColor: string;
+  image: any;
+  title: string;
+  description: string;
+}
+
+export type TopTab = 'trends' | 'channels' | 'community';
+
+export interface Community {
+  id: string;
+  name: string;
+  members: number;
+  avatar: any;
+}
+export interface ScreenWrapperProps {
+  children?: ReactNode;
+  statusBarStyle?: 'light' | 'dark' | 'auto';
+  statusBarBg?: string;
+  bg?: string;
+  style?: StyleProp<ViewStyle>;
+}
+
+export interface ChatPreview {
+  id: string;
+  name: string;
+  lastMessage: string;
+  time: string;
+  unreadCount?: number;
+  avatar: any;
+  isOnline?: boolean;
+}
+
+export interface CustomInputProps {
+  placeholder?: string;
+  value?: string;
+  onChangeText?: (text: string) => void;
+  icon?: any;
+  secureTextEntry?: boolean;
+  onIconPress?: () => void;
+  keyboardType?: any;
+  style?: StyleProp<ViewStyle | any>;
+}
+
+export interface AppHeaderProps {
+  title?: string;
+  right?: ReactNode;
+  backgroundColor?: string;
+  titleColor?: string;
+  left?: ReactNode;
+}
+
+export interface ProfileTabsProps {
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+  tabs: string[];
+}
+
+export interface Post {
+  id: string;
+  profileImg: any;
+  username: string;
+  handle: string;
+  text: string;
+  images?: any[];
+  likes?: number;
+  comments?: number;
+  shares?: number;
+}
+
+export interface ProfileHeaderProps {
+  username: string;
+  bio?: string;
+  followers?: number | string;
+  following?: number | string;
+  likes?: number | string;
+  profilePic?: any;
+}
+
+export interface Clip {
+  id: string;
+  image: any;
+  views?: string | number;
+}
+
+export interface ProfileClipsProps {
+  clips: Clip[];
+}
+
+export interface LoginRequiredModalProps {
+  visible: boolean;
+  onClose: () => void;
+  onLoginPress?: () => void;
+}
+
+export interface Pdf {
+  id: string;
+  code?: string;
+  title: string;
+  date?: string;
+  [key: string]: any;
+}
+
+export type DownloadsTab = 'PDFs' | 'Images' | 'Videos' | string;
+
+export interface CustomTabButtonProps {
+  icon?: any;
+  title?: string;
+  onPress?: (e?: any) => void;
+  accessibilityState?: any;
+  'aria-selected'?: boolean;
+  [key: string]: any;
+}
+
+export interface Course {
+  id: string | number;
+  title: string;
+  label?: string;
+  videoUrl?: string;
+  thumbnailUri?: any;
+  [key: string]: any;
+}
+
+export interface CourseCardProps {
+  course: Course;
+}
+
+export interface NoteType {
+  id: string;
+  title: string;
+  subtitle: string;
+  bg: string;
+  icon: ReactNode;
+  screen?: string;
+}
+

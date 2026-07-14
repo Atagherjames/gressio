@@ -1,4 +1,4 @@
-import { LoginRequiredModalProps } from '@/.expo/types/screen';
+import { LoginRequiredModalProps } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import React from 'react';
 import {

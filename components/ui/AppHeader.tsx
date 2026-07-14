@@ -1,4 +1,4 @@
-import { AppHeaderProps } from "@/.expo/types/screen";
+import { AppHeaderProps } from "@/types/screen";
 import COLORS from "@/constants/colors";
 import { FONTS } from "@/constants/font";
 import { Ionicons } from "@expo/vector-icons";

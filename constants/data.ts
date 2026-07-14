@@ -1,6 +1,9 @@
-import { Question } from '@/.expo/types/screen';
+import { Question } from '@/types/screen';
 
-export const pagesToHideTabBar = ['[chat]', '[group]', 'meeting', 'videocall','incoming'];
+/** 3 days in milliseconds — forces periodic re-authentication while staying within 7-day JWT limits */
+export const INACTIVITY_TIMEOUT = 3 * 24 * 60 * 60 * 1000;
+
+export const pagesToHideTabBar = ['[chat]', '[group]', 'meeting', 'videocall', 'incoming'];
 
 export const mockCommunities = [
   {
@@ -186,7 +189,7 @@ export const finishedNotes = [
       'Create a mobile app UI kit that provides a basic notes functionality but with some improvement.',
     withImage: false,
     footerColor: '#EFEEF0',
-    cardColor: '#FFFFFF', 
+    cardColor: '#FFFFFF',
   },
   {
     id: '2',
@@ -196,7 +199,7 @@ export const finishedNotes = [
       'Create a mobile app UI kit that provides a basic notes functionality but with some improvement.',
     withImage: true,
     footerColor: '#6A3EA1',
-    cardColor: '#EFE9F7', 
+    cardColor: '#EFE9F7',
   },
   {
     id: '3',
@@ -204,7 +207,7 @@ export const finishedNotes = [
     title: 'Monthly Buy List',
     checklist: ['Item 1', 'Item 2', 'Item 3', 'Item 4'],
     footerColor: '#F8C715',
-    cardColor: '#FDEBAB', 
+    cardColor: '#FDEBAB',
   },
   {
     id: '4',

@@ -33,14 +33,14 @@ const Index = () => {
 const handleAskQuestion = () => {
     router.push({
       pathname: '/(tabs)/material/ask/[id]',
-      params: { courseId: course.id, title: course.title },
+      params: { id: course.id, courseId: course.id, title: course.title },
     }); 
   };
 
   const handleAnswerQuestions = () => {
    router.push({
       pathname: '/(tabs)/material/questions/[id]',
-      params: { courseId: course.id, title: course.title },
+      params: { id: course.id, courseId: course.id, title: course.title },
     }); 
   };
 

@@ -1,4 +1,4 @@
-import { ProfileTabsProps } from '@/.expo/types/screen';
+import { ProfileTabsProps } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';

@@ -1,4 +1,4 @@
-import { Option } from '@/.expo/types/screen';
+import { QuestionOption as Option } from '@/types/screen';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import COLORS from '@/constants/colors';

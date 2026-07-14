@@ -1,5 +1,5 @@
 // app/community/index.tsx
-import { TopTab } from '@/.expo/types/screen';
+import { TopTab } from '@/types/screen';
 import CommunityList from '@/components/community/CommunityList';
 import CommunityNavbar from '@/components/community/CommunityNavBar';
 import CommunitySideMenu from '@/components/community/CommunitySideMenu';

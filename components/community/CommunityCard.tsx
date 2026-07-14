@@ -1,5 +1,5 @@
 // components/community/CommunityCard.tsx
-import { Community } from '@/.expo/types/screen';
+import { Community } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import React from 'react';

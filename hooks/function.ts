@@ -1,10 +1,11 @@
-import { SecureValue } from "@/.expo/types/screen";
+import { SecureValue } from "@/types/screen";
 import * as SecureStore from "expo-secure-store";
-export function formatStat(num: number) {
-  if (num >= 1000) {
-    return `${(num / 1000).toFixed(num % 1000 === 0 ? 0 : 1)}K`;
+export function formatStat(num?: number | string): string {
+  const value = typeof num === 'string' ? Number(num) || 0 : num || 0;
+  if (value >= 1000) {
+    return `${(value / 1000).toFixed(value % 1000 === 0 ? 0 : 1)}K`;
   }
-  return num.toString();
+  return value.toString();
 }
 
 const SECURE_STORE_DEFAULT_OPTIONS: SecureStore.SecureStoreOptions = {

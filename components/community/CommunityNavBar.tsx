@@ -7,7 +7,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 
-import { TopTab } from '@/.expo/types/screen';
+import { TopTab } from '@/types/screen';
 
 type Props = {
   activeTab: TopTab;

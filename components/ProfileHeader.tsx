@@ -1,4 +1,4 @@
-import { ProfileHeaderProps } from "@/.expo/types/screen";
+import { ProfileHeaderProps } from "@/types/screen";
 import Bio from "@/assets/images/icons/bio.svg";
 import COLORS from '@/constants/colors';
 import { formatStat } from '@/hooks/function';

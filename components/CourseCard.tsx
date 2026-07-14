@@ -1,4 +1,4 @@
-import { CourseCardProps } from '@/.expo/types/screen';
+import { CourseCardProps } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { Route, useRouter } from 'expo-router';
 import React from 'react';

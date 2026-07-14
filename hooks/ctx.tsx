@@ -1,61 +1,349 @@
-import { AuthContextType } from '@/.expo/types/screen';
+import apiClient from '@/api/interceptor';
+import { getCurrentUserRequest } from '@/api/routes/auth';
 import { Splash } from '@/app/splash';
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { deleteSecureItem, getSecureItem } from './function';
+import InternetModal from '@/components/ui/InternetModal';
+import { LAST_ACTIVITY_KEY, ONBOARDING_KEY } from '@/constants/url';
+import { useSocket } from '@/hooks/useSocket';
+import { useAuthStore, UserRole } from '@/store/auth';
+import NetInfo, { NetInfoState } from '@react-native-community/netinfo';
+import * as Burnt from '@/utils/toast';
+import { useFonts } from 'expo-font';
+import { router } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import React, { useEffect } from 'react';
+import { AppState, AppStateStatus, View } from 'react-native';
+import { INACTIVITY_TIMEOUT } from '../constants/data';
+import { getSecureItem, saveSecureItem } from './function';
+import { useGoogleLogin } from './useAuth';
+import { useGoogleAuth } from './useGoogleAuth';
 
-
-const AuthContext = createContext<AuthContextType>({
-  isLoggedIn: false,
-  setIsLoggedIn: () => {},
-  hasOnboarded: false,
-  setHasOnboarded: () => {},
-  logout: async () => {},
-});
+// ─── useAuth (public hook used by screens) ────────────────────────────────
 
 export function useAuth() {
-  return useContext(AuthContext);
+  const {
+    isAuthenticated,
+    setIsAuthenticated,
+    hasOnboarded,
+    setHasOnboarded,
+    user,
+    userRole,
+    isLoading,
+    isGoogleLoginInProgress,
+    setIsGoogleLoginInProgress,
+    selectedAccountType,
+    setSelectedAccountType,
+    authError,
+    setAuthError,
+    logout,
+  } = useAuthStore();
+
+  return {
+    isLoggedIn: isAuthenticated,
+    setIsLoggedIn: setIsAuthenticated,
+    hasOnboarded,
+    setHasOnboarded,
+    user,
+    role: userRole,
+    isLoading,
+    isGoogleLoginInProgress,
+    setIsGoogleLoginInProgress,
+    selectedAccountType,
+    setSelectedAccountType,
+    authError,
+    setAuthError,
+    logout,
+  };
 }
 
+// ─── AuthContext (global actions: signInWithGoogle, signOut) ───────────────
+
+interface AuthContextType {
+  signInWithGoogle: (accountType?: UserRole) => Promise<void>;
+  signOut: () => Promise<void>;
+  isGoogleLoading: boolean;
+}
+
+const AuthContext = React.createContext<AuthContextType | undefined>(undefined);
+
+export const useGlobalAuthActions = () => {
+  const context = React.useContext(AuthContext);
+  if (!context) throw new Error('useGlobalAuthActions must be used within an AuthProvider');
+  return context;
+};
+
+// ─── SocketBridge (mounts socket after auth is loaded) ────────────────────
+
+/**
+ * Mounts the socket connection inside the provider tree so it has
+ * access to the Zustand store's token. Keeps the socket alive for the
+ * entire authenticated session — disconnects automatically on logout.
+ */
+function SocketBridge() {
+  useSocket(); // Purely a side-effect hook — no UI
+  return null;
+}
+
+// ─── AuthProvider ─────────────────────────────────────────────────────────
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [hasOnboarded, setHasOnboarded] = useState(false);
-  const [authLoaded, setAuthLoaded] = useState(false);
+  const useAuthStoreSetState = useAuthStore.setState as (
+    updater: (prev: any) => any,
+  ) => void;
+
+  const { isLoading, isGoogleLoginInProgress, selectedAccountType, setIsGoogleLoginInProgress, setSelectedAccountType } =
+    useAuthStore();
+
+  const [fontsLoaded] = useFonts({
+    OpenSans: require('../assets/fonts/OpenSans-VariableFont_wdth,wght.ttf'),
+    'OpenSans-Italic': require('../assets/fonts/OpenSans-Italic-VariableFont_wdth,wght.ttf'),
+  });
+
+  const [isConnected, setIsConnected] = React.useState<boolean | null>(true);
+
+  // ── Inactivity tracking ────────────────────────────────────────────────
+
+  const updateLastActivity = async () => {
+    if (useAuthStore.getState().isAuthenticated) {
+      await saveSecureItem(LAST_ACTIVITY_KEY, Date.now());
+    }
+  };
+
+  const checkInactivity = async () => {
+    const { isAuthenticated } = useAuthStore.getState();
+    if (!isAuthenticated) return false;
+
+    const lastActivity = await getSecureItem<number>(LAST_ACTIVITY_KEY);
+    if (lastActivity && Date.now() - lastActivity > INACTIVITY_TIMEOUT) {
+      Burnt.toast({ title: 'Session Expired', message: 'Inactivity timeout. Please log in.', preset: 'error', duration: 3 });
+      await signOut();
+      return true;
+    }
+    return false;
+  };
 
   useEffect(() => {
-    async function hydrate() {
-      try {
-        const onboardingData = await getSecureItem<{ hasOnboarded: boolean }>('onboardingStatus');
-        setHasOnboarded(!!onboardingData?.hasOnboarded);
-
-        const authData = await getSecureItem<{ token?: string }>('auth');
-        setIsLoggedIn(!!authData?.token);
-      } finally {
-        setAuthLoaded(true);
+    const handleAppStateChange = async (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'active') {
+        const loggedOut = await checkInactivity();
+        if (!loggedOut) await updateLastActivity();
+      } else if (nextAppState === 'background') {
+        await updateLastActivity();
       }
+    };
+    const sub = AppState.addEventListener('change', handleAppStateChange);
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval> | undefined;
+    if (useAuthStore.getState().isAuthenticated) {
+      interval = setInterval(checkInactivity, 60_000);
     }
+    return () => { if (interval) clearInterval(interval); };
+  }, []);
+
+  // ── Network monitoring ─────────────────────────────────────────────────
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state: NetInfoState) => {
+      setIsConnected(state.isConnected);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleRetry = () => {
+    NetInfo.fetch().then((state: NetInfoState) => setIsConnected(state.isConnected));
+  };
+
+  // ── Google Sign-In ─────────────────────────────────────────────────────
+
+  const { promptAsync, idToken, isSuccess: isGoogleSuccess, isPending: isGoogleAuthPending, error: googleAuthError } = useGoogleAuth();
+  const { mutate: googleLogin, isPending: isGoogleLoading } = useGoogleLogin();
+
+  useEffect(() => {
+    if (isGoogleSuccess && isGoogleLoginInProgress && idToken) {
+      googleLogin(
+        { idToken },
+        {
+          onError: (err: any) => {
+            const errorMsg = err?.response?.data?.message ?? err?.message ?? 'Google sign-in failed on server.';
+            console.error('[AuthContext] Backend Google login failed:', errorMsg);
+            useAuthStore.getState().setAuthError(errorMsg);
+            useAuthStore.setState((prev) => ({ ...prev, isGoogleLoginInProgress: false }));
+          },
+        },
+      );
+    }
+  }, [isGoogleSuccess, idToken, googleLogin, isGoogleLoginInProgress]);
+
+  useEffect(() => {
+    if (googleAuthError && googleAuthError !== 'Cancelled') {
+      console.error('[AuthContext] Native Google sign-in failed:', googleAuthError);
+      useAuthStore.getState().setAuthError(`Google Sign-In Error: ${googleAuthError}`);
+      Burnt.toast({ title: 'Google Sign-In Error', message: googleAuthError, preset: 'error', duration: 3 });
+      setIsGoogleLoginInProgress(false);
+    } else if (googleAuthError === 'Cancelled') {
+      setIsGoogleLoginInProgress(false);
+    }
+  }, [googleAuthError]);
+
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    if (isGoogleAuthPending) {
+      setIsGoogleLoginInProgress(true);
+      timeout = setTimeout(() => {
+        console.warn('[AuthContext] Google login timed out after 30s.');
+        setIsGoogleLoginInProgress(false);
+      }, 30_000);
+    } else if (!isGoogleSuccess && !isGoogleLoading) {
+      setIsGoogleLoginInProgress(false);
+    }
+    return () => { if (timeout) clearTimeout(timeout); };
+  }, [isGoogleAuthPending, isGoogleSuccess, isGoogleLoading]);
+
+  const signInWithGoogle = async (accountType?: UserRole) => {
+    useAuthStore.getState().setAuthError(null);
+    if (accountType) setSelectedAccountType(accountType);
+    setIsGoogleLoginInProgress(true);
+    await promptAsync();
+  };
+
+  // ── Splash screen ──────────────────────────────────────────────────────
+
+  useEffect(() => {
+    if (!isLoading && fontsLoaded) SplashScreen.hideAsync();
+  }, [isLoading, fontsLoaded]);
+
+  // ── Hydration (on app start) ───────────────────────────────────────────
+
+  useEffect(() => {
+    const hydrate = async () => {
+      try {
+        const [storedAuth, storedOnboarding, lastActivity] = await Promise.all([
+          getSecureItem<{ token: string; user: any; role: UserRole }>(
+            require('@/constants/url').AUTH_KEY,
+          ),
+          getSecureItem<{ hasOnboarded: boolean }>(ONBOARDING_KEY),
+          getSecureItem<number>(LAST_ACTIVITY_KEY),
+        ]);
+
+        const storedToken = storedAuth?.token || (storedAuth as any)?.accessToken;
+
+        if (lastActivity && Date.now() - lastActivity > INACTIVITY_TIMEOUT && storedToken) {
+          Burnt.toast({
+            title: 'Session Expired',
+            message: 'Your session has ended, please login.',
+            preset: 'error',
+            duration: 3,
+          });
+          await signOut();
+          useAuthStoreSetState((prev) => ({ ...prev, isLoading: false }));
+          return;
+        }
+
+        if (storedToken && storedAuth) {
+          useAuthStoreSetState((prev) => ({
+            ...prev,
+            isAuthenticated: true,
+            token: storedToken,
+            user: storedAuth.user ?? null,
+            userRole: storedAuth.role ?? 'user',
+            hasOnboarded: storedOnboarding?.hasOnboarded ?? true,
+            isLoading: false,
+            isGoogleLoginInProgress: false,
+          }));
+        } else {
+          useAuthStoreSetState((prev) => ({
+            ...prev,
+            isAuthenticated: false,
+            hasOnboarded: !!storedOnboarding?.hasOnboarded,
+            isLoading: false,
+            isGoogleLoginInProgress: false,
+          }));
+        }
+      } catch {
+        useAuthStoreSetState((prev) => ({ ...prev, isLoading: false }));
+      }
+    };
 
     hydrate();
   }, []);
 
-  const logout = async () => {
-    await deleteSecureItem('auth');
-    setIsLoggedIn(false);
+  // ── Fetch current user profile after hydration ─────────────────────────
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const token = useAuthStore.getState().token;
+      if (!token) return;
+
+      try {
+        const res = await getCurrentUserRequest();
+        if (res?.data) {
+          useAuthStoreSetState((prev) => ({
+            ...prev,
+            user: { ...prev.user, ...res.data },
+            userRole: res.data.role ?? prev.userRole,
+          }));
+        }
+      } catch {
+        // Silently fail — user stays logged in with cached data
+      }
+    };
+
+    if (!isLoading) fetchUser();
+  }, [isLoading]);
+
+  // ── 401 interceptor ────────────────────────────────────────────────────
+
+  useEffect(() => {
+    const interceptor = apiClient.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        if (error.response?.status === 401) {
+          Burnt.toast({
+            title: 'Session Expired',
+            message: 'Your session has ended, please login.',
+            preset: 'error',
+            duration: 3,
+          });
+          await signOut();
+        }
+        return Promise.reject(error);
+      },
+    );
+    return () => apiClient.interceptors.response.eject(interceptor);
+  }, []);
+
+  // ── Sign out ───────────────────────────────────────────────────────────
+
+  const signOut = async () => {
+    await useAuthStore.getState().logout();
+    router.replace('/login');
   };
- 
-   if (!authLoaded) {
+
+  // ── Render ─────────────────────────────────────────────────────────────
+
+  if (isLoading || !fontsLoaded) {
     return <Splash onFinish={undefined} />;
   }
+
   return (
-    <AuthContext.Provider
-      value={{
-        isLoggedIn,
-        setIsLoggedIn,
-        hasOnboarded,
-        setHasOnboarded,
-        logout,
-      }}
-    >
-      {children}
+    <AuthContext.Provider value={{ signInWithGoogle, signOut, isGoogleLoading }}>
+      {/* SocketBridge mounts the persistent socket connection */}
+      <SocketBridge />
+      <View
+        style={{ flex: 1 }}
+        onStartShouldSetResponderCapture={() => {
+          updateLastActivity();
+          return false;
+        }}
+      >
+        {children}
+      </View>
+      <InternetModal
+        isVisible={!isConnected}
+        handleRetry={handleRetry}
+      />
     </AuthContext.Provider>
   );
 };

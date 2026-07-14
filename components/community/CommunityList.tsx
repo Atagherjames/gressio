@@ -1,5 +1,5 @@
 // components/community/CommunityList.tsx
-import { Community, TopTab } from '@/.expo/types/screen';
+import { Community, TopTab } from '@/types/screen';
 import Send from '@/assets/images/icons/send.svg';
 import COLORS from '@/constants/colors';
 import { profileData } from '@/constants/data';

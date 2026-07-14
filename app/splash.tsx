@@ -3,7 +3,7 @@ import ScreenWrapper from '@/components/ScreenWrapper';
 import COLORS from '@/constants/colors';
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import { SplashProps } from '../.expo/types/screen';
+import { SplashProps } from '@/types/screen';
 
 export const Splash: React.FC<SplashProps> = ({ onFinish }) => {
   const logo1Opacity = useRef(new Animated.Value(1)).current;

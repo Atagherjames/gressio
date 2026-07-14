@@ -14,7 +14,7 @@ import {
     View,
 } from 'react-native';
 
-import { NoteType } from '@/.expo/types/screen';
+import { NoteType } from '@/types/screen';
 import Bulb from '@/assets/images/icons/bulb.svg';
 import Cart from '@/assets/images/icons/cart.svg';
 import ClipBoardList from '@/assets/images/icons/clipboard-list.svg';
@@ -115,7 +115,7 @@ const Index = () => {
               key={item.id}
               style={[styles.noteCard, { backgroundColor: item.bg }]}
               activeOpacity={0.9}
-              onPress={() => router.push(item.screen)}
+              onPress={() => item.screen && router.push(item.screen as any)}
             >
               <View style={styles.noteCardLeft}>
                 <View style={styles.noteIconCircle}>{item.icon}</View>

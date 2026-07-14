@@ -17,16 +17,10 @@ import Spinner from 'react-native-loading-spinner-overlay';
 
 const TAB_BAR_HEIGHT = 90;
 
-const profileData = {
-  username: 'JOHNSON SARAH',
-  email: 'johnsonsarah@gmail.com',
-  profilePic: require('@/assets/images/profile.png'),
-};
-
 const ProfileSettingsScreen: React.FC = () => {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const [loading, setLoading] = useState(false);
-  const router = useRouter()
+  const router = useRouter();
 
   const handleSignOut = async () => {
     try {
@@ -37,14 +31,13 @@ const ProfileSettingsScreen: React.FC = () => {
     }
   };
 
+  const displayName = user?.username || user?.identifier?.split('@')[0] || 'JOHNSON SARAH';
+  const displayEmail = user?.identifier || 'johnsonsarah@gmail.com';
+
   return (
     <ScreenWrapper bg={COLORS.milky}>
       {/* global spinner overlay */}
-
-        <Spinner
-   visible={loading}
-        color={COLORS.primary} 
-      />
+      <Spinner visible={loading} color={COLORS.primary} />
 
       {/* Top bar */}
       <AppHeader title="PROFILE" />
@@ -58,16 +51,16 @@ const ProfileSettingsScreen: React.FC = () => {
         <View style={styles.header}>
           <View style={styles.headerTopRow}>
             <Text style={styles.headerTitle}>PROFILE</Text>
-            <Image source={profileData.profilePic} style={styles.headerAvatarSmall} />
+            <Image source={require('@/assets/images/profile.png')} style={styles.headerAvatarSmall} />
           </View>
 
           <View style={styles.headerContent}>
-            <Image source={profileData.profilePic} style={styles.headerAvatar} />
+            <Image source={require('@/assets/images/profile.png')} style={styles.headerAvatar} />
             <View style={styles.headerInfo}>
-              <Text style={styles.headerName}>{profileData.username}</Text>
-              <Text style={styles.headerEmail}>{profileData.email}</Text>
+              <Text style={styles.headerName}>{displayName}</Text>
+              <Text style={styles.headerEmail}>{displayEmail}</Text>
 
-              <TouchableOpacity style={styles.editButton} onPress={() =>router.push("/(tabs)/space/edit")}>
+              <TouchableOpacity style={styles.editButton} onPress={() => router.push("/(tabs)/space/edit")}>
                 <Text style={styles.editButtonText}>EDIT</Text>
               </TouchableOpacity>
             </View>

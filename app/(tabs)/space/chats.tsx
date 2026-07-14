@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import COLORS from '@/constants/colors';
 
-import { ChatPreview } from '@/.expo/types/screen';
+import { ChatPreview } from '@/types/screen';
 import CallsHeader from '@/components/chats/CallHeader';
 import { CallPreview } from '@/components/chats/CallItem';
 import CallList from '@/components/chats/CallList';

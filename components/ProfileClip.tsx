@@ -1,4 +1,4 @@
-import { ProfileClipsProps } from '@/.expo/types/screen';
+import { ProfileClipsProps } from '@/types/screen';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Dimensions, Image, ScrollView, StyleSheet, View } from 'react-native';

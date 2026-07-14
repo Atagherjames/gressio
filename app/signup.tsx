@@ -2,6 +2,9 @@ import ScreenWrapper from '@/components/ScreenWrapper';
 import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
+import { useAuth, useGlobalAuthActions } from '@/hooks/ctx';
+import { useRegister } from '@/hooks/useAuth';
+import * as Burnt from '@/utils/toast';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -15,6 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Spinner from 'react-native-loading-spinner-overlay';
 import Google from '../assets/images/icons/google.svg';
 import Icon2 from '../assets/images/icons/icon2.svg';
 import { ROUTES } from '../constants/routes';
@@ -28,8 +32,33 @@ export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [legalVisible, setLegalVisible] = useState(false);
 
+  const { isGoogleLoginInProgress, authError, setAuthError } = useAuth();
+  const { signInWithGoogle, isGoogleLoading } = useGlobalAuthActions();
+  const { mutate: register, isPending: isRegisterPending } = useRegister();
+
+  const handleSignup = async () => {
+    if (!username.trim() || !identifier.trim() || !password) {
+      Burnt.toast({
+        title: 'Validation Error',
+        message: 'Please fill in all fields (Username, Email/ID, Password).',
+        preset: 'error',
+        duration: 3,
+      });
+      return;
+    }
+    if (setAuthError) setAuthError(null);
+
+    // Call backend register mutation (onError is handled centrally inside useRegister hook)
+    register({
+      username: username.trim(),
+      identifier: identifier.trim(),
+      password,
+    });
+  };
+
   return (
     <ScreenWrapper bg={COLORS.milky}>
+      <Spinner visible={isRegisterPending || isGoogleLoading || isGoogleLoginInProgress} color={COLORS.primary} />
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View style={styles.header}>
           <Image
@@ -72,7 +101,7 @@ export default function SignUp() {
             onIconPress={() => setShowPassword(show => !show)}
           />
 
-          <TouchableOpacity style={styles.button}>
+          <TouchableOpacity style={styles.button} onPress={handleSignup}>
             <Text style={styles.buttonText}>SIGN UP</Text>
           </TouchableOpacity>
 
@@ -94,7 +123,7 @@ export default function SignUp() {
               <TouchableOpacity
                 style={styles.socialPillLeft}
                 activeOpacity={0.8}
-                onPress={() => {}}
+                onPress={() => signInWithGoogle()}
               >
                 <Google width={36} height={20} />
               </TouchableOpacity>
@@ -102,7 +131,7 @@ export default function SignUp() {
               <TouchableOpacity
                 style={styles.socialPillRight}
                 activeOpacity={0.8}
-                onPress={() => {}}
+                onPress={() => { }}
               >
                 <Icon2 width={36} height={20} />
               </TouchableOpacity>
@@ -113,7 +142,7 @@ export default function SignUp() {
               <Text style={styles.legalLink} onPress={() => setLegalVisible(true)}>
                 Terms
                 {' '}
-              and{' '}
+                and{' '}
               </Text>
               <Text style={styles.legalLink} onPress={() => setLegalVisible(true)}>
                 Privacy Policy

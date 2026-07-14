@@ -1,5 +1,6 @@
 // components/chats/ChatItem.tsx
-import { ChatPreview } from '@/.expo/types/screen';
+import { ChatPreview } from '@/types/screen';
+export type { ChatPreview };
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { router } from 'expo-router';

@@ -1,0 +1,81 @@
+import { create } from 'zustand';
+import { deleteSecureItem, saveSecureItem } from '@/hooks/function';
+import { AUTH_KEY, LAST_ACTIVITY_KEY, ONBOARDING_KEY } from '@/constants/url';
+import { logoutRequest } from '@/api/routes/auth';
+import type { AuthState, User, UserRole } from '@/types/auth';
+
+export type { UserRole, User, AuthState } from '@/types/auth';
+
+export const useAuthStore = create<AuthState>((set, get) => ({
+  // Initial state
+  isAuthenticated: false,
+  hasOnboarded: false,
+  isLoading: true,
+  token: null,
+  user: null,
+  userRole: null,
+  isGoogleLoginInProgress: false,
+  selectedAccountType: null,
+  authError: null,
+
+  // Setters
+  setIsAuthenticated: (value) => set({ isAuthenticated: value }),
+  setHasOnboarded: (value) => set({ hasOnboarded: value }),
+  setIsLoading: (value) => set({ isLoading: value }),
+  setToken: (token) => set({ token }),
+  setUser: (user) => set({ user }),
+  setUserRole: (role) => set({ userRole: role }),
+  setIsGoogleLoginInProgress: (value) => set({ isGoogleLoginInProgress: value }),
+  setSelectedAccountType: (type) => set({ selectedAccountType: type }),
+  setAuthError: (error) => set({ authError: error }),
+  setSelectedProfession: (profession) =>
+    set((state) => ({
+      user: state.user ? { ...state.user, profession } : null,
+    })),
+
+  login: async (token, user, role) => {
+    const cleanToken = token || (user as any)?.token || (user as any)?.accessToken || null;
+    const resolvedRole: UserRole = role ?? user?.role ?? 'user';
+    try {
+      await Promise.all([
+        saveSecureItem(AUTH_KEY, { token: cleanToken, user, role: resolvedRole }),
+        saveSecureItem(LAST_ACTIVITY_KEY, Date.now()),
+        saveSecureItem(ONBOARDING_KEY, { hasOnboarded: true }),
+      ]);
+    } catch (e) {
+      console.error('[authStore] Failed to save session to SecureStore:', e);
+    }
+    set({
+      isAuthenticated: Boolean(cleanToken),
+      hasOnboarded: true,
+      token: cleanToken,
+      user,
+      userRole: resolvedRole,
+      isGoogleLoginInProgress: false,
+      authError: null,
+    });
+  },
+
+  logout: async () => {
+    try {
+      if (get().isAuthenticated && get().token) {
+        await logoutRequest().catch(() => {});
+      }
+      await Promise.all([
+        deleteSecureItem(AUTH_KEY),
+        deleteSecureItem(LAST_ACTIVITY_KEY),
+      ]);
+    } catch (e) {
+
+    }
+    set({
+      isAuthenticated: false,
+      token: null,
+      user: null,
+      userRole: null,
+      isGoogleLoginInProgress: false,
+      selectedAccountType: null,
+      authError: null,
+    });
+  },
+}));

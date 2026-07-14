@@ -1,4 +1,4 @@
-import { ProfileHeaderProps } from "@/.expo/types/screen";
+import { ProfileHeaderProps } from "@/types/screen";
 import Bio from "@/assets/images/icons/bio.svg";
 import Call from "@/assets/images/icons/call.svg";
 import Chat from "@/assets/images/icons/chat.svg";

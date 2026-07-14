@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { ButtonConfig } from '@/.expo/types/screen';
+import { ButtonConfig } from '@/types/screen';
 import LoginRequiredModal from '@/components/LoginRequiredModal';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import { Href } from 'expo-router';

@@ -16,7 +16,7 @@ import {
   View,
 } from 'react-native';
 import Spinner from 'react-native-loading-spinner-overlay';
-import { OnboardingPageProps as OnboardingPage } from '../.expo/types/screen';
+import { OnboardingPageProps as OnboardingPage } from '@/types/screen';
 
 const { width } = Dimensions.get('window');
 

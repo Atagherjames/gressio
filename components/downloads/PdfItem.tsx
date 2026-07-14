@@ -4,7 +4,7 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Pdf } from '../../.expo/types/screen';
+import { Pdf } from '@/types/screen';
 
 type Props = {
   item: Pdf;

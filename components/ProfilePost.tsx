@@ -1,4 +1,4 @@
-import { Post } from '@/.expo/types/screen';
+import { Post } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';

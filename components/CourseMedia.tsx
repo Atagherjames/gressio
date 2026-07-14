@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 type Props = {
-  videoUrl: string;
+  videoUrl?: string;
   fullWidth?: boolean;
   thumbnailUri?: string; 
 };
@@ -22,7 +22,7 @@ const CourseMedia: React.FC<Props> = ({ videoUrl, fullWidth, thumbnailUri }) => 
 
   // Only create player in fullWidth mode (detail/preview screen)
   const player = useVideoPlayer(
-    fullWidth ? videoUrl : null,
+    fullWidth && videoUrl ? videoUrl : null,
     (p) => {
       if (!p) return;
       p.loop = true;
@@ -32,7 +32,7 @@ const CourseMedia: React.FC<Props> = ({ videoUrl, fullWidth, thumbnailUri }) => 
 
   // Generate thumbnail when NOT fullWidth and we don't already have one
   useEffect(() => {
-    if (fullWidth || localThumbUri) return;
+    if (fullWidth || localThumbUri || !videoUrl) return;
 
     let mounted = true;
     const generate = async () => {

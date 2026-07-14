@@ -2,8 +2,9 @@ import ScreenWrapper from '@/components/ScreenWrapper';
 import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
-import { useAuth } from '@/hooks/ctx';
-import { saveSecureItem } from '@/hooks/function';
+import { useAuth, useGlobalAuthActions } from '@/hooks/ctx';
+import { useLogin } from '@/hooks/useAuth';
+import * as Burnt from '@/utils/toast';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -27,35 +28,30 @@ export default function Login() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const { setIsLoggedIn } = useAuth();
+
+  const { setIsLoggedIn, isGoogleLoginInProgress, authError, setAuthError } = useAuth();
+  const { signInWithGoogle, isGoogleLoading } = useGlobalAuthActions();
+  const { mutate: login, isPending: isLoginPending } = useLogin();
 
   const handleLogin = async () => {
-    const emailInput = identifier.trim().toLowerCase();
-
-    setLoading(true);
-    try {
-      if (emailInput === 'admin@gmail.com' && password === 'admin123') {
-        const token = 'gressio-admin-token-12345';
-
-        await saveSecureItem('auth', {
-          email: emailInput,
-          token,
-        });
-
-        setIsLoggedIn(true);
-        router.replace('/(tabs)');
-      } else {
-        alert('Invalid credentials. Please try again.');
-      }
-    } finally {
-      setLoading(false);
+    const emailInput = identifier.trim();
+    if (!emailInput || !password) {
+      Burnt.toast({
+        title: 'Validation Error',
+        message: 'Please enter both identifier/email and password.',
+        preset: 'error',
+        duration: 3,
+      });
+      return;
     }
+    if (setAuthError) setAuthError(null);
+
+    login({ identifier: emailInput, password });
   };
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      <Spinner visible={loading} color={COLORS.primary} />
+      <Spinner visible={isLoginPending || isGoogleLoading || isGoogleLoginInProgress} color={COLORS.primary} />
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View style={styles.header}>
           <Image
@@ -95,7 +91,7 @@ export default function Login() {
 
           {/* Forgot password */}
           <TouchableOpacity
-            // onPress={() => router.push(ROUTES.forgotPassword)}
+            onPress={() => router.push(ROUTES.forgotPassword as any)}
             activeOpacity={0.7}
           >
             <Text style={styles.forgotPassword}>Forgot Password?</Text>
@@ -124,9 +120,7 @@ export default function Login() {
               <TouchableOpacity
                 style={styles.socialPillLeft}
                 activeOpacity={0.8}
-                onPress={() => {
-                  // handle Google auth
-                }}
+                onPress={() => signInWithGoogle()}
               >
                 <Google width={36} height={20} />
               </TouchableOpacity>

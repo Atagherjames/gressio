@@ -1,5 +1,5 @@
 // components/downloads/DownloadsTabs.tsx
-import { DownloadsTab } from '@/.expo/types/screen';
+import { DownloadsTab } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import React from 'react';

@@ -1,5 +1,5 @@
 // CustomTabButton.tsx
-import { CustomTabButtonProps } from '@/.expo/types/screen';
+import { CustomTabButtonProps } from '@/types/screen';
 import { FONTS } from '@/constants/font';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';

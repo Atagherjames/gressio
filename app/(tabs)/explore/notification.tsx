@@ -1,32 +1,40 @@
+import { getNotificationsRequest } from '@/api/routes/notifications';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
+import { useSocket, useSocketEvent } from '@/hooks/useSocket';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Spinner from 'react-native-loading-spinner-overlay';
 import Bank from "../../../assets/images/icons/bank-card.svg";
 import Message from "../../../assets/images/icons/message.svg";
 
-const notifications = [
-  { type: 'bank', title: 'Successful purchase!', time: 'Just now', id: '1' },
-  { type: 'message', title: 'You received a message.', time: '10 mins ago', id: '2' },
-  { type: 'bank', title: 'Your invoice is ready.', time: '1 hour ago', id: '3' },
-  { type: 'message', title: 'Reminder: Your course has been updated.', time: 'Yesterday', id: '4' },
-];
-
-const messages = [
-  { name: 'Bert Pullman', online: true, time: '04:32 pm', message: 'Congratulations on completing the first lesson, keep up the good work!', id: 'm1', image: require("../../../assets/images/pic.png") },
-  { name: 'Daniel Lawson', online: true, time: '04:32 pm', message: 'Your course has been updated, you can check the new course in your study course.', id: 'm2' },
-  { name: 'Nguyen Shane', online: false, time: '12:00 am', message: 'Congratulations, you have completed your registration! Let\'s start your learning journey next.', id: 'm3', image: require("../../../assets/images/pic.png") },
-];
 
 const Index = () => {
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState<'message' | 'notification'>('notification');
+  const { socket } = useSocket();
+
+  const { data: notificationsRes, isLoading: isNotifsLoading, refetch: refetchNotifs } = useQuery({
+    queryKey: ['notifications'],
+    queryFn: () => getNotificationsRequest({ limit: 50 }),
+  });
+
+  useSocketEvent(socket, 'newNotification', () => {
+    refetchNotifs();
+  });
+
+  const rawData = notificationsRes?.data?.data || notificationsRes?.data || notificationsRes;
+  const liveNotifications = Array.isArray(rawData) ? rawData : [];
+  const generalNotifs = liveNotifications.filter((n: any) => n.type !== 'MESSAGE' && n.type !== 'message');
+  const messageNotifs = liveNotifications.filter((n: any) => n.type === 'MESSAGE' || n.type === 'message');
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
+      <Spinner visible={isNotifsLoading} color={COLORS.primary} />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
@@ -48,12 +56,23 @@ const Index = () => {
 
       {activeTab === 'notification' ? (
         <FlatList
-          data={notifications}
-          keyExtractor={item => item.id}
-          renderItem={({item}) => (
+          data={generalNotifs}
+          keyExtractor={(item, idx) => item.id || String(idx)}
+          ListEmptyComponent={() => (
+            <View style={styles.emptyContainer}>
+              <View style={styles.emptyIconCircle}>
+                <Ionicons name="notifications-off-outline" size={38} color="#A0AEC0" />
+              </View>
+              <Text style={styles.emptyTitle}>No Notifications Yet</Text>
+              <Text style={styles.emptySubtitle}>
+                You’re all caught up! Course updates, milestones, and system announcements will appear right here.
+              </Text>
+            </View>
+          )}
+          renderItem={({ item }) => (
             <View style={styles.notificationCard}>
               <View style={styles.notificationIconWrap}>
-                {item.type === 'bank' ? (
+                {item.type === 'TRANSACTION' || item.type === 'bank' ? (
                   <Bank height={20} width={20} />
                 ) : (
                   <Message height={20} width={20} />
@@ -61,9 +80,18 @@ const Index = () => {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.notificationTitle} numberOfLines={1}>{item.title}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2 }}>
+                {item.body ? (
+                  <Text style={[styles.notificationTime, { color: '#4A5568', marginTop: 2, fontWeight: '500' }]} numberOfLines={2}>
+                    {item.body}
+                  </Text>
+                ) : null}
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
                   <Ionicons name="time-outline" size={16} color={COLORS.grey} style={{ marginRight: 4 }} />
-                  <Text style={styles.notificationTime}>{item.time}</Text>
+                  <Text style={styles.notificationTime}>
+                    {item.createdAt
+                      ? new Date(item.createdAt).toLocaleDateString() + ' • ' + new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                      : item.time || 'Just now'}
+                  </Text>
                 </View>
               </View>
             </View>
@@ -73,30 +101,41 @@ const Index = () => {
         />
       ) : (
         <FlatList
-          data={messages}
-          keyExtractor={item => item.id}
-          renderItem={({item}) => (
+          data={messageNotifs}
+          keyExtractor={(item, idx) => item.id || String(idx)}
+          ListEmptyComponent={() => (
+            <View style={styles.emptyContainer}>
+              <View style={styles.emptyIconCircle}>
+                <Ionicons name="chatbubble-ellipses-outline" size={38} color="#A0AEC0" />
+              </View>
+              <Text style={styles.emptyTitle}>No Campus Messages</Text>
+              <Text style={styles.emptySubtitle}>
+                Your inbox is quiet right now. Direct messages and tutor feedback will appear here when you receive them.
+              </Text>
+            </View>
+          )}
+          renderItem={({ item }) => (
             <View style={styles.messageCard}>
               <View style={styles.avatarWrap}>
-                <View style={[styles.avatar, item.online && styles.online]} />
+                <View style={styles.avatar} />
               </View>
               <View style={{ flex: 1 }}>
-                {/* Title */}
-                <Text style={styles.messageTitle}>{item.name}</Text>
-                {/* Online status below the title */}
-                <Text style={styles.messageStatus}>{item.online ? 'Online' : 'Offline'}</Text>
-                {/* Message Text */}
-                <Text style={styles.messageText}>{item.message}</Text>
-                {/* Full-width image */}
-                {item.image && (
+                <Text style={styles.messageTitle}>{item.name || item.title || 'Campus Message'}</Text>
+                {/* <Text style={styles.messageStatus}>{item.online !== false ? 'Online' : 'Offline'}</Text> */}
+                <Text style={styles.messageText}>{item.message || item.body || ''}</Text>
+                {item.image ? (
                   <Image
-                    source={item.image}
+                    source={typeof item.image === 'string' ? { uri: item.image } : item.image}
                     style={styles.messageImage}
                     resizeMode="cover"
                   />
-                )}
+                ) : null}
               </View>
-              <Text style={styles.messageTime}>{item.time}</Text>
+              <Text style={styles.messageTime}>
+                {item.createdAt
+                  ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                  : item.time || 'Just now'}
+              </Text>
             </View>
           )}
           contentContainerStyle={styles.listContainer}
@@ -249,6 +288,35 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginLeft: 8,
     fontWeight: '500',
+    fontFamily: FONTS.opensan,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 64,
+    paddingHorizontal: 32,
+  },
+  emptyIconCircle: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: COLORS.primary,
+    marginBottom: 8,
+    fontFamily: FONTS.opensan,
+  },
+  emptySubtitle: {
+    fontSize: 13,
+    color: COLORS.grey,
+    textAlign: 'center',
+    lineHeight: 18,
     fontFamily: FONTS.opensan,
   },
 });
