@@ -6,6 +6,7 @@ import ProfileSettingIcon from '@/components/icons/ProfileSetting';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import COLORS from '@/constants/colors';
+import { DownloadsTab } from '@/types/screen';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
@@ -39,13 +40,11 @@ const videos = [
   },
   {
     id: '2',
-    title: 'Data Management',
+    title: 'Visual Representation',
     label: 'See Course',
     image: require('@/assets/images/coursetwo.jpg'),
   },
 ];
-
-export type DownloadsTab = 'PDFs' | 'Images' | 'Videos';
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<DownloadsTab>('PDFs');

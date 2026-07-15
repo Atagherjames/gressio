@@ -11,12 +11,13 @@ import React, { useState } from 'react';
 import {
   Dimensions,
   Image,
-  ScrollView,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 import Google from '../assets/images/icons/google.svg';
 import Icon2 from '../assets/images/icons/icon2.svg';
@@ -52,7 +53,12 @@ export default function Login() {
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <Spinner visible={isLoginPending || isGoogleLoading || isGoogleLoginInProgress} color={COLORS.primary} />
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+      <KeyboardAwareScrollView
+        bottomOffset={20}
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <Image
             source={require('../assets/images/logintwo.png')}
@@ -138,7 +144,7 @@ export default function Login() {
             </View>
           </View>
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenWrapper>
   );
 }

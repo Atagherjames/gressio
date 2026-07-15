@@ -1,11 +1,12 @@
+import { Toaster } from '@/components/ui/Toaster';
 import { AuthProvider, useAuth } from '@/hooks/ctx';
 import NetInfo from '@react-native-community/netinfo';
 import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from '@/components/ui/Toaster';
 import { Stack } from 'expo-router';
 import React, { useEffect } from 'react';
 import { AppState, AppStateStatus, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 // Configure online status manager for mobile network connectivity
 onlineManager.setEventListener((setOnline) => {
@@ -38,12 +39,14 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <ProtectedStack />
-          <Toaster position="top-center" />
-        </AuthProvider>
-      </QueryClientProvider>
+      <KeyboardProvider>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <ProtectedStack />
+            <Toaster position="top-center" />
+          </AuthProvider>
+        </QueryClientProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

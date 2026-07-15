@@ -93,6 +93,13 @@ export const uploadImageToS3 = async (
 export const updateProfileRequest = async (payload: {
   bio?: string;
   profileImage?: string;
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string;
+  gender?: string;
+  university?: string;
+  courseOfStudy?: string;
+  [key: string]: any;
 }) => {
   const { data } = await apiClient.patch('/users/profile', payload);
   return data;

@@ -17,7 +17,7 @@ const exploreItems = [
   { label: 'Task / Note', icon: 'document-text-outline', route: '/space/notes' },
 ] as const;
 
-type ExploreItem = typeof exploreItems[number]; 
+type ExploreItem = typeof exploreItems[number];
 
 const Index = () => {
   const router = useRouter();
@@ -26,7 +26,7 @@ const Index = () => {
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }} />
@@ -40,7 +40,7 @@ const Index = () => {
           <TouchableOpacity
             key={item.label}
             style={styles.card}
-            onPress={() => router.push(item.route)} 
+            onPress={() => router.push(item.route)}
           >
             <Ionicons name={item.icon as any} size={28} color="#fff" style={{ marginBottom: 8 }} />
             <Text style={styles.cardLabel}>{item.label}</Text>

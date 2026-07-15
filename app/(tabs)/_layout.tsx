@@ -11,7 +11,7 @@ import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
- 
+
 // Custom tab bar background
 function CustomTabBarBackground() {
   return <View style={styles.tabBarBg} />;
@@ -19,10 +19,10 @@ function CustomTabBarBackground() {
 
 
 export default function TabLayout() {
-const insets = useSafeAreaInsets();
-const segments = useSegments();
-const current = segments[segments.length - 1];
-const hideTabBar = pagesToHideTabBar.includes(current as string);
+  const insets = useSafeAreaInsets();
+  const segments = useSegments();
+  const current = segments[segments.length - 1];
+  const hideTabBar = pagesToHideTabBar.includes(current as string);
 
   return (
     <Tabs
@@ -30,9 +30,10 @@ const hideTabBar = pagesToHideTabBar.includes(current as string);
         tabBarShowLabel: false,
         tabBarStyle: [
           styles.tabBarStyle,
-          { bottom: insets.bottom + (Platform.OS === 'ios' ? 20 : 10),
-                display: hideTabBar ? 'none' : 'flex', 
-           },
+          {
+            bottom: insets.bottom + (Platform.OS === 'ios' ? 20 : 10),
+            display: hideTabBar ? 'none' : 'flex',
+          },
         ],
         tabBarBackground: CustomTabBarBackground,
         headerShown: false,
@@ -64,6 +65,15 @@ const hideTabBar = pagesToHideTabBar.includes(current as string);
             <CustomTabButton icon={SpaceIcon} title="MY SPACE" {...props} />
           ),
         }}
+        listeners={({ navigation, route }) => ({
+          tabPress: () => {
+            const state = navigation.getState();
+            const tabRoute = state?.routes?.find((r: any) => r.key === route.key);
+            if (tabRoute?.state && tabRoute.state.index !== undefined && tabRoute.state.index > 0) {
+              navigation.popToTop();
+            }
+          },
+        })}
       />
       <Tabs.Screen
         name="explore"
@@ -73,6 +83,15 @@ const hideTabBar = pagesToHideTabBar.includes(current as string);
             <CustomTabButton icon={ExploreIcon} title="EXPLORE" {...props} />
           ),
         }}
+        listeners={({ navigation, route }) => ({
+          tabPress: () => {
+            const state = navigation.getState();
+            const tabRoute = state?.routes?.find((r: any) => r.key === route.key);
+            if (tabRoute?.state && tabRoute.state.index !== undefined && tabRoute.state.index > 0) {
+              navigation.popToTop();
+            }
+          },
+        })}
       />
     </Tabs>
   );
@@ -89,14 +108,14 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.opensan,
   },
   tabBarStyle: {
-    backgroundColor: 'transparent', 
-    borderTopWidth: 0,              
-    elevation: 0,                 
-    shadowOpacity: 0,              
-    position: 'absolute',  
-    paddingHorizontal:30,        
-    height: 70,                   
-    left: 0,                        
+    backgroundColor: 'transparent',
+    borderTopWidth: 0,
+    elevation: 0,
+    shadowOpacity: 0,
+    position: 'absolute',
+    paddingHorizontal: 30,
+    height: 70,
+    left: 0,
     right: 0,
     fontFamily: FONTS.opensan,
   },

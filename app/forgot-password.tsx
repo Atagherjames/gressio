@@ -9,13 +9,14 @@ import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Image,
-  ScrollView,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 
 export default function ForgotPasswordScreen() {
@@ -201,7 +202,12 @@ export default function ForgotPasswordScreen() {
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <Spinner visible={loading} color={COLORS.primary} />
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+      <KeyboardAwareScrollView
+        bottomOffset={20}
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <Image
             source={require('../assets/images/logintwo.png')}
@@ -334,7 +340,7 @@ export default function ForgotPasswordScreen() {
             <Text style={styles.backText}>Back to Login</Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenWrapper>
   );
 }

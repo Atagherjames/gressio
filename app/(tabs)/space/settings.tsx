@@ -51,11 +51,23 @@ const ProfileSettingsScreen: React.FC = () => {
         <View style={styles.header}>
           <View style={styles.headerTopRow}>
             <Text style={styles.headerTitle}>PROFILE</Text>
-            <Image source={require('@/assets/images/profile.png')} style={styles.headerAvatarSmall} />
+            {user?.profileImage ? (
+              <Image source={{ uri: user.profileImage }} style={styles.headerAvatarSmall} />
+            ) : (
+              <View style={[styles.headerAvatarSmall, { justifyContent: 'center', alignItems: 'center', backgroundColor: '#312E3F' }]}>
+                <Ionicons name="person" size={16} color="#fff" />
+              </View>
+            )}
           </View>
 
           <View style={styles.headerContent}>
-            <Image source={require('@/assets/images/profile.png')} style={styles.headerAvatar} />
+            {user?.profileImage ? (
+              <Image source={{ uri: user.profileImage }} style={styles.headerAvatar} />
+            ) : (
+              <View style={[styles.headerAvatar, { justifyContent: 'center', alignItems: 'center', backgroundColor: '#312E3F' }]}>
+                <Ionicons name="person" size={40} color="#fff" />
+              </View>
+            )}
             <View style={styles.headerInfo}>
               <Text style={styles.headerName}>{displayName}</Text>
               <Text style={styles.headerEmail}>{displayEmail}</Text>
@@ -71,7 +83,7 @@ const ProfileSettingsScreen: React.FC = () => {
         <View style={styles.card}>
           {/* Account */}
           <Text style={styles.sectionTitle}>Account</Text>
-          <SettingsRow icon="person-circle-outline" label="Edit profile" />
+          <SettingsRow icon="person-circle-outline" label="Edit profile" onPress={() => router.push("/(tabs)/space/edit")} />
           <SettingsRow icon="shield-checkmark-outline" label="Security" />
           <SettingsRow icon="lock-closed-outline" label="Privacy" />
 
@@ -100,10 +112,11 @@ const ProfileSettingsScreen: React.FC = () => {
 type RowProps = {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string;
+  onPress?: () => void;
 };
 
-const SettingsRow: React.FC<RowProps> = ({ icon, label }) => (
-  <TouchableOpacity style={styles.row}>
+const SettingsRow: React.FC<RowProps> = ({ icon, label, onPress }) => (
+  <TouchableOpacity style={styles.row} onPress={onPress}>
     <View style={styles.rowLeft}>
       <Ionicons name={icon} size={20} color={COLORS.primary} />
       <Text style={styles.rowLabel}>{label}</Text>
