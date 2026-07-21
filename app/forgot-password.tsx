@@ -11,11 +11,11 @@ import {
   Image,
   Platform,
   StyleSheet,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 
@@ -219,17 +219,17 @@ export default function ForgotPasswordScreen() {
             style={styles.logoImagetwo}
             resizeMode="contain"
           />
-          <Text style={styles.welcome}>
+          <AppText style={styles.welcome}>
             {step === 'REQUEST_OTP' ? 'RECOVER ACCOUNT' : 'RESET PASSWORD'}
-          </Text>
+          </AppText>
         </View>
 
         <View style={styles.form}>
           {step === 'REQUEST_OTP' ? (
             <>
-              <Text style={styles.subtitle}>
+              <AppText style={styles.subtitle}>
                 Enter your student Email, Matriculation Number, or Phone Number to receive a 6-digit verification code.
-              </Text>
+              </AppText>
 
               <CustomInput
                 placeholder="EMAIL/MAT.NO/PHONE NO."
@@ -239,14 +239,14 @@ export default function ForgotPasswordScreen() {
               />
 
               <TouchableOpacity style={styles.button} onPress={handleRequestOtp}>
-                <Text style={styles.buttonText}>SEND RESET CODE</Text>
+                <AppText style={styles.buttonText}>SEND RESET CODE</AppText>
               </TouchableOpacity>
             </>
           ) : (
             <>
-              <Text style={styles.subtitle}>
+              <AppText style={styles.subtitle}>
                 We dispatched a code to your registered email. Enter the 6-digit OTP code below and choose your new password.
-              </Text>
+              </AppText>
 
               <CustomInput
                 placeholder="EMAIL/MAT.NO/PHONE NO."
@@ -255,7 +255,7 @@ export default function ForgotPasswordScreen() {
                 icon={<MaterialIcons name="person" size={22} color={COLORS.grey} />}
               />
 
-              <Text style={styles.otpLabel}>ENTER 6-DIGIT VERIFICATION CODE</Text>
+              <AppText style={styles.otpLabel}>ENTER 6-DIGIT VERIFICATION CODE</AppText>
               <View style={styles.otpContainer}>
                 {otpArray.map((digit, index) => (
                   <TextInput
@@ -276,12 +276,12 @@ export default function ForgotPasswordScreen() {
 
               {countdown > 0 ? (
                 <View style={styles.timerContainer}>
-                  <Text style={styles.timerText}>
+                  <AppText style={styles.timerText}>
                     Resend code in{' '}
-                    <Text style={styles.timerCount}>
+                    <AppText style={styles.timerCount}>
                       0:{countdown < 10 ? `0${countdown}` : countdown}s
-                    </Text>
-                  </Text>
+                    </AppText>
+                  </AppText>
                 </View>
               ) : (
                 <TouchableOpacity
@@ -290,10 +290,10 @@ export default function ForgotPasswordScreen() {
                   disabled={loading}
                   style={styles.resendContainer}
                 >
-                  <Text style={styles.resendText}>
+                  <AppText style={styles.resendText}>
                     Didn't receive the code?{' '}
-                    <Text style={styles.resendLink}>Resend Code</Text>
-                  </Text>
+                    <AppText style={styles.resendLink}>Resend Code</AppText>
+                  </AppText>
                 </TouchableOpacity>
               )}
 
@@ -328,7 +328,7 @@ export default function ForgotPasswordScreen() {
               />
 
               <TouchableOpacity style={styles.button} onPress={handleResetPassword}>
-                <Text style={styles.buttonText}>RESET PASSWORD</Text>
+                <AppText style={styles.buttonText}>RESET PASSWORD</AppText>
               </TouchableOpacity>
             </>
           )}
@@ -337,7 +337,7 @@ export default function ForgotPasswordScreen() {
             style={styles.backToLogin}
             onPress={() => router.replace('/login')}
           >
-            <Text style={styles.backText}>Back to Login</Text>
+            <AppText style={styles.backText}>Back to Login</AppText>
           </TouchableOpacity>
         </View>
       </KeyboardAwareScrollView>

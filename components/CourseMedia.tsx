@@ -1,19 +1,19 @@
 // CourseMedia.tsx
+import AppText from '@/components/ui/AppText';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as VideoThumbnails from 'expo-video-thumbnails';
 import React, { useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Image,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Image,
+  StyleSheet,
+  View,
 } from 'react-native';
 
 type Props = {
   videoUrl?: string;
   fullWidth?: boolean;
-  thumbnailUri?: string; 
+  thumbnailUri?: string;
 };
 
 const CourseMedia: React.FC<Props> = ({ videoUrl, fullWidth, thumbnailUri }) => {
@@ -26,9 +26,9 @@ const CourseMedia: React.FC<Props> = ({ videoUrl, fullWidth, thumbnailUri }) => 
     (p) => {
       if (!p) return;
       p.loop = true;
-      p.play(); 
+      p.play();
     }
-  ); 
+  );
 
   // Generate thumbnail when NOT fullWidth and we don't already have one
   useEffect(() => {
@@ -39,8 +39,8 @@ const CourseMedia: React.FC<Props> = ({ videoUrl, fullWidth, thumbnailUri }) => 
       try {
         setLoadingThumb(true);
         const { uri } = await VideoThumbnails.getThumbnailAsync(videoUrl, {
-          time: 9000, 
-        }); 
+          time: 9000,
+        });
         if (mounted) setLocalThumbUri(uri);
       } catch (e) {
         console.warn('Thumbnail error', e);
@@ -62,8 +62,9 @@ const CourseMedia: React.FC<Props> = ({ videoUrl, fullWidth, thumbnailUri }) => 
         <VideoView
           style={[styles.media, styles.fullWidthMedia]}
           player={player}
-          allowsFullscreen
           allowsPictureInPicture
+          nativeControls={true}
+          contentFit="cover"
         />
       </View>
     );
@@ -82,7 +83,7 @@ const CourseMedia: React.FC<Props> = ({ videoUrl, fullWidth, thumbnailUri }) => 
       ) : (
         // Fallback placeholder if thumbnail fails
         <View style={styles.thumbFallback}>
-          <Text style={styles.thumbFallbackText}>Video</Text>
+          <AppText style={styles.thumbFallbackText}>Video</AppText>
         </View>
       )}
     </View>

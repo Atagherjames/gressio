@@ -3,7 +3,8 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 type Props = {
   name: string;
@@ -33,8 +34,8 @@ const ChatDetailHeader: React.FC<Props> = ({
         </View>
 
         <View>
-          <Text style={styles.name}>{name}</Text>
-          <Text style={styles.status}>{status}</Text>
+          <AppText style={styles.name}>{name}</AppText>
+          <AppText style={styles.status}>{status}</AppText>
         </View>
       </View>
 

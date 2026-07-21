@@ -3,7 +3,8 @@ import Folder from '@/assets/images/icons/file.svg';
 import COLORS from '@/constants/colors';
 import { router } from "expo-router";
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 
 const cards = [
@@ -20,7 +21,7 @@ const MySpaceBarSection = () => (
           <Folder width={22} height={22} />
         </View>
         <View style={styles.textContainer}>
-          <Text style={styles.title}>{card.label}</Text>
+          <AppText style={styles.title}>{card.label}</AppText>
         </View>
         <CaretDown width={12} height={12} style={styles.caret} />
       </TouchableOpacity>

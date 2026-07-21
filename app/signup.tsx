@@ -15,10 +15,10 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 import Google from '../assets/images/icons/google.svg';
@@ -78,7 +78,7 @@ export default function SignUp() {
             style={styles.logoImagetwo}
             resizeMode="contain"
           />
-          <Text style={styles.welcome}>SIGN UP NOW</Text>
+          <AppText style={styles.welcome}>SIGN UP NOW</AppText>
         </View>
 
         <View style={styles.form}>
@@ -109,23 +109,23 @@ export default function SignUp() {
           />
 
           <TouchableOpacity style={styles.button} onPress={handleSignup}>
-            <Text style={styles.buttonText}>SIGN UP</Text>
+            <AppText style={styles.buttonText}>SIGN UP</AppText>
           </TouchableOpacity>
 
-          <Text style={styles.prompt}>
+          <AppText style={styles.prompt}>
             {'Already have an account? '}
-            <Text
+            <AppText
               style={styles.link}
               onPress={() => router.replace(ROUTES.login)}
             >
               Login.
-            </Text>
-          </Text>
+            </AppText>
+          </AppText>
 
           <View style={styles.separator} />
 
           <View style={styles.socialContainer}>
-            <Text style={styles.orText}>or sign up using</Text>
+            <AppText style={styles.orText}>or sign up using</AppText>
             <View style={styles.socialIcons}>
               <TouchableOpacity
                 style={styles.socialPillLeft}
@@ -144,18 +144,18 @@ export default function SignUp() {
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.legalText}>
+            <AppText style={styles.legalText}>
               By signing up you agree to the{' '}
-              <Text style={styles.legalLink} onPress={() => setLegalVisible(true)}>
+              <AppText style={styles.legalLink} onPress={() => setLegalVisible(true)}>
                 Terms
                 {' '}
                 and{' '}
-              </Text>
-              <Text style={styles.legalLink} onPress={() => setLegalVisible(true)}>
+              </AppText>
+              <AppText style={styles.legalLink} onPress={() => setLegalVisible(true)}>
                 Privacy Policy
-              </Text>
+              </AppText>
               .
-            </Text>
+            </AppText>
           </View>
         </View>
       </KeyboardAwareScrollView>
@@ -174,69 +174,69 @@ export default function SignUp() {
             onPress={() => setLegalVisible(false)}
           />
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>GRESSIO TERMS OF USE</Text>
+            <AppText style={styles.modalTitle}>GRESSIO TERMS OF USE</AppText>
 
             <ScrollView
               style={styles.modalBody}
               showsVerticalScrollIndicator={false}
             >
-              <Text style={styles.modalSectionTitle}>Acceptance</Text>
-              <Text style={styles.modalText}>
-                By using <Text style={styles.modalBrand}>Gressio</Text>, you agree to
+              <AppText style={styles.modalSectionTitle}>Acceptance</AppText>
+              <AppText style={styles.modalText}>
+                By using <AppText style={styles.modalBrand}>Gressio</AppText>, you agree to
                 these terms and our privacy policy.
-              </Text>
+              </AppText>
 
-              <Text style={styles.modalSectionTitle}>Eligibility</Text>
-              <Text style={styles.modalText}>
+              <AppText style={styles.modalSectionTitle}>Eligibility</AppText>
+              <AppText style={styles.modalText}>
                 You must be a verified student or authorized user to use{' '}
-                <Text style={styles.modalBrand}>Gressio</Text>. Some features may require
+                <AppText style={styles.modalBrand}>Gressio</AppText>. Some features may require
                 identity confirmation (e.g., student ID, edu email).
-              </Text>
+              </AppText>
 
-              <Text style={styles.modalSectionTitle}>User Responsibilities</Text>
-              <Text style={styles.modalText}>
+              <AppText style={styles.modalSectionTitle}>User Responsibilities</AppText>
+              <AppText style={styles.modalText}>
                 You agree to.{'\n'}
-                • Use <Text style={styles.modalBrand}>Gressio</Text> for lawful purposes.
+                • Use <AppText style={styles.modalBrand}>Gressio</AppText> for lawful purposes.
                 {'\n'}
                 • Not upload harmful, abusive, or misleading content.{'\n'}
                 • Respect intellectual property and copyright rules.{'\n'}
                 • Keep your login details private.
-              </Text>
+              </AppText>
 
-              <Text style={styles.modalSectionTitle}>Content Ownership</Text>
-              <Text style={styles.modalText}>
+              <AppText style={styles.modalSectionTitle}>Content Ownership</AppText>
+              <AppText style={styles.modalText}>
                 You retain ownership of your uploaded content. By uploading, you grant{' '}
-                <Text style={styles.modalBrand}>Gressio</Text> a limited license to
+                <AppText style={styles.modalBrand}>Gressio</AppText> a limited license to
                 display and distribute it within the app.{' '}
-                <Text style={styles.modalBrand}>Gressio</Text> reserves the right to
+                <AppText style={styles.modalBrand}>Gressio</AppText> reserves the right to
                 remove content violating policies.
-              </Text>
+              </AppText>
 
-              <Text style={styles.modalSectionTitle}>AI Study Helper Disclaimer</Text>
-              <Text style={styles.modalText}>
+              <AppText style={styles.modalSectionTitle}>AI Study Helper Disclaimer</AppText>
+              <AppText style={styles.modalText}>
                 The AI feature is for educational support only and does not replace
                 lecturers or official academic sources.
-              </Text>
+              </AppText>
 
-              <Text style={styles.modalSectionTitle}>Limitation of Liability</Text>
-              <Text style={styles.modalText}>
-                <Text style={styles.modalBrand}>Gressio</Text> is provided "as is." We do
+              <AppText style={styles.modalSectionTitle}>Limitation of Liability</AppText>
+              <AppText style={styles.modalText}>
+                <AppText style={styles.modalBrand}>Gressio</AppText> is provided "as is." We do
                 not guarantee uninterrupted service or absolute accuracy of content. We
                 are not responsible for loss, damage, or academic errors caused by user
                 misuse or third‑party actions.
-              </Text>
+              </AppText>
 
-              <Text style={styles.modalSectionTitle}>Termination</Text>
-              <Text style={styles.modalText}>
+              <AppText style={styles.modalSectionTitle}>Termination</AppText>
+              <AppText style={styles.modalText}>
                 We may suspend or terminate accounts that violate terms or abuse platform
                 features.
-              </Text>
+              </AppText>
 
-              <Text style={styles.modalSectionTitle}>Governing Law</Text>
-              <Text style={styles.modalText}>
+              <AppText style={styles.modalSectionTitle}>Governing Law</AppText>
+              <AppText style={styles.modalText}>
                 These terms are governed by the laws of the Federal Republic of Nigeria
                 (and applicable international data laws for global users).
-              </Text>
+              </AppText>
             </ScrollView>
 
             <TouchableOpacity
@@ -244,7 +244,7 @@ export default function SignUp() {
               onPress={() => setLegalVisible(false)}
               activeOpacity={0.85}
             >
-              <Text style={styles.modalPrimaryText}>Accept All</Text>
+              <AppText style={styles.modalPrimaryText}>Accept All</AppText>
             </TouchableOpacity>
           </View>
         </View>

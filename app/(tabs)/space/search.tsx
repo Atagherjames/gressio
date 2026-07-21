@@ -8,10 +8,10 @@ import {
     Image,
     ScrollView,
     StyleSheet,
-    Text,
     TextInput,
     View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 type Person = {
   id: string;
@@ -111,13 +111,13 @@ const ChatSearchScreen = () => {
           {/* People */}
           {filteredPeople.length > 0 && (
             <>
-              <Text style={styles.sectionTitle}>People</Text>
+              <AppText style={styles.sectionTitle}>People</AppText>
               {filteredPeople.map(person => (
                 <View key={person.id} style={styles.row}>
                   <Image source={person.avatar} style={styles.avatar} />
                   <View>
-                    <Text style={styles.name}>{person.name}</Text>
-                    <Text style={styles.subtitle}>{person.subtitle}</Text>
+                    <AppText style={styles.name}>{person.name}</AppText>
+                    <AppText style={styles.subtitle}>{person.subtitle}</AppText>
                   </View>
                 </View>
               ))}
@@ -127,17 +127,17 @@ const ChatSearchScreen = () => {
           {/* Group Chat */}
           {filteredGroups.length > 0 && (
             <>
-              <Text style={[styles.sectionTitle, { marginTop: 16 }]}>
+              <AppText style={[styles.sectionTitle, { marginTop: 16 }]}>
                 Group Chat
-              </Text>
+              </AppText>
               {filteredGroups.map(group => (
                 <View key={group.id} style={styles.row}>
                   <Image source={group.avatar} style={styles.avatar} />
                   <View>
-                    <Text style={styles.name}>{group.name}</Text>
-                    <Text style={styles.subtitle}>
+                    <AppText style={styles.name}>{group.name}</AppText>
+                    <AppText style={styles.subtitle}>
                       {group.participantsLabel}
-                    </Text>
+                    </AppText>
                   </View>
                 </View>
               ))}

@@ -1,19 +1,20 @@
+import { updateProfileRequest } from '@/api/routes/user';
 import Camera from '@/assets/images/icons/camera.svg';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
+import AppText from '@/components/ui/AppText';
 import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
-import { generateUploadUrl, updateProfileRequest, uploadImageToS3 } from '@/api/routes/user';
+import { useFileUpload } from '@/hooks/useFileUpload';
 import { useAuthStore } from '@/store/auth';
+import { useToastStore } from '@/store/toastStore';
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
   Image,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -28,69 +29,45 @@ const Index: React.FC = () => {
   const router = useRouter();
   const { user, setUser } = useAuthStore();
   const [loading, setLoading] = useState(false);
+  const { pickImage, uploadFile, isUploading } = useFileUpload({ folderPath: 'PROFILE', showSuccessToast: false });
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [bio, setBio] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [emailAddress, setEmailAddress] = useState('');
   const [gender, setGender] = useState('');
   const [school, setSchool] = useState('');
   const [courseOfStudy, setCourseOfStudy] = useState('');
-  const [profileImage, setProfileImage] = useState('');
+  const [profileImage, setProfileImage] = useState(user?.profileImage || '');
 
   useEffect(() => {
     if (user) {
-      setFirstName(user.firstName || user.username || '');
-      setLastName(user.lastName || '');
-      setPhoneNumber(user.phoneNumber || '');
-      setEmailAddress(user.email || user.identifier || '');
-      setGender(user.gender || '');
-      setSchool(user.university || '');
-      setCourseOfStudy(user.courseOfStudy || '');
-      setProfileImage(user.profileImage || '');
+      setFirstName(prev => prev || user.firstName || user.username || '');
+      setLastName(prev => prev || user.lastName || '');
+      setBio(prev => prev || user.bio || '');
+      setPhoneNumber(prev => prev || user.phoneNumber || '');
+      setEmailAddress(prev => prev || user.email || user.identifier || '');
+      setGender(prev => prev || user.gender || '');
+      setSchool(prev => prev || user.university || '');
+      setCourseOfStudy(prev => prev || user.courseOfStudy || '');
+      setProfileImage(prev => prev || user.profileImage || '');
     }
-  }, [user]);
+  }, [user?.id]);
 
   const handlePickImage = async () => {
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
-      });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        const asset = result.assets[0];
-        setLoading(true);
-        try {
-          const presignedRes = await generateUploadUrl({
-            filename: asset.fileName || `profile_${Date.now()}.jpg`,
-            fileExt: 'jpg',
-            folderPath: 'PROFILE',
-          });
-
-          const uploadSuccess = await uploadImageToS3(
-            presignedRes.uploadURL,
-            asset.uri,
-            'image/jpeg'
-          );
-
-          if (uploadSuccess && presignedRes.fileUrl) {
-            setProfileImage(presignedRes.fileUrl);
-          } else {
-            setProfileImage(asset.uri);
-          }
-        } catch (uploadErr) {
-          console.error('[S3 Upload Error]', uploadErr);
-          setProfileImage(asset.uri);
-        } finally {
-          setLoading(false);
-        }
+    const picked = await pickImage([1, 1], true);
+    if (picked) {
+      setProfileImage(picked.fileUri);
+      const uploadedUrl = await uploadFile(
+        picked.fileUri,
+        picked.fileName,
+        picked.fileExt,
+        picked.mimeType
+      );
+      if (uploadedUrl) {
+        setProfileImage(uploadedUrl);
       }
-    } catch (err) {
-      console.error('[Image Picker Error]', err);
-      setLoading(false);
     }
   };
 
@@ -100,6 +77,7 @@ const Index: React.FC = () => {
       const updatedUser = await updateProfileRequest({
         firstName,
         lastName,
+        bio,
         phoneNumber,
         gender,
         university: school,
@@ -113,6 +91,7 @@ const Index: React.FC = () => {
           ...updatedUser,
           firstName,
           lastName,
+          bio,
           phoneNumber,
           gender,
           university: school,
@@ -121,22 +100,35 @@ const Index: React.FC = () => {
         });
       }
       setLoading(false);
+      useToastStore.getState().showToast({
+        title: "Success",
+        message: "Profile updated successfully!",
+        preset: "done",
+        duration: 3,
+      });
       router.back();
-    } catch (err) {
-      console.error('[Save Profile Error]', err);
+    } catch (err: any) {
       setLoading(false);
+      console.log('--- FRONTEND PROFILE UPDATE ERROR ---', err);
+      console.log('Response data:', err?.response?.data);
+      useToastStore.getState().showToast({
+        title: "Error",
+        message: err?.response?.data?.message || err.message || "Failed to update profile",
+        preset: "error",
+        duration: 4,
+      });
     }
   };
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      <Spinner visible={loading} color={COLORS.primary} />
+      <Spinner visible={loading || isUploading} color={COLORS.primary} />
       {/* Top bar */}
       <AppHeader title="EDIT PROFILE" />
 
       <KeyboardAwareScrollView
         style={styles.scroll}
-        contentContainerStyle={{ paddingBottom: TAB_BAR_HEIGHT }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_HEIGHT, paddingTop: 60 }}
         showsVerticalScrollIndicator={false}
         bottomOffset={20}
       >
@@ -164,26 +156,27 @@ const Index: React.FC = () => {
         {/* Card content */}
         <View style={styles.card}>
           {/* PERSONAL INFORMATION */}
-          <Text style={styles.sectionLabel}>PERSONAL INFORMATION</Text>
+          <AppText style={styles.sectionLabel}>PERSONAL INFORMATION</AppText>
 
           <CustomInput placeholder="First Name" value={firstName} onChangeText={setFirstName} />
           <CustomInput placeholder="Last Name" value={lastName} onChangeText={setLastName} />
+          <CustomInput placeholder="Bio (Tell us about yourself...)" value={bio} onChangeText={setBio} maxLength={120} />
 
           <CustomInput placeholder="Phone Number" value={phoneNumber} onChangeText={setPhoneNumber} keyboardType="phone-pad" />
           <CustomInput placeholder="Email Address" value={emailAddress} onChangeText={setEmailAddress} keyboardType="email-address" />
           <CustomInput placeholder="Gender" value={gender} onChangeText={setGender} />
 
           {/* SCHOOL INFORMATION */}
-          <Text style={[styles.sectionLabel, { marginTop: 20 }]}>
+          <AppText style={[styles.sectionLabel, { marginTop: 20 }]}>
             SCHOOL INFORMATION
-          </Text>
+          </AppText>
 
           <CustomInput placeholder="School" value={school} onChangeText={setSchool} />
           <CustomInput placeholder="Course of Study" value={courseOfStudy} onChangeText={setCourseOfStudy} />
 
           {/* Save button */}
           <TouchableOpacity style={styles.saveBtn} activeOpacity={0.8} onPress={handleSave}>
-            <Text style={styles.saveBtnText}>SAVE</Text>
+            <AppText style={styles.saveBtnText}>SAVE</AppText>
           </TouchableOpacity>
         </View>
       </KeyboardAwareScrollView>
@@ -228,11 +221,11 @@ const styles = StyleSheet.create({
     width: EDIT_SIZE,
     height: EDIT_SIZE,
     borderRadius: EDIT_SIZE / 2,
-    backgroundColor: '#6B4EFF',
+    // backgroundColor: '#6B4EFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#fff',
+    // borderWidth: 2,
+    // borderColor: '#fff',
   },
   card: {
     marginHorizontal: 5,

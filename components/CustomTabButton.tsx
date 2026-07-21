@@ -2,7 +2,8 @@
 import { CustomTabButtonProps } from '@/types/screen';
 import { FONTS } from '@/constants/font';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const ICON_SIZE = 22;
 
@@ -32,9 +33,9 @@ const CustomTabButton: React.FC<CustomTabButtonProps> = (props) => {
             height={ICON_SIZE}
           />
         </View>
-        <Text style={styles.label} numberOfLines={1}>
+        <AppText style={styles.label} numberOfLines={1}>
           {title}
-        </Text>
+        </AppText>
       </View>
     </TouchableOpacity>
   );

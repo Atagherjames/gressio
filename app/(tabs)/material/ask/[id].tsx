@@ -11,11 +11,11 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const TAB_BAR_HEIGHT = 90;
 
@@ -53,7 +53,7 @@ const Index = () => {
 
       {/* Title section under header */}
       <View style={styles.titleBar}>
-        <Text style={styles.titleText}>Title: {course.title}</Text>
+        <AppText style={styles.titleText}>Title: {course.title}</AppText>
       </View>
 
       <KeyboardAvoidingView
@@ -102,24 +102,24 @@ const Index = () => {
                           isActive && styles.stepBubbleActive,
                         ]}
                       >
-                        <Text
+                        <AppText
                           style={[
                             styles.stepLabel,
                             isActive && styles.stepLabelActive,
                           ]}
                         >
                           {step.label}
-                        </Text>
+                        </AppText>
                       </TouchableOpacity>
 
                       {!isLast && <View style={styles.stepConnector} />}
                     </View>
 
-                    <Text
+                    <AppText
                       style={[styles.stepTime, isLast && { marginLeft: 0 }]}
                     >
                       {step.time}
-                    </Text>
+                    </AppText>
                   </View>
                 );
               })}
@@ -132,7 +132,7 @@ const Index = () => {
               <Ionicons name="close" size={20} color="#FFFFFF" />
             </TouchableOpacity>
 
-            <Text style={styles.aiTitle}>STUDY{'\n'}HELPER AI</Text>
+            <AppText style={styles.aiTitle}>STUDY{'\n'}HELPER AI</AppText>
 
             <View style={styles.aiInputRow}>
               <TextInput
@@ -147,9 +147,9 @@ const Index = () => {
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.aiHelperText}>
+            <AppText style={styles.aiHelperText}>
               Assignment Helper AI can make mistakes. Check important info.
-            </Text>
+            </AppText>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

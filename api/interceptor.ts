@@ -15,6 +15,9 @@ const apiClient = axios.create({
     headers: {
         "Content-Type": "application/json",
         "x-api-key": API_KEY,
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+        "Expires": "0",
     },
     timeout: 15000,
 });

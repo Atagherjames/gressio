@@ -3,7 +3,8 @@ import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const FACULTIES = [
   { name: 'ART', color: '#F75B7B' },
@@ -25,7 +26,7 @@ const Index = () => {
         <TouchableOpacity style={styles.backIcon} onPress={router.back}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>CHOOSE YOUR FACULTY</Text>
+        <AppText style={styles.headerTitle}>CHOOSE YOUR FACULTY</AppText>
       </View>
       <View style={styles.searchBarWrapper}>
         <TextInput
@@ -42,7 +43,7 @@ const Index = () => {
             style={[styles.facultyCard, { backgroundColor: faculty.color }]}
             onPress={() => router.push('/material/course')}
           >
-            <Text style={styles.facultyText}>{faculty.name}</Text>
+            <AppText style={styles.facultyText}>{faculty.name}</AppText>
           </TouchableOpacity>
         ))}
       </ScrollView>

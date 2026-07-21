@@ -1,6 +1,5 @@
 import apiClient from '@/api/interceptor';
 import { PresignedUploadPayload } from '@/types/file';
-import axios from 'axios';
 
 // ─── Storage / S3 ─────────────────────────────────────────────────────────
 
@@ -38,7 +37,7 @@ function getMimeTypeFromExt(ext?: string): string {
 export const generateUploadUrl = async (payload: PresignedUploadPayload) => {
   const contentType = payload.contentType || getMimeTypeFromExt(payload.fileExt);
   let folder = (payload.folderPath || 'GENERAL').toUpperCase();
-  const allowedFolders = ['PROFILE', 'COURSES', 'ASSIGNMENTS', 'POSTS', 'BADGES', 'GENERAL'];
+  const allowedFolders = ['PROFILE', 'COURSES', 'ASSIGNMENTS', 'POSTS', 'BADGES', 'ADS', 'GENERAL'];
   if (!allowedFolders.includes(folder)) {
     folder = 'GENERAL';
   }
@@ -61,31 +60,47 @@ export const generateUploadUrl = async (payload: PresignedUploadPayload) => {
  * Upload a file directly to S3 using the signed PUT URL.
  * Includes live progress tracking via onProgress callback.
  */
-export const uploadImageToS3 = async (
+export const uploadImageToS3 = (
   presignedUrl: string,
   fileUri: string,
   mimeType: string,
   onProgress?: (progressPercentage: number) => void,
 ): Promise<boolean> => {
-  try {
-    const response = await fetch(fileUri);
-    const blob = await response.blob();
+  return new Promise(async (resolve) => {
+    try {
+      const response = await fetch(fileUri);
+      const blob = await response.blob();
 
-    await axios.put(presignedUrl, blob, {
-      headers: { 'Content-Type': mimeType },
-      onUploadProgress: (progressEvent) => {
-        if (progressEvent.total && onProgress) {
-          const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-          onProgress(percentCompleted);
+      const xhr = new XMLHttpRequest();
+
+      xhr.upload.addEventListener('progress', (event) => {
+        if (event.lengthComputable && onProgress) {
+          const percentComplete = Math.min((event.loaded / event.total) * 100, 100);
+          onProgress(percentComplete);
         }
-      },
-    });
+      });
 
-    return true;
-  } catch (error) {
-    console.error('[S3 Upload] Failed:', error);
-    return false;
-  }
+      xhr.onreadystatechange = () => {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            if (onProgress) onProgress(100);
+            resolve(true);
+          } else {
+            resolve(false);
+          }
+        }
+      };
+
+      xhr.onerror = () => resolve(false);
+      xhr.onabort = () => resolve(false);
+
+      xhr.open('PUT', presignedUrl);
+      xhr.setRequestHeader('Content-Type', mimeType);
+      xhr.send(blob);
+    } catch (error) {
+      resolve(false);
+    }
+  });
 };
 
 // ─── User Profile ──────────────────────────────────────────────────────────

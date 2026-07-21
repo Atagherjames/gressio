@@ -9,10 +9,10 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import Spinner from 'react-native-loading-spinner-overlay';
 
 const TAB_BAR_HEIGHT = 90;
@@ -50,7 +50,7 @@ const ProfileSettingsScreen: React.FC = () => {
         {/* Dark header section with curved bottom */}
         <View style={styles.header}>
           <View style={styles.headerTopRow}>
-            <Text style={styles.headerTitle}>PROFILE</Text>
+            <AppText style={styles.headerTitle}>PROFILE</AppText>
             {user?.profileImage ? (
               <Image source={{ uri: user.profileImage }} style={styles.headerAvatarSmall} />
             ) : (
@@ -69,11 +69,11 @@ const ProfileSettingsScreen: React.FC = () => {
               </View>
             )}
             <View style={styles.headerInfo}>
-              <Text style={styles.headerName}>{displayName}</Text>
-              <Text style={styles.headerEmail}>{displayEmail}</Text>
+              <AppText style={styles.headerName}>{displayName}</AppText>
+              <AppText style={styles.headerEmail}>{displayEmail}</AppText>
 
               <TouchableOpacity style={styles.editButton} onPress={() => router.push("/(tabs)/space/edit")}>
-                <Text style={styles.editButtonText}>EDIT</Text>
+                <AppText style={styles.editButtonText}>EDIT</AppText>
               </TouchableOpacity>
             </View>
           </View>
@@ -82,26 +82,26 @@ const ProfileSettingsScreen: React.FC = () => {
         {/* Floating light card */}
         <View style={styles.card}>
           {/* Account */}
-          <Text style={styles.sectionTitle}>Account</Text>
+          <AppText style={styles.sectionTitle}>Account</AppText>
           <SettingsRow icon="person-circle-outline" label="Edit profile" onPress={() => router.push("/(tabs)/space/edit")} />
           <SettingsRow icon="shield-checkmark-outline" label="Security" />
           <SettingsRow icon="lock-closed-outline" label="Privacy" />
 
           {/* Support & About */}
-          <Text style={styles.sectionTitle}>Support & About</Text>
+          <AppText style={styles.sectionTitle}>Support & About</AppText>
           <SettingsRow icon="card-outline" label="My Subscription" />
           <SettingsRow icon="help-circle-outline" label="Help & Support" />
           <SettingsRow icon="document-text-outline" label="Terms and Policies" />
 
           {/* Cache & cellular */}
-          <Text style={styles.sectionTitle}>Cache & cellular</Text>
+          <AppText style={styles.sectionTitle}>Cache & cellular</AppText>
           <SettingsRow icon="trash-outline" label="Free up space" />
           <SettingsRow icon="cellular-outline" label="Data Saver" />
 
           {/* Actions */}
-          <Text style={styles.sectionTitle}>Actions</Text>
+          <AppText style={styles.sectionTitle}>Actions</AppText>
           <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
-            <Text style={styles.signOutText}>SIGN OUT</Text>
+            <AppText style={styles.signOutText}>SIGN OUT</AppText>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -119,7 +119,7 @@ const SettingsRow: React.FC<RowProps> = ({ icon, label, onPress }) => (
   <TouchableOpacity style={styles.row} onPress={onPress}>
     <View style={styles.rowLeft}>
       <Ionicons name={icon} size={20} color={COLORS.primary} />
-      <Text style={styles.rowLabel}>{label}</Text>
+      <AppText style={styles.rowLabel}>{label}</AppText>
     </View>
     <Ionicons name="chevron-forward" size={18} color={COLORS.primary} />
   </TouchableOpacity>

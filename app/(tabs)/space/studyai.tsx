@@ -9,11 +9,11 @@ import {
     Platform,
     ScrollView,
     StyleSheet,
-    Text,
     TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const Index = () => {
   const router = useRouter();
@@ -50,7 +50,7 @@ const Index = () => {
         >
           {/* STUDY HELPER AI panel */}
           <View style={styles.aiContainer}>
-            <Text style={styles.aiTitle}>STUDY{'\n'}HELPER AI</Text>
+            <AppText style={styles.aiTitle}>STUDY{'\n'}HELPER AI</AppText>
 
             <View style={styles.aiInputRow}>
               <TextInput
@@ -68,9 +68,9 @@ const Index = () => {
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.aiHelperText}>
+            <AppText style={styles.aiHelperText}>
               Assignment Helper AI can make mistakes. Check important info.
-            </Text>
+            </AppText>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

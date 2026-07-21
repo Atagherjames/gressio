@@ -1,7 +1,8 @@
 import { ProfileTabsProps } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTab, tabs }) => (
   <View style={styles.tabs}>
@@ -11,7 +12,7 @@ const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTab, tabs
         style={[styles.tab, activeTab === tab && styles.activeTab]}
         onPress={() => setActiveTab(tab)}
       >
-        <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>{tab}</Text>
+        <AppText style={[styles.tabText, activeTab === tab && styles.activeTabText]}>{tab}</AppText>
       </TouchableOpacity>
     ))}
   </View>

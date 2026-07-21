@@ -3,7 +3,8 @@ import Bio from "@/assets/images/icons/bio.svg";
 import COLORS from '@/constants/colors';
 import { formatStat } from '@/hooks/function';
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   username,
@@ -16,31 +17,31 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   return (
     <View style={styles.container}>
       <Image source={profilePic} style={styles.avatar} />
-      <Text style={styles.username}>{username}</Text>
+      <AppText style={styles.username}>{username}</AppText>
       <View style={styles.bioRow}>
-        <Text style={styles.bio}>{bio}</Text>
+        <AppText style={styles.bio}>{bio}</AppText>
         <Bio width={13} height={13} style={styles.bioIcon} />
       </View>
       <View style={styles.stats}>
         <View style={styles.statBox}>
-          <Text style={styles.statNumber}>{formatStat(followers)}</Text>
-          <Text style={styles.statLabel}>Followers</Text>
+          <AppText style={styles.statNumber}>{formatStat(followers)}</AppText>
+          <AppText style={styles.statLabel}>Followers</AppText>
         </View>
         <View style={styles.statBox}>
-          <Text style={styles.statNumber}>{formatStat(following)}</Text>
-          <Text style={styles.statLabel}>Following</Text>
+          <AppText style={styles.statNumber}>{formatStat(following)}</AppText>
+          <AppText style={styles.statLabel}>Following</AppText>
         </View>
         <View style={styles.statBox}>
-          <Text style={styles.statNumber}>{formatStat(likes)}</Text>
-          <Text style={styles.statLabel}>Likes</Text>
+          <AppText style={styles.statNumber}>{formatStat(likes)}</AppText>
+          <AppText style={styles.statLabel}>Likes</AppText>
         </View>
       </View>
       <View style={styles.actions}>
         <TouchableOpacity style={styles.messageBtn}>
-          <Text style={styles.btnMessageText}>MESSAGE</Text>
+          <AppText style={styles.btnMessageText}>MESSAGE</AppText>
         </TouchableOpacity>
         <TouchableOpacity style={styles.followBtn}>
-          <Text style={styles.btnText}>FOLLOW</Text>
+          <AppText style={styles.btnText}>FOLLOW</AppText>
         </TouchableOpacity>
       </View>
     </View>

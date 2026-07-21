@@ -71,6 +71,9 @@ export interface CustomInputProps {
   onIconPress?: () => void;
   keyboardType?: any;
   style?: StyleProp<ViewStyle | any>;
+  maxLength?: number;
+  multiline?: boolean;
+  editable?: boolean;
 }
 
 export interface AppHeaderProps {

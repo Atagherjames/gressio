@@ -7,10 +7,10 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 type ShareContentModalProps = {
   visible: boolean;
@@ -51,7 +51,7 @@ const ShareContentModal: React.FC<ShareContentModalProps> = ({
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <Ionicons name="close" size={18} color="#111827" />
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>Share Content</Text>
+            <AppText style={styles.headerTitle}>Share Content</AppText>
             <View style={{ width: 24 }} />
           </View>
 
@@ -76,10 +76,10 @@ const ShareContentModal: React.FC<ShareContentModalProps> = ({
                   />
                 </View>
                 <View style={styles.textWrapper}>
-                  <Text style={styles.itemLabel}>{option.label}</Text>
-                  <Text style={styles.itemDescription}>
+                  <AppText style={styles.itemLabel}>{option.label}</AppText>
+                  <AppText style={styles.itemDescription}>
                     {option.description}
-                  </Text>
+                  </AppText>
                 </View>
               </TouchableOpacity>
             ))}

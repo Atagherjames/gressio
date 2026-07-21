@@ -13,7 +13,10 @@ export default function CustomInput({
   secureTextEntry,
   onIconPress,
   keyboardType,
-  style
+  style,
+  maxLength,
+  multiline,
+  editable,
 }: CustomInputProps) {
   return (
     <View style={styles.inputWrapper}>
@@ -25,6 +28,9 @@ export default function CustomInput({
         style={[styles.input, style]}
         secureTextEntry={secureTextEntry}
         keyboardType={keyboardType}
+        maxLength={maxLength}
+        multiline={multiline}
+        editable={editable}
       />
       {icon && (
         <TouchableOpacity onPress={onIconPress} style={styles.iconContainer}>

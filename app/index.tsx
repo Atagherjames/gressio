@@ -6,10 +6,10 @@ import React, { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 import { ButtonConfig } from '@/types/screen';
 import LoginRequiredModal from '@/components/LoginRequiredModal';
@@ -61,7 +61,7 @@ export default function Index() {
           activeOpacity={0.8}
         >
           <MaterialIcons name="account-circle" size={28} color={COLORS.primary} />
-          <Text style={styles.headerTitle}>HI! Login</Text>
+          <AppText style={styles.headerTitle}>HI! Login</AppText>
         </TouchableOpacity>
         <Feather name="settings" size={24} color={COLORS.primary} />
       </View>
@@ -69,17 +69,17 @@ export default function Index() {
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.taskBarWrapper}>
           <View style={styles.taskBarSection}>
-            <Text style={styles.taskBarTitle}>Task Reminder</Text>
+            <AppText style={styles.taskBarTitle}>Task Reminder</AppText>
             {TASKS.map((task, idx) => (
               <View key={idx} style={styles.taskRow}>
                 <View style={styles.iconContainer}>
                   <MaterialIcons name="radio-button-unchecked" size={18} color={COLORS.black} />
                 </View>
                 <View style={styles.taskLabelContainer}>
-                  <Text style={styles.taskText}>{task.text}</Text>
+                  <AppText style={styles.taskText}>{task.text}</AppText>
                 </View>
                 <View style={styles.timeContainer}>
-                  <Text style={styles.taskTime}>{task.time}</Text>
+                  <AppText style={styles.taskTime}>{task.time}</AppText>
                 </View>
               </View>
             ))}
@@ -87,21 +87,21 @@ export default function Index() {
           <View style={styles.timeSection}>
             <View style={styles.timeBox}>
               <View style={styles.timeBoxTitle}>
-                <Text style={styles.timeTitleText}>Time</Text>
+                <AppText style={styles.timeTitleText}>Time</AppText>
               </View>
               <View style={styles.timeBoxCount}>
-                <Text style={styles.timeCountText}>2:37</Text>
+                <AppText style={styles.timeCountText}>2:37</AppText>
               </View>
             </View>
             <View style={styles.quoteBox}>
               <View style={styles.quoteBoxTitle}>
-                <Text style={styles.quoteTitle}>Quote</Text>
+                <AppText style={styles.quoteTitle}>Quote</AppText>
               </View>
               <View style={styles.quoteBoxContent}>
-                <Text style={styles.quoteText}>
+                <AppText style={styles.quoteText}>
                   "Success is not final, failure is not fatal: it is the courage to continue that counts."
-                </Text>
-                <Text style={styles.quoteAuthor}>- Winston S. Churchill</Text>
+                </AppText>
+                <AppText style={styles.quoteAuthor}>- Winston S. Churchill</AppText>
               </View>
             </View>
           </View>
@@ -130,7 +130,7 @@ export default function Index() {
                 activeOpacity={0.85}
               >
                 {btn.icon}
-                <Text style={styles.mainBtnText}>{btn.label}</Text>
+                <AppText style={styles.mainBtnText}>{btn.label}</AppText>
               </TouchableOpacity>
             );
           })}
@@ -150,7 +150,7 @@ export default function Index() {
         style={styles.bottomBtn}
         onPress={() => router.push(ROUTES.login)}
       >
-        <Text style={styles.bottomBtnText}>LOGIN / SIGN UP</Text>
+        <AppText style={styles.bottomBtnText}>LOGIN / SIGN UP</AppText>
       </TouchableOpacity>
     </ScreenWrapper>
   );

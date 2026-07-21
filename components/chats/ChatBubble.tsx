@@ -3,7 +3,8 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 export type ChatMessage = {
   id: string;
@@ -26,9 +27,9 @@ const ChatBubble: React.FC<Props> = ({ message }) => {
     return (
       <View style={styles.rowMe}>
         <View style={bubbleStyle}>
-          <Text style={textStyle}>{message.text}</Text>
+          <AppText style={textStyle}>{message.text}</AppText>
         </View>
-        <Text style={styles.time}>{message.time}</Text>
+        <AppText style={styles.time}>{message.time}</AppText>
       </View>
     );
   }
@@ -49,13 +50,13 @@ const ChatBubble: React.FC<Props> = ({ message }) => {
 
       <View style={styles.leftColumn}>
         {message.senderName && (
-          <Text style={styles.senderName}>{message.senderName}</Text>
+          <AppText style={styles.senderName}>{message.senderName}</AppText>
         )}
 
         <View style={bubbleStyle}>
-          <Text style={textStyle}>{message.text}</Text>
+          <AppText style={textStyle}>{message.text}</AppText>
         </View>
-        <Text style={styles.time}>{message.time}</Text>
+        <AppText style={styles.time}>{message.time}</AppText>
       </View>
     </View>
   );

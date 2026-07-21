@@ -3,7 +3,8 @@ import { DownloadsTab } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 type Props = {
   activeTab: DownloadsTab;
@@ -23,9 +24,9 @@ const DownloadsTabs: React.FC<Props> = ({ activeTab, onChangeTab }) => {
             onPress={() => onChangeTab(tab)}
             style={[styles.tabItem, selected && styles.tabItemActive]}
           >
-            <Text style={[styles.tabText, selected && styles.tabTextActive]}>
+            <AppText style={[styles.tabText, selected && styles.tabTextActive]}>
               {tab}
-            </Text>
+            </AppText>
           </TouchableOpacity>
         );
       })}

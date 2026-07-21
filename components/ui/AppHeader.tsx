@@ -4,7 +4,8 @@ import { FONTS } from "@/constants/font";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import AppText from '@/components/ui/AppText';
 
 const AppHeader: React.FC<AppHeaderProps> = ({
   title,
@@ -40,14 +41,14 @@ const AppHeader: React.FC<AppHeaderProps> = ({
       {/* Center: title */}
       <View style={styles.centerContainer}>
         {title && (
-          <Text
+          <AppText
             style={[
               styles.headerTitle,
               { color: titleColor || COLORS.white },
             ]}
           >
             {title}
-          </Text>
+          </AppText>
         )}
       </View>
 

@@ -23,7 +23,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setHasOnboarded: (value) => set({ hasOnboarded: value }),
   setIsLoading: (value) => set({ isLoading: value }),
   setToken: (token) => set({ token }),
-  setUser: (user) => set({ user }),
+  setUser: (user) => {
+    set({ user });
+    const state = get();
+    if (state.token && user) {
+      saveSecureItem(AUTH_KEY, { token: state.token, user, role: state.userRole });
+    }
+  },
   setUserRole: (role) => set({ userRole: role }),
   setIsGoogleLoginInProgress: (value) => set({ isGoogleLoginInProgress: value }),
   setSelectedAccountType: (type) => set({ selectedAccountType: type }),

@@ -3,7 +3,8 @@ import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const CallsHeader = () => {
   const router = useRouter();
@@ -23,7 +24,7 @@ const CallsHeader = () => {
         <Ionicons name="search" size={20} color="white" />
       </TouchableOpacity>
 
-      <Text style={styles.title}>Calls</Text>
+      <AppText style={styles.title}>Calls</AppText>
 
       <TouchableOpacity style={styles.iconButton} onPress={handleOpenMeeting}>
         <Ionicons name="call-outline" size={20} color="white" />

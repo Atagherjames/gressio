@@ -6,7 +6,8 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 export type CallDirection = 'incoming' | 'outgoing';
 export type CallStatus = 'missed' | 'accepted';
@@ -40,7 +41,7 @@ const CallItem: React.FC<Props> = ({ item }) => {
       <Image source={item.avatar} style={styles.avatar} />
 
       <View style={styles.center}>
-        <Text style={styles.name}>{item.name}</Text>
+        <AppText style={styles.name}>{item.name}</AppText>
 
         <View style={styles.subtitleRow}>
           <DirectionIcon
@@ -50,12 +51,12 @@ const CallItem: React.FC<Props> = ({ item }) => {
             // fill={directionColor}
             style={{ marginRight: 4 }}
           />
-          <Text
+          <AppText
             style={[styles.subtitle, isMissed && styles.subtitleMissed]}
             numberOfLines={1}
           >
             {item.subtitle}
-          </Text>
+          </AppText>
         </View>
       </View>
 

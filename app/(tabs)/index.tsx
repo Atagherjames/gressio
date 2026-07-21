@@ -1,3 +1,4 @@
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
@@ -8,7 +9,6 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -31,11 +31,11 @@ const TASKS = [
 
 const BUTTONS = [
   { label: 'MATERIALS', icon: <Book height={28} width={28} color="#fff" />, route: '/(tabs)/material' },
-  { label: 'CAMPUS GIST', icon: <Gist height={28} width={28} color="#fff" />, route: '/' },
+  { label: 'CAMPUS GIST', icon: <Gist height={28} width={28} color="#fff" />, route: '/news' },
   { label: 'MY SPACE', icon: <Heart height={28} width={28} color="#fff" />, route: '/(tabs)/space' },
   { label: 'CLIPS', icon: <Play height={28} width={28} color="#fff" />, route: '/' },
   { label: 'COMMUNITY', icon: <People height={28} width={28} color="#fff" />, route: '/(tabs)/space/community' },
-  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" />, route: '/(advert)/main2' },
+  { label: 'MARKET PLACE', icon: <Speaker height={28} width={28} color="#fff" />, route: '/(advert)/main' },
 ];
 
 import { getNotificationsRequest } from '@/api/routes/notifications';
@@ -84,7 +84,7 @@ export default function Dashboard() {
           ) : (
             <MaterialIcons name="account-circle" size={28} color={COLORS.primary} />
           )}
-          <Text style={styles.headerTitle}>Hi {displayName}</Text>
+          <AppText style={styles.headerTitle}>Hi {displayName}</AppText>
         </TouchableOpacity>
         <TouchableOpacity activeOpacity={0.8} onPress={() => router.push('/space/settings')}>
           <Feather name="settings" size={24} color={COLORS.primary} />
@@ -96,7 +96,7 @@ export default function Dashboard() {
         <View style={styles.topCardWrapper}>
           {/* REMINDER COLUMN */}
           <View style={styles.reminderSection}>
-            <Text style={styles.reminderTitle}>REMINDER</Text>
+            <AppText style={styles.reminderTitle}>REMINDER</AppText>
 
             {TASKS.map((task, idx) => (
               <View key={idx} style={styles.reminderItem}>
@@ -106,7 +106,7 @@ export default function Dashboard() {
                   onValueChange={() => toggleTask(idx)}
                   color={checkedTasks[idx] ? '#9EA8FF' : undefined}
                 />
-                <Text style={styles.reminderItemText}>{task.text}</Text>
+                <AppText style={styles.reminderItemText}>{task.text}</AppText>
               </View>
             ))}
           </View>
@@ -121,27 +121,27 @@ export default function Dashboard() {
             onPress={() => router.push('/(tabs)/explore/notification' as Href)}
           >
             <View style={styles.notificationTitleContainer}>
-              <Text style={styles.notificationTitle}>NOTIFICATION</Text>
+              <AppText style={styles.notificationTitle}>NOTIFICATION</AppText>
             </View>
 
             <View style={styles.notificationList}>
               {isNotifsLoading ? (
-                <Text style={styles.notificationText}>• Loading updates...</Text>
+                <AppText style={styles.notificationText}>• Loading updates...</AppText>
               ) : notificationsList.length > 0 ? (
                 <>
                   {notificationsList.slice(0, 6).map((item: any, idx: number) => (
-                    <Text key={item.id || idx} style={styles.notificationText} numberOfLines={1}>
+                    <AppText key={item.id || idx} style={styles.notificationText} numberOfLines={1}>
                       • {item.title || item.name || 'Campus Announcement'}
-                    </Text>
+                    </AppText>
                   ))}
-                  <Text style={[styles.notificationText, { color: '#8BA0E8', marginTop: 6, fontStyle: 'italic', fontSize: 11 }]}>
+                  <AppText style={[styles.notificationText, { color: '#8BA0E8', marginTop: 6, fontStyle: 'italic', fontSize: 11 }]}>
                     {notificationsList.length > 6
                       ? `Tap to view all (${notificationsList.length})`
                       : 'Tap to view details'}
-                  </Text>
+                  </AppText>
                 </>
               ) : (
-                <Text style={styles.notificationText}>• No notifications yet</Text>
+                <AppText style={styles.notificationText}>• No notifications yet</AppText>
               )}
             </View>
           </TouchableOpacity>
@@ -155,13 +155,13 @@ export default function Dashboard() {
               style={styles.gridBtn}
               onPress={() => {
                 if (btn.route) {
-                  router.push(btn.route as Href);
+                  router.navigate(btn.route as Href);
                 }
               }}
               activeOpacity={0.85}
             >
               {btn.icon}
-              <Text style={styles.mainBtnText}>{btn.label}</Text>
+              <AppText style={styles.mainBtnText}>{btn.label}</AppText>
             </TouchableOpacity>
           ))}
         </View>

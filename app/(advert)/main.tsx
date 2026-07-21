@@ -4,60 +4,91 @@ import AppHeader from '@/components/ui/AppHeader';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   Image,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
+  RefreshControl,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
+import { getFeedAdsRequest, createAdRequest } from '@/api/routes/ads';
+import { AdCampaign, CreateAdPayload } from '@/types/advert';
 
-// shared gutter
+import AdStoryCard from '@/components/advert/AdStoryCard';
+import Spinner from 'react-native-loading-spinner-overlay';
+import * as Burnt from '@/utils/toast';
+import { useAuthStore } from '@/store/auth';
+
 const PAGE_PADDING = 16;
-
-// Dummy story data (using same placeholder for now)
-const STORIES = [
-  { id: '1', image: require('@/assets/images/advert.png') },
-  { id: '2', image: require('@/assets/images/advertstory.png') },
-  { id: '3', image: require('@/assets/images/advert.png') },
-  { id: '4', image: require('@/assets/images/advertstory.png') },
-];
-
-// Sponsored cards – 2 per row, using advert image as placeholder
-const SPONSORED = [
-  {
-    id: '1',
-    title: 'Need a Graphic Designer?',
-    brand: 'NPVC WORLD',
-    image: require('@/assets/images/sponsoradd.png'),
-  },
-  {
-    id: '2',
-    title: 'Need a Graphic Designer?',
-    brand: 'NPVC WORLD',
-    image: require('@/assets/images/sponsoradvert1.png'),
-  },
-  {
-    id: '3',
-    title: 'Need a Graphic Designer?',
-    brand: 'NPVC WORLD',
-    image: require('@/assets/images/advertstory.png'),
-  },
-  {
-    id: '4',
-    title: 'Need a Graphic Designer?',
-    brand: 'NPVC WORLD',
-    image: require('@/assets/images/advertstory.png'),
-  },
-];
 
 export default function Index() {
   const router = useRouter();
+  const [stories, setStories] = useState<AdCampaign[]>([]);
+  const [gridAds, setGridAds] = useState<AdCampaign[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuthStore();
+
+  const fetchAds = useCallback(async () => {
+    try {
+      const data = await getFeedAdsRequest();
+      if (Array.isArray(data)) {
+        setStories(data.filter((ad) => ad.placement === 'STORY_24H'));
+        setGridAds(data.filter((ad) => ad.placement === 'SPONSORED_GRID'));
+      }
+    } catch (err) {
+      console.log('Error fetching ads:', err);
+      Burnt.toast({
+        title: 'Error',
+        message: 'Could not fetch advertisements',
+        preset: 'error',
+      });
+      setStories([]);
+      setGridAds([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchAds();
+  }, [fetchAds]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchAds();
+    setRefreshing(false);
+  };
+
+  const handleCreateAd = async (payload: CreateAdPayload) => {
+    setLoading(true);
+    try {
+      await createAdRequest(payload);
+      Burnt.toast({
+        title: 'Success',
+        message: 'Your ad was successfully posted!',
+        preset: 'done',
+      });
+      await fetchAds();
+    } catch (err) {
+      console.error('Error creating ad:', err);
+      Burnt.toast({
+        title: 'Error',
+        message: 'Failed to post advertisement',
+        preset: 'error',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
+      <Spinner visible={loading && !refreshing} color={COLORS.primary} />
       <AppHeader
         title="ADVERT PAGE"
         titleColor={COLORS.white}
@@ -65,50 +96,56 @@ export default function Index() {
           <TouchableOpacity
             style={styles.headerCircle}
             activeOpacity={0.8}
-            onPress={() => {
-              // TODO: header right action
-            }}
-          />
+            onPress={() => router.push('/(advert)/create')}
+          >
+            {user?.profileImage ? (
+              <Image source={{ uri: user.profileImage }} style={styles.headerProfileImg} />
+            ) : null}
+          </TouchableOpacity>
         }
       />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.primary} />
+        }
       >
-        {/* View Story row */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>View Story</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.storyRow}
-          >
-            {STORIES.map(story => (
-              <TouchableOpacity
-                key={story.id}
-                style={styles.storyCard}
-                activeOpacity={0.8}
-                onPress={() => {
-                  router.push('/(advert)/details')
-                }}
+        {/* View Story row & Boost button (only show if there are stories) */}
+        {stories.length > 0 && (
+          <>
+            <View style={styles.section}>
+              <AppText style={styles.sectionTitle}>View Story</AppText>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.storyRow}
               >
-                <Image source={story.image} style={styles.storyImage} />
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
+                {stories.map((story) => (
+                  <AdStoryCard
+                    key={story.id}
+                    story={story}
+                    onPress={() => {
+                      router.push({
+                        pathname: '/(advert)/details',
+                        params: { id: story.id, advertiser: story.advertiserName },
+                      });
+                    }}
+                  />
+                ))}
+              </ScrollView>
+            </View>
 
-        {/* BOOST YOUR STORY button */}
-        <TouchableOpacity
-          style={styles.boostBtn}
-          activeOpacity={0.85}
-          onPress={() => {
-            // TODO: boost story flow
-          }}
-        >
-          <Text style={styles.boostBtnText}>BOOST YOUR STORY</Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.boostBtn}
+              activeOpacity={0.85}
+              onPress={() => router.push('/(advert)/create')}
+            >
+              <AppText style={styles.boostBtnText}>BOOST YOUR STORY</AppText>
+            </TouchableOpacity>
+          </>
+        )}
 
         {/* Banner */}
         <View style={styles.bannerWrapper}>
@@ -122,33 +159,41 @@ export default function Index() {
         </View>
 
         {/* POST AN ADS button */}
-        <TouchableOpacity style={styles.postAdBtn} activeOpacity={0.8}>
-          <Text style={styles.postAdText}>POST AN ADS</Text>
+        <TouchableOpacity
+          style={styles.postAdBtn}
+          activeOpacity={0.8}
+          onPress={() => router.push('/(advert)/create')}
+        >
+          <AppText style={styles.postAdText}>POST AN ADS</AppText>
         </TouchableOpacity>
 
         {/* Sponsored cards – 2 per row */}
         <View style={styles.sponsoredGrid}>
-          {SPONSORED.map(item => (
+          {gridAds.map((item) => (
             <View key={item.id} style={styles.sponsoredCard}>
-              {/* Top bar: Sponsored + View Ads */}
               <View style={styles.sponsoredTopBar}>
-                <Text style={styles.sponsoredTopText}>Sponsored</Text>
-
+                <AppText style={styles.sponsoredTopText}>Sponsored</AppText>
                 <TouchableOpacity
                   style={styles.viewAdsPill}
                   activeOpacity={0.9}
                   onPress={() => {
-                router.push("/(advert)/details")
+                    router.push({
+                      pathname: '/(advert)/details',
+                      params: { id: item.id, advertiser: item.advertiserName },
+                    });
                   }}
                 >
-                  <Text style={styles.viewAdsText}>View Ads</Text>
+                  <AppText style={styles.viewAdsText}>View Ads</AppText>
                 </TouchableOpacity>
               </View>
-
-              {/* Middle image */}
-              <Image source={item.image} style={styles.sponsoredImage} />
-
-              {/* Bottom bar (profile) */}
+              <Image
+                source={
+                  item.mediaUrl?.startsWith('http')
+                    ? { uri: item.mediaUrl }
+                    : require('@/assets/images/sponsoradd.png')
+                }
+                style={styles.sponsoredImage}
+              />
               <View style={styles.sponsoredBottomBar}>
                 <View style={styles.profileRow}>
                   <Image
@@ -156,10 +201,10 @@ export default function Index() {
                     style={styles.profileAvatar}
                   />
                   <View style={styles.profileTextCol}>
-                    <Text style={styles.brandName}>{item.brand}</Text>
-                    <Text style={styles.profileSubtitle} numberOfLines={1}>
-                      Graphics Designer | Media specialist, UI/UX Designer
-                    </Text>
+                    <AppText style={styles.brandName}>{item.advertiserName}</AppText>
+                    <AppText style={styles.profileSubtitle} numberOfLines={1}>
+                      {item.title} ({item.durationHours}h)
+                    </AppText>
                   </View>
                 </View>
               </View>
@@ -170,6 +215,8 @@ export default function Index() {
         {/* Spacer for bottom tab */}
         <View style={{ height: 90 }} />
       </ScrollView>
+
+
     </ScreenWrapper>
   );
 }
@@ -180,100 +227,87 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     paddingHorizontal: PAGE_PADDING,
   },
-
   headerCircle: {
     width: 32,
     height: 32,
     borderRadius: 16,
     backgroundColor: COLORS.white,
+    overflow: 'hidden',
   },
-
+  headerProfileImg: {
+    width: '100%',
+    height: '100%',
+  },
   section: {
     paddingTop: 10,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: COLORS.primary,
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#2F2F42',
     marginBottom: 8,
     fontFamily: FONTS.opensan,
   },
   storyRow: {
     paddingVertical: 6,
   },
-  storyCard: {
-    width: 110,
-    height: 110,
-    borderRadius: 8,
-    overflow: 'hidden',
-    marginRight: 8,
-    backgroundColor: COLORS.white,
-  },
-  storyImage: {
-    width: '100%',
-    height: '100%',
-  },
-
   boostBtn: {
     marginTop: 12,
     width: '100%',
-    height: 50,
+    height: 48,
     borderRadius: 8,
-    backgroundColor: '#BFC3FF',
+    backgroundColor: '#B2B6FC',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
   },
   boostBtnText: {
-    color: COLORS.primary,
+    color: COLORS.white,
     fontWeight: '700',
     letterSpacing: 1,
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: FONTS.opensan,
   },
-
   bannerWrapper: {
-    marginTop: 8,
+    marginTop: 16,
   },
   bannerCard: {
     width: '100%',
-    height: 115,
-    borderRadius: 10,
+    height: 140,
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   bannerImage: {
     width: '100%',
     height: '100%',
   },
-
   postAdBtn: {
-    marginTop: 14,
+    marginTop: 16,
     width: '100%',
-    height: 50,
+    height: 48,
     borderRadius: 8,
-    padding: 10,
-    backgroundColor: '#938DA4',
+    backgroundColor: '#8F8A9F',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.1,
     shadowRadius: 3,
-    elevation: 3,
+    elevation: 2,
   },
   postAdText: {
     color: COLORS.white,
     fontWeight: '700',
     letterSpacing: 1,
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: FONTS.opensan,
   },
-
   sponsoredGrid: {
-    paddingTop: 16,
+    paddingTop: 20,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
@@ -281,17 +315,20 @@ const styles = StyleSheet.create({
   },
   sponsoredCard: {
     width: '48%',
-    borderRadius: 8,
-    backgroundColor: 'transparent',
+    borderRadius: 12,
+    backgroundColor: '#FFDA8D',
     overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
   },
-
-  // Top bar row: Sponsored + View Ads
   sponsoredTopBar: {
     minHeight: 30,
     backgroundColor: '#FFDA8D',
-    paddingVertical: 6,
-    paddingHorizontal: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -299,14 +336,14 @@ const styles = StyleSheet.create({
   sponsoredTopText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.primary,
+    color: '#000',
     fontFamily: FONTS.opensan,
   },
   viewAdsPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 12,
-    backgroundColor: "#E8083E",
+    backgroundColor: '#E8083E',
   },
   viewAdsText: {
     fontSize: 9,
@@ -314,21 +351,16 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontFamily: FONTS.opensan,
   },
-
   sponsoredImage: {
     width: '100%',
     height: undefined,
-    aspectRatio: 145 / 140,
+    aspectRatio: 1,
   },
-
   sponsoredBottomBar: {
     backgroundColor: '#FFDA8D',
-    paddingVertical: 8,
-    paddingHorizontal: 6,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
   },
-
   profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -343,14 +375,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   brandName: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
-    color: COLORS.primary,
+    color: '#000',
     fontFamily: FONTS.opensan,
+    marginBottom: 2,
   },
   profileSubtitle: {
-    fontSize: 8,
-    color: COLORS.primary,
+    fontSize: 9,
+    color: '#333',
     fontFamily: FONTS.opensan,
   },
 });

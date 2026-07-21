@@ -278,19 +278,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       try {
         const res = await getCurrentUserRequest();
-        if (res?.data) {
-          useAuthStoreSetState((prev) => ({
-            ...prev,
-            user: { ...prev.user, ...res.data },
-            userRole: res.data.role ?? prev.userRole,
-          }));
+        const userData = res?.data || res;
+        if (userData && (userData.id || userData.username)) {
+          useAuthStoreSetState((prev) => {
+            const newUser = { ...prev.user, ...userData };
+            const newRole = userData.role ?? prev.userRole;
+            saveSecureItem(require('@/constants/url').AUTH_KEY, {
+              token: prev.token || token,
+              user: newUser,
+              role: newRole,
+            });
+            return {
+              ...prev,
+              user: newUser,
+              userRole: newRole,
+            };
+          });
         }
       } catch {
         // Silently fail — user stays logged in with cached data
       }
     };
 
-    if (!isLoading) fetchUser();
+    if (!isLoading && useAuthStore.getState().isAuthenticated) fetchUser();
   }, [isLoading]);
 
   // ── 401 interceptor ────────────────────────────────────────────────────

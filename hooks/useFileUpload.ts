@@ -73,8 +73,8 @@ export const useFileUpload = (options: UseFileUploadOptions = {}) => {
         if (!result.canceled) {
             const asset = result.assets[0];
             const fileUri = asset.uri;
-            const fileName = `CAM_${Date.now()}`;
             const fileExt = fileUri.split(".").pop() || "jpg";
+            const fileName = `CAM_${Date.now()}.${fileExt}`;
             const mimeType = asset.mimeType || `image/${fileExt}`;
 
             return { fileUri, fileName, fileExt, mimeType };
@@ -99,8 +99,8 @@ export const useFileUpload = (options: UseFileUploadOptions = {}) => {
         if (!result.canceled) {
             const asset = result.assets[0];
             const fileUri = asset.uri;
-            const fileName = `IMG_${Date.now()}`;
             const fileExt = fileUri.split(".").pop() || "jpg";
+            const fileName = `IMG_${Date.now()}.${fileExt}`;
             const mimeType = asset.mimeType || `image/${fileExt}`;
 
             return { fileUri, fileName, fileExt, mimeType };

@@ -7,7 +7,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import Spinner from 'react-native-loading-spinner-overlay';
 import Bank from "../../../assets/images/icons/bank-card.svg";
 import Message from "../../../assets/images/icons/message.svg";
@@ -42,14 +43,14 @@ const Index = () => {
         <View style={{ flex: 1 }} />
       </View>
 
-      <Text style={styles.screenTitle}>Notifications</Text>
+      <AppText style={styles.screenTitle}>Notifications</AppText>
       <View style={styles.tabs}>
         <TouchableOpacity style={styles.tabItem} onPress={() => setActiveTab('message')}>
-          <Text style={[styles.tabText, activeTab === 'message' && styles.tabTextActive]}>message</Text>
+          <AppText style={[styles.tabText, activeTab === 'message' && styles.tabTextActive]}>message</AppText>
           {activeTab === 'message' && <View style={styles.tabUnderline} />}
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => setActiveTab('notification')}>
-          <Text style={[styles.tabText, activeTab === 'notification' && styles.tabTextActive]}>notification</Text>
+          <AppText style={[styles.tabText, activeTab === 'notification' && styles.tabTextActive]}>notification</AppText>
           {activeTab === 'notification' && <View style={styles.tabUnderline} />}
         </TouchableOpacity>
       </View>
@@ -63,10 +64,10 @@ const Index = () => {
               <View style={styles.emptyIconCircle}>
                 <Ionicons name="notifications-off-outline" size={38} color="#A0AEC0" />
               </View>
-              <Text style={styles.emptyTitle}>No Notifications Yet</Text>
-              <Text style={styles.emptySubtitle}>
+              <AppText style={styles.emptyTitle}>No Notifications Yet</AppText>
+              <AppText style={styles.emptySubtitle}>
                 You’re all caught up! Course updates, milestones, and system announcements will appear right here.
-              </Text>
+              </AppText>
             </View>
           )}
           renderItem={({ item }) => (
@@ -79,19 +80,19 @@ const Index = () => {
                 )}
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.notificationTitle} numberOfLines={1}>{item.title}</Text>
+                <AppText style={styles.notificationTitle} numberOfLines={1}>{item.title}</AppText>
                 {item.body ? (
-                  <Text style={[styles.notificationTime, { color: '#4A5568', marginTop: 2, fontWeight: '500' }]} numberOfLines={2}>
+                  <AppText style={[styles.notificationTime, { color: '#4A5568', marginTop: 2, fontWeight: '500' }]} numberOfLines={2}>
                     {item.body}
-                  </Text>
+                  </AppText>
                 ) : null}
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
                   <Ionicons name="time-outline" size={16} color={COLORS.grey} style={{ marginRight: 4 }} />
-                  <Text style={styles.notificationTime}>
+                  <AppText style={styles.notificationTime}>
                     {item.createdAt
                       ? new Date(item.createdAt).toLocaleDateString() + ' • ' + new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                       : item.time || 'Just now'}
-                  </Text>
+                  </AppText>
                 </View>
               </View>
             </View>
@@ -108,10 +109,10 @@ const Index = () => {
               <View style={styles.emptyIconCircle}>
                 <Ionicons name="chatbubble-ellipses-outline" size={38} color="#A0AEC0" />
               </View>
-              <Text style={styles.emptyTitle}>No Campus Messages</Text>
-              <Text style={styles.emptySubtitle}>
+              <AppText style={styles.emptyTitle}>No Campus Messages</AppText>
+              <AppText style={styles.emptySubtitle}>
                 Your inbox is quiet right now. Direct messages and tutor feedback will appear here when you receive them.
-              </Text>
+              </AppText>
             </View>
           )}
           renderItem={({ item }) => (
@@ -120,9 +121,9 @@ const Index = () => {
                 <View style={styles.avatar} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.messageTitle}>{item.name || item.title || 'Campus Message'}</Text>
-                {/* <Text style={styles.messageStatus}>{item.online !== false ? 'Online' : 'Offline'}</Text> */}
-                <Text style={styles.messageText}>{item.message || item.body || ''}</Text>
+                <AppText style={styles.messageTitle}>{item.name || item.title || 'Campus Message'}</AppText>
+                {/* <AppText style={styles.messageStatus}>{item.online !== false ? 'Online' : 'Offline'}</AppText> */}
+                <AppText style={styles.messageText}>{item.message || item.body || ''}</AppText>
                 {item.image ? (
                   <Image
                     source={typeof item.image === 'string' ? { uri: item.image } : item.image}
@@ -131,11 +132,11 @@ const Index = () => {
                   />
                 ) : null}
               </View>
-              <Text style={styles.messageTime}>
+              <AppText style={styles.messageTime}>
                 {item.createdAt
                   ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                   : item.time || 'Just now'}
-              </Text>
+              </AppText>
             </View>
           )}
           contentContainerStyle={styles.listContainer}

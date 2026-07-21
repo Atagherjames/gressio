@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -90,13 +91,13 @@ const ToastItem: React.FC<{ toast: ToastConfig; index: number }> = ({ toast, ind
         <Feather name={presetStyle.iconName} size={20} color={presetStyle.iconColor} />
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.title} numberOfLines={1}>
+        <AppText style={styles.title} numberOfLines={1}>
           {toast.title}
-        </Text>
+        </AppText>
         {toast.message ? (
-          <Text style={styles.message} numberOfLines={4}>
+          <AppText style={styles.message} numberOfLines={4}>
             {toast.message}
-          </Text>
+          </AppText>
         ) : null}
       </View>
       <Pressable

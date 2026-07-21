@@ -4,7 +4,8 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 
 import { TopTab } from '@/types/screen';
@@ -42,11 +43,11 @@ const CommunityNavbar: React.FC<Props> = ({
                 style={[styles.navTabBase, isActive && styles.navTabActive]}
                 onPress={() => setActiveTab(tab)}
               >
-                <Text
+                <AppText
                   style={isActive ? styles.navTabTextActive : styles.navTabTextInactive}
                 >
                   {label}
-                </Text>
+                </AppText>
               </TouchableOpacity>
               {tab !== 'community' && <View style={styles.navDivider} />}
             </React.Fragment>
@@ -61,9 +62,9 @@ const CommunityNavbar: React.FC<Props> = ({
           </TouchableOpacity>
           {unreadCount > 0 && (
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>
+              <AppText style={styles.badgeText}>
                 {unreadCount > 9 ? '9+' : unreadCount}
-              </Text>
+              </AppText>
             </View>
           )}
         </View>

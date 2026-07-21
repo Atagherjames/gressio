@@ -30,3 +30,24 @@ export interface PresignedUploadPayload {
   contentType?: string;
   folderPath?: string;
 }
+
+export interface UploadFileCardProps {
+  title?: string;
+  dropzoneTitle?: string;
+  supportedText?: string;
+  urlLabel?: string;
+  cancelText?: string;
+  uploadText?: string;
+  onCancel?: () => void;
+  onUploadSuccess?: (fileUrl: string, fileName?: string) => void;
+  folderPath?: string;
+  pickerType?: 'document' | 'image' | 'camera' | 'all';
+  isUploadingExternal?: boolean;
+  progressExternal?: number;
+  style?: import('react-native').StyleProp<import('react-native').ViewStyle>;
+}
+
+export interface UploadFileModalProps extends UploadFileCardProps {
+  isVisible: boolean;
+  onClose: () => void;
+}

@@ -2,7 +2,8 @@ import { Post } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 
 type Props = { posts: Post[]; };
@@ -34,15 +35,15 @@ const ProfilePosts: React.FC<Props> = ({ posts }) => {
           <View style={styles.postTopRow}>
             <Image source={post.profileImg} style={styles.avatar} />
             <View style={{ marginLeft: 6 }}>
-              <Text style={styles.username}>{post.username}</Text>
-              <Text style={styles.handle}>{post.handle}</Text>
+              <AppText style={styles.username}>{post.username}</AppText>
+              <AppText style={styles.handle}>{post.handle}</AppText>
             </View>
             <View style={{ flex: 1 }} />
             {/* More icon */}
             <Ionicons name="ellipsis-vertical" size={20} color={COLORS.grey} />
           </View>
           {/* Post Text */}
-          <Text style={styles.text}>{post.text}</Text>
+          <AppText style={styles.text}>{post.text}</AppText>
           {/* Images Scroll */}
           {post.images && post.images.length > 0 && (
             <FlatList
@@ -64,15 +65,15 @@ const ProfilePosts: React.FC<Props> = ({ posts }) => {
                 size={22}
                 color={likedPosts[post.id] ? "#e2295b" : COLORS.grey}
               />
-              <Text style={styles.footerText}>Like</Text>
+              <AppText style={styles.footerText}>Like</AppText>
             </TouchableOpacity>
             <TouchableOpacity style={styles.footerIcon} onPress={() => handleComment(post.id)}>
               <Ionicons name="chatbubble-outline" size={22} color={COLORS.grey} />
-              <Text style={styles.footerText}>Comment</Text>
+              <AppText style={styles.footerText}>Comment</AppText>
             </TouchableOpacity>
             <TouchableOpacity style={styles.footerIcon} onPress={() => handleShare(post.id)}>
               <Ionicons name="share-social-outline" size={22} color={COLORS.grey} />
-              <Text style={styles.footerText}>Share</Text>
+              <AppText style={styles.footerText}>Share</AppText>
             </TouchableOpacity>
           </View>
         </View>

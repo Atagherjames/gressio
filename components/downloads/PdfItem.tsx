@@ -3,7 +3,8 @@ import File from '@/assets/images/icons/file2.svg';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import { Pdf } from '@/types/screen';
 
 type Props = {
@@ -21,7 +22,7 @@ const PdfItem: React.FC<Props> = ({ item, onOpen, onDelete }) => (
           style={styles.topDeleteBtn}
           onPress={onDelete}
         >
-          <Text style={styles.topDeleteText}>Art</Text>
+          <AppText style={styles.topDeleteText}>Art</AppText>
         </TouchableOpacity>
       </View>
 
@@ -30,30 +31,30 @@ const PdfItem: React.FC<Props> = ({ item, onOpen, onDelete }) => (
         <File width={40} height={40} />
 
         <View style={styles.textBlock}>
-          <Text style={styles.pdfCode}>{item.code}</Text>
-          <Text style={styles.pdfTitle} numberOfLines={2}>
+          <AppText style={styles.pdfCode}>{item.code}</AppText>
+          <AppText style={styles.pdfTitle} numberOfLines={2}>
             {item.title}
-          </Text>
+          </AppText>
         </View>
       </View>
 
       {/* ROW 3: date left, buttons right */}
       <View style={styles.bottomRow}>
-        <Text style={styles.pdfMeta}>Downloaded: {item.date}</Text>
+        <AppText style={styles.pdfMeta}>Downloaded: {item.date}</AppText>
 
         <View style={styles.pdfActions}>
           <TouchableOpacity
             style={[styles.pdfBtn, styles.pdfOpenBtn]}
             onPress={onOpen}
           >
-            <Text style={styles.pdfOpenText}>Open</Text>
+            <AppText style={styles.pdfOpenText}>Open</AppText>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.pdfBtn, styles.pdfDeleteBtn]}
             onPress={onDelete}
           >
-            <Text style={styles.pdfDeleteText}>Delete</Text>
+            <AppText style={styles.pdfDeleteText}>Delete</AppText>
           </TouchableOpacity>
         </View>
       </View>

@@ -3,7 +3,8 @@ import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 
 const Index = () => {
@@ -19,10 +20,10 @@ const Index = () => {
   
         
       </View>
-      <Text style={styles.screenTitle}>Opportunity</Text>
+      <AppText style={styles.screenTitle}>Opportunity</AppText>
       {/* Main chat content goes here */}
       <View style={styles.placeholder}>
-        <Text style={styles.placeholderText}>This is the Opportunity screen.</Text>
+        <AppText style={styles.placeholderText}>This is the Opportunity screen.</AppText>
       </View>
     </ScreenWrapper>
   );

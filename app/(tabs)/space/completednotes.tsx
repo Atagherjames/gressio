@@ -12,10 +12,10 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 
 
@@ -54,7 +54,7 @@ const Index = () => {
             onPress={() => router.back()}
           >
             <Ionicons name="chevron-back" size={20} color="#FFFFFF" />
-            <Text
+            <AppText
               style={{
                 marginLeft: 2,
                 fontSize: 14,
@@ -64,7 +64,7 @@ const Index = () => {
               }}
             >
               Back
-            </Text>
+            </AppText>
           </TouchableOpacity>
         }
       />
@@ -80,10 +80,10 @@ const Index = () => {
         {/* Top purple summary section */}
         <View style={styles.heroWrapper}>
           <View style={styles.heroTextBlock}>
-            <Text style={styles.heroTitle}>Amazing Journey!</Text>
-            <Text style={styles.heroSubtitle}>
+            <AppText style={styles.heroTitle}>Amazing Journey!</AppText>
+            <AppText style={styles.heroSubtitle}>
               You have successfully finished 5 notes
-            </Text>
+            </AppText>
           </View>
 
           <View style={styles.heroIllustration}>
@@ -120,9 +120,9 @@ const Index = () => {
                         color={isBuyList ? '#0F172A' : '#FACC15'}
                       />
                     </View>
-                    <Text style={styles.cardTitle} numberOfLines={2}>
+                    <AppText style={styles.cardTitle} numberOfLines={2}>
                       {note.title}
-                    </Text>
+                    </AppText>
                   </View>
 
                   {/* Body */}
@@ -133,9 +133,9 @@ const Index = () => {
                         style={styles.cardImage}
                         resizeMode="cover"
                       />
-                      <Text style={styles.cardBody} numberOfLines={3}>
+                      <AppText style={styles.cardBody} numberOfLines={3}>
                         {note.description}
-                      </Text>
+                      </AppText>
                     </View>
                   ) : note.checklist ? (
                     <View style={styles.cardChecklistBlock}>
@@ -156,15 +156,15 @@ const Index = () => {
                               }
                               color={isChecked ? '#6A3EA1' : undefined}
                             />
-                            <Text style={styles.checkText}>{item}</Text>
+                            <AppText style={styles.checkText}>{item}</AppText>
                           </View>
                         );
                       })}
                     </View>
                   ) : (
-                    <Text style={styles.cardBody} numberOfLines={4}>
+                    <AppText style={styles.cardBody} numberOfLines={4}>
                       {note.description}
-                    </Text>
+                    </AppText>
                   )}
 
                   {/* Footer: inside the card, flush bottom */}
@@ -175,7 +175,7 @@ const Index = () => {
                         { backgroundColor: note.footerColor },
                       ]}
                     >
-                      <Text style={styles.cardFooterText}>{note.type}</Text>
+                      <AppText style={styles.cardFooterText}>{note.type}</AppText>
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -191,7 +191,7 @@ const Index = () => {
         onPress={handleCreateQuick}
         activeOpacity={0.9}
       >
-        <Text style={styles.fabPlus}>+</Text>
+        <AppText style={styles.fabPlus}>+</AppText>
       </TouchableOpacity>
     </ScreenWrapper>
   );

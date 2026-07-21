@@ -10,9 +10,9 @@ import {
   ImageBackground,
   LayoutChangeEvent,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -87,8 +87,8 @@ const IncomingCallScreen = () => {
       <ImageBackground source={INCOMING_BG} style={styles.bg} blurRadius={12}>
         <View style={styles.centerContainer}>
           <Image source={AVATAR} style={styles.avatar} />
-          <Text style={styles.name}>Borsha Akther</Text>
-          <Text style={styles.subtitle}>Incoming call</Text>
+          <AppText style={styles.name}>Borsha Akther</AppText>
+          <AppText style={styles.subtitle}>Incoming call</AppText>
         </View>
 
         <View style={styles.bottomContainer}>
@@ -97,7 +97,7 @@ const IncomingCallScreen = () => {
               <View style={styles.actionCircle}>
                 <Ionicons name="time-outline" size={20} color="white" />
               </View>
-              <Text style={styles.actionText}>Remind me</Text>
+              <AppText style={styles.actionText}>Remind me</AppText>
             </View>
 
             <View style={styles.actionItem}>
@@ -108,14 +108,14 @@ const IncomingCallScreen = () => {
                   color="white"
                 />
               </View>
-              <Text style={styles.actionText}>Message</Text>
+              <AppText style={styles.actionText}>Message</AppText>
             </View>
           </View>
 
           {/* Slide to answer */}
           <View style={styles.sliderContainer} onLayout={onSliderLayout}>
             <View style={styles.sliderTrack}>
-              <Text style={styles.sliderLabel}>slide to answer</Text>
+              <AppText style={styles.sliderLabel}>slide to answer</AppText>
 
               <GestureDetector gesture={panGesture}>
                 <Animated.View style={[styles.sliderKnob, knobStyle]}>

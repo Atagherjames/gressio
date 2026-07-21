@@ -10,10 +10,10 @@ import {
   Animated,
   Dimensions,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import AppText from '@/components/ui/AppText';
 
 const { width } = Dimensions.get("window");
 const MENU_WIDTH = width * 0.7;
@@ -62,7 +62,7 @@ const CommunitySideMenu: React.FC<Props> = ({
                 style={styles.sideMenuItem}
                 onPress={() => onNavigate(item.route)}
               >
-                <Text style={styles.sideMenuText}>{item.label}</Text>
+                <AppText style={styles.sideMenuText}>{item.label}</AppText>
                 <Icon width={20} height={20} />
               </TouchableOpacity>
             );

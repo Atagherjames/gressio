@@ -2,7 +2,8 @@ import { CourseCardProps } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { Route, useRouter } from 'expo-router';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import CourseMedia from './CourseMedia';
 
 type Props = CourseCardProps & { fullWidth?: boolean };
@@ -26,9 +27,9 @@ const CourseCard: React.FC<Props> = ({ course, fullWidth }) => {
         thumbnailUri={course.thumbnailUri}
         fullWidth={fullWidth}
       />
-      <Text style={styles.courseTitle}>{course.title}</Text>
+      <AppText style={styles.courseTitle}>{course.title || 'Untitled Course'}</AppText>
       <TouchableOpacity style={styles.seeCourseBtn} onPress={handlePress}>
-        <Text style={styles.seeCourseText}>{course.label}</Text>
+        <AppText style={styles.seeCourseText}>{course.label || 'See Course'}</AppText>
       </TouchableOpacity>
     </View>
   );

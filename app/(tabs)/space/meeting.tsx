@@ -10,10 +10,10 @@ import {
     ImageBackground,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const BACKGROUND = require('@/assets/images/meeting.png');
 
@@ -106,7 +106,7 @@ const MeetingScreen = () => {
 
             {/* Title + organizer */}
             <View style={styles.headerBlock}>
-              <Text style={styles.fullTitle}>Meeting with Lora Adom</Text>
+              <AppText style={styles.fullTitle}>Meeting with Lora Adom</AppText>
 
               <View style={styles.organizerRow}>
                 <Image
@@ -114,8 +114,8 @@ const MeetingScreen = () => {
                   style={styles.organizerAvatar}
                 />
                 <View>
-                  <Text style={styles.organizerName}>Lora Adom</Text>
-                  <Text style={styles.organizerRole}>Meeting organizer</Text>
+                  <AppText style={styles.organizerName}>Lora Adom</AppText>
+                  <AppText style={styles.organizerRole}>Meeting organizer</AppText>
                 </View>
               </View>
             </View>
@@ -131,8 +131,8 @@ const MeetingScreen = () => {
                 <View key={msg.id} style={styles.messageRow}>
                   <Image source={msg.avatar} style={styles.messageAvatar} />
                   <View>
-                    <Text style={styles.messageName}>{msg.name}</Text>
-                    <Text style={styles.messageText}>{msg.text}</Text>
+                    <AppText style={styles.messageName}>{msg.name}</AppText>
+                    <AppText style={styles.messageText}>{msg.text}</AppText>
                   </View>
                 </View>
               ))}

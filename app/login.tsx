@@ -13,10 +13,10 @@ import {
   Image,
   Platform,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 import Google from '../assets/images/icons/google.svg';
@@ -70,7 +70,7 @@ export default function Login() {
             style={styles.logoImagetwo}
             resizeMode="contain"
           />
-          <Text style={styles.welcome}>LOGIN NOW</Text>
+          <AppText style={styles.welcome}>LOGIN NOW</AppText>
         </View>
 
         <View style={styles.form}>
@@ -100,27 +100,27 @@ export default function Login() {
             onPress={() => router.push(ROUTES.forgotPassword as any)}
             activeOpacity={0.7}
           >
-            <Text style={styles.forgotPassword}>Forgot Password?</Text>
+            <AppText style={styles.forgotPassword}>Forgot Password?</AppText>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.button} onPress={handleLogin}>
-            <Text style={styles.buttonText}>LOGIN</Text>
+            <AppText style={styles.buttonText}>LOGIN</AppText>
           </TouchableOpacity>
 
-          <Text style={styles.prompt}>
+          <AppText style={styles.prompt}>
             {'dont have an account? '}
-            <Text
+            <AppText
               style={styles.link}
               onPress={() => router.replace(ROUTES.signup)}
             >
               sign up.
-            </Text>
-          </Text>
+            </AppText>
+          </AppText>
 
           <View style={styles.separator} />
 
           <View style={styles.socialContainer}>
-            <Text style={styles.orText}>or sign up using</Text>
+            <AppText style={styles.orText}>or sign up using</AppText>
             <View style={styles.socialIcons}>
               {/* LEFT button: outer left rounded, inner (right) flat */}
               <TouchableOpacity

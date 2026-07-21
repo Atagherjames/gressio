@@ -2,7 +2,8 @@
 import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 type Props = {
   isGrid: boolean;
@@ -13,7 +14,7 @@ const DownloadsSortRow: React.FC<Props> = ({ isGrid, onChangeView }) => {
   return (
     <View style={styles.sortRow}>
       <TouchableOpacity style={styles.sortLeft}>
-        <Text style={styles.sortLabel}>Sort by Date</Text>
+        <AppText style={styles.sortLabel}>Sort by Date</AppText>
         <Ionicons name="chevron-down" size={18} color="#4E4765" />
       </TouchableOpacity>
 

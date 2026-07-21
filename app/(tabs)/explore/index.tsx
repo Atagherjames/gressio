@@ -4,7 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import Prosetting from "../../../assets/images/icons/prosetting.svg";
 
 // Define the explore items with literal types using "as const"
@@ -43,7 +44,7 @@ const Index = () => {
             onPress={() => router.push(item.route)}
           >
             <Ionicons name={item.icon as any} size={28} color="#fff" style={{ marginBottom: 8 }} />
-            <Text style={styles.cardLabel}>{item.label}</Text>
+            <AppText style={styles.cardLabel}>{item.label}</AppText>
           </TouchableOpacity>
         ))}
       </View>

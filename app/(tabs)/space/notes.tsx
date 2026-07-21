@@ -9,10 +9,10 @@ import React from 'react';
 import {
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 import { NoteType } from '@/types/screen';
 import Bulb from '@/assets/images/icons/bulb.svg';
@@ -84,7 +84,7 @@ const Index = () => {
             onPress={() => router.back()}
           >
             <Ionicons name="chevron-back" size={20} color="#6A3EA1" />
-            <Text
+            <AppText
               style={{
                 marginLeft: 2,
                 fontSize: 14,
@@ -94,7 +94,7 @@ const Index = () => {
               }}
             >
               Back
-            </Text>
+            </AppText>
           </TouchableOpacity>
         }
       />
@@ -108,7 +108,7 @@ const Index = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.contentWrapper}>
-          <Text style={styles.heading}>What Do You Want to Note?</Text>
+          <AppText style={styles.heading}>What Do You Want to Note?</AppText>
 
           {NOTE_TYPES.map(item => (
             <TouchableOpacity
@@ -121,8 +121,8 @@ const Index = () => {
                 <View style={styles.noteIconCircle}>{item.icon}</View>
 
                 <View style={styles.noteTextBlock}>
-                  <Text style={styles.noteTitle}>{item.title}</Text>
-                  <Text style={styles.noteSubtitle}>{item.subtitle}</Text>
+                  <AppText style={styles.noteTitle}>{item.title}</AppText>
+                  <AppText style={styles.noteSubtitle}>{item.subtitle}</AppText>
                 </View>
               </View>
             </TouchableOpacity>
@@ -135,7 +135,7 @@ const Index = () => {
         onPress={handleCreateQuick}
         activeOpacity={0.9}
       >
-        <Text style={styles.fabPlus}>+</Text>
+        <AppText style={styles.fabPlus}>+</AppText>
       </TouchableOpacity>
     </ScreenWrapper>
   );

@@ -4,7 +4,8 @@ import Study from "@/assets/images/icons/study.svg";
 import COLORS from "@/constants/colors";
 import { router } from "expo-router";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import AppText from '@/components/ui/AppText';
 
 
 const gridCards = [
@@ -28,7 +29,7 @@ const DarkCardGrid = () => (
         }}
       >
         {item.icon}
-        <Text style={styles.gridLabel}>{item.label}</Text>
+        <AppText style={styles.gridLabel}>{item.label}</AppText>
       </TouchableOpacity>
     ))}
   </View>

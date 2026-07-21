@@ -2,7 +2,8 @@
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import React from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import CallItem, { CallPreview } from './CallItem';
 
 type Props = {
@@ -13,7 +14,7 @@ type Props = {
 const CallList: React.FC<Props> = ({ data }) => {
   return (
     <View>
-      <Text style={styles.sectionTitle}>Recent</Text>
+      <AppText style={styles.sectionTitle}>Recent</AppText>
       <FlatList
         data={data}
         keyExtractor={item => item.id}

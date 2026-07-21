@@ -6,10 +6,10 @@ import React from 'react';
 import {
   Image,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 type Props = {
   community: Community;
@@ -41,16 +41,16 @@ const CommunityCard: React.FC<Props> = ({ community, onPress }) => {
       </View>
 
       <View style={styles.communityTextBlock}>
-        <Text style={styles.communityName} numberOfLines={1}>
+        <AppText style={styles.communityName} numberOfLines={1}>
           {community.name}
-        </Text>
-        <Text style={styles.communityMeta}>
+        </AppText>
+        <AppText style={styles.communityMeta}>
           {community.members} members
-        </Text>
+        </AppText>
       </View>
 
       <TouchableOpacity style={styles.joinButton}>
-        <Text style={styles.joinButtonText}>JOIN</Text>
+        <AppText style={styles.joinButtonText}>JOIN</AppText>
       </TouchableOpacity>
     </TouchableOpacity>
   );

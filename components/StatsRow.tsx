@@ -2,31 +2,42 @@ import Globe from "@/assets/images/icons/globe.svg";
 import Rank from "@/assets/images/icons/rank.svg";
 import Star from "@/assets/images/icons/star.svg";
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
-const StatsRow = () => (
+type Props = {
+  unfinishedPercent?: number;
+  finishedPercent?: number;
+  schoolRankPercent?: number;
+};
+
+const StatsRow: React.FC<Props> = ({
+  unfinishedPercent = 0,
+  finishedPercent = 0,
+  schoolRankPercent = 0,
+}) => (
   <View style={styles.statsRow}>
     {/* Stat Item: Unfinished */}
     <View style={styles.statItem}>
       <Star width={25} height={25}  />
-      <Text style={styles.statLabel}>UNFINISHED</Text>
-      <Text style={styles.statNumber}>59%</Text>
+      <AppText style={styles.statLabel}>UNFINISHED</AppText>
+      <AppText style={styles.statNumber}>{unfinishedPercent}%</AppText>
     </View>
     {/* Divider */}
     <View style={styles.verticalDivider} />
     {/* Stat Item: Finished */}
     <View style={styles.statItem}>
       <Globe width={25} height={25}  />
-      <Text style={styles.statLabel}>FINISHED</Text>
-      <Text style={styles.statNumber}>70%</Text>
+      <AppText style={styles.statLabel}>FINISHED</AppText>
+      <AppText style={styles.statNumber}>{finishedPercent}%</AppText>
     </View>
     {/* Divider */}
     <View style={styles.verticalDivider} />
     {/* Stat Item: Rank */}
     <View style={styles.statItem}>
       <Rank width={25} height={25} />
-      <Text style={styles.statLabel}>SCHOOL RANK</Text>
-      <Text style={styles.statNumber}>56%</Text>
+      <AppText style={styles.statLabel}>SCHOOL RANK</AppText>
+      <AppText style={styles.statNumber}>{schoolRankPercent}%</AppText>
     </View>
   </View>
 );

@@ -1,27 +1,31 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import COLORS from '@/constants/colors';
-import { courses, steps } from '@/constants/data';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { useLocalSearchParams, router } from 'expo-router';
 import React from 'react';
 import {
-  Image,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
+import { useQuery } from '@tanstack/react-query';
+import { getCourseByIdRequest } from '@/api/routes/courses';
+import Spinner from 'react-native-loading-spinner-overlay';
+import CourseMedia from '@/components/CourseMedia';
 
 const TAB_BAR_HEIGHT = 90;
 
-
-
-
-
 const Index = () => {
-  const course = courses[0];
+  const { id } = useLocalSearchParams();
+
+  const { data: course, isLoading } = useQuery({
+    queryKey: ['course', id],
+    queryFn: () => getCourseByIdRequest(id as string),
+    enabled: !!id,
+  });
 
   const handleSearchPress = () => {
     console.log('search pressed');
@@ -30,7 +34,9 @@ const Index = () => {
   const handleStepPress = (stepLabel: string) => {
     console.log('step pressed:', stepLabel);
   };
-const handleAskQuestion = () => {
+
+  const handleAskQuestion = () => {
+    if (!course) return;
     router.push({
       pathname: '/(tabs)/material/ask/[id]',
       params: { id: course.id, courseId: course.id, title: course.title },
@@ -38,7 +44,8 @@ const handleAskQuestion = () => {
   };
 
   const handleAnswerQuestions = () => {
-   router.push({
+    if (!course) return;
+    router.push({
       pathname: '/(tabs)/material/questions/[id]',
       params: { id: course.id, courseId: course.id, title: course.title },
     }); 
@@ -46,18 +53,20 @@ const handleAskQuestion = () => {
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
+      <Spinner visible={isLoading} color={COLORS.primary} />
       <AppHeader
         right={
-          <TouchableOpacity onPress={handleSearchPress}>
+          /* <TouchableOpacity onPress={handleSearchPress}>
             <Ionicons name="search" size={22} color="red" />
-          </TouchableOpacity>
+          </TouchableOpacity> */
+          null
         }
         backgroundColor={COLORS.milky}
       />
 
       {/* Title section under header */}
       <View style={styles.titleBar}>
-        <Text style={styles.titleText}>Title: {course.title}</Text>
+        <AppText style={styles.titleText}>Title: {course?.title}</AppText>
       </View>
 
       <ScrollView
@@ -68,13 +77,15 @@ const handleAskQuestion = () => {
         showsVerticalScrollIndicator={false}
       >
         {/* Hero / video preview area */}
-        <View style={styles.heroContainer}>
-          <Image
-            source={course.image}
-            style={styles.heroImage}
-            resizeMode="cover"
-          />
-        </View>
+        {course && (
+          <View style={styles.heroContainer}>
+            <CourseMedia
+              fullWidth={true}
+              thumbnailUri={course.thumbnailUrl}
+              videoUrl={course.lessons?.[0]?.videoUrl}
+            />
+          </View>
+        )}
 
         {/* Stepper row */}
         <View style={{ marginTop: 12, backgroundColor: COLORS.white, padding:5}}>
@@ -83,35 +94,35 @@ const handleAskQuestion = () => {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.stepperScrollContent}
           >
-            {steps.map((step, index) => {
+            {course?.lessons?.map((step: any, index: number) => {
               const isActive = index === 0;
-              const isLast = index === steps.length - 1;
+              const isLast = index === (course.lessons.length - 1);
 
               return (
-                <View key={step.label} style={styles.stepItem}>
+                <View key={step.id || index} style={styles.stepItem}>
                   <View style={styles.stepRow}>
                     <TouchableOpacity
                       activeOpacity={0.8}
-                      onPress={() => handleStepPress(step.label)}
+                      onPress={() => handleStepPress(step.title)}
                       style={[
                         styles.stepBubble,
                         isActive && styles.stepBubbleActive,
                       ]}
                     >
-                      <Text
+                      <AppText
                         style={[
                           styles.stepLabel,
                           isActive && styles.stepLabelActive,
                         ]}
                       >
-                        {step.label}
-                      </Text>
+                        Module {index + 1}
+                      </AppText>
                     </TouchableOpacity>
 
                     {!isLast && <View style={styles.stepConnector} />}
                   </View>
 
-                  <Text style={[styles.stepTime, isLast && { marginLeft: 0 }]}>{step.time}</Text>
+                  <AppText style={[styles.stepTime, isLast && { marginLeft: 0 }]}>{step.durationMinutes} min</AppText>
                 </View>
               );
             })}
@@ -120,36 +131,26 @@ const handleAskQuestion = () => {
 
         {/* Content card */}
         <View style={styles.contentCard}>
-          <Text style={styles.sectionTitle}>Description</Text>
+          <AppText style={styles.sectionTitle}>Description</AppText>
 
-          <Text style={styles.descriptionText}>
-            Step into the exciting world of Science with us! From Biology to
-            Computer Science, explore how innovation and curiosity shape the
-            future.
-          </Text>
-
-          <Text style={styles.descriptionText}>
-            Discover quick tours of top science departments, real-life lab
-            moments, and student experiences that bring theories to life.
-            Whether you are planning your next big project or a future in
-            science, this gives you a front-row seat to everything happening on
-            campus.
-          </Text>
+          <AppText style={styles.descriptionText}>
+            {course?.description || 'No description available for this course.'}
+          </AppText>
         </View>
 
         {/* Buttons below description */}
-        <View style={styles.actionsContainer}>
+        {/* <View style={styles.actionsContainer}>
           <TouchableOpacity style={styles.primaryBtn} onPress={handleAskQuestion}>
-            <Text style={styles.primaryBtnText}>ASK QUESTION</Text>
+            <AppText style={styles.primaryBtnText}>ASK QUESTION</AppText>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.secondaryBtn}
             onPress={handleAnswerQuestions}
           >
-            <Text style={styles.secondaryBtnText}>ANSWER QUESTIONS</Text>
+            <AppText style={styles.secondaryBtnText}>ANSWER QUESTIONS</AppText>
           </TouchableOpacity>
-        </View>
+        </View> */}
       </ScrollView>
     </ScreenWrapper>
   );

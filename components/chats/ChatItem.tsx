@@ -8,10 +8,10 @@ import React from 'react';
 import {
   Image,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 type Props = {
   item: ChatPreview;
@@ -29,17 +29,17 @@ const ChatItem: React.FC<Props> = ({ item }) => {
       </View>
 
       <View style={styles.center}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.message} numberOfLines={1}>
+        <AppText style={styles.name}>{item.name}</AppText>
+        <AppText style={styles.message} numberOfLines={1}>
           {item.lastMessage}
-        </Text>
+        </AppText>
       </View>
 
       <View style={styles.right}>
-        <Text style={styles.time}>{item.time}</Text>
+        <AppText style={styles.time}>{item.time}</AppText>
         {item.unreadCount ? (
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>{item.unreadCount}</Text>
+            <AppText style={styles.badgeText}>{item.unreadCount}</AppText>
           </View>
         ) : null}
       </View>

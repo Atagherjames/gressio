@@ -7,9 +7,9 @@ import {
   FlatList,
   Image,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 export type ChatStory = {
   id: string;
@@ -50,9 +50,9 @@ const ChatStories: React.FC<Props> = ({ stories }) => {
                 />
               )}
             </View>
-            <Text style={styles.name} numberOfLines={1}>
+            <AppText style={styles.name} numberOfLines={1}>
               {item.name}
-            </Text>
+            </AppText>
           </View>
         )}
       />

@@ -3,7 +3,8 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 export type ChatTab = 'message' | 'calls' | 'contacts' | 'settings';
 
@@ -36,9 +37,9 @@ const ChatTopTabs: React.FC<Props> = ({ activeTab, onChangeTab }) => {
               color={active ? COLORS.primary : COLORS.grey}
               style={{ marginBottom: 4 }}
             />
-            <Text style={[styles.label, active && styles.labelActive]}>
+            <AppText style={[styles.label, active && styles.labelActive]}>
               {t.label}
-            </Text>
+            </AppText>
           </TouchableOpacity>
         );
       })}

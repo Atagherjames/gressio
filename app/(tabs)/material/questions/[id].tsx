@@ -9,10 +9,10 @@ import React, { useState } from 'react';
 import {
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const TAB_BAR_HEIGHT = 90;
 
@@ -65,11 +65,11 @@ const Index = () => {
           }}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.questionNumber}>
+          <AppText style={styles.questionNumber}>
             Question {currentIndex + 1}
-          </Text>
+          </AppText>
 
-          <Text style={styles.questionText}>{current.text}</Text>
+          <AppText style={styles.questionText}>{current.text}</AppText>
 
           <View style={styles.optionsContainer}>
             {current.options.map((opt) => {
@@ -85,9 +85,9 @@ const Index = () => {
                   onPress={() => handleOptionPress(opt.id)}
                 >
                   <View style={[styles.optionCircle, isSelected && styles.optionCircleSelected]}>
-                    <Text style={[styles.optionCircleText, isSelected && styles.optionCircleTextSelected]}>{opt.id}</Text>
+                    <AppText style={[styles.optionCircleText, isSelected && styles.optionCircleTextSelected]}>{opt.id}</AppText>
                   </View>
-                  <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{opt.text}</Text>
+                  <AppText style={[styles.optionText, isSelected && styles.optionTextSelected]}>{opt.text}</AppText>
                 </TouchableOpacity>
               );
             })}
@@ -105,11 +105,11 @@ const Index = () => {
             disabled={!selectedId}
             onPress={handleNextQuestion}
           >
-            <Text style={styles.nextButtonText}>
+            <AppText style={styles.nextButtonText}>
               {currentIndex < mockQuestions.length - 1
                 ? 'NEXT QUESTION'
                 : 'SUBMIT'}
-            </Text>
+            </AppText>
           </TouchableOpacity>
         </View>
       </View>

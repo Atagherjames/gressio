@@ -11,10 +11,10 @@ import {
   Dimensions,
   Image,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import Spinner from 'react-native-loading-spinner-overlay';
 import { OnboardingPageProps as OnboardingPage } from '@/types/screen';
 
@@ -135,9 +135,9 @@ const Onboarding: React.FC = () => {
         </View>
 
         <View style={styles.titleBlock}>
-          <Text style={[styles.title, { color: current.titleColor }]}>
+          <AppText style={[styles.title, { color: current.titleColor }]}>
             {current.title}
-          </Text>
+          </AppText>
         </View>
       </View>
 
@@ -161,13 +161,13 @@ const Onboarding: React.FC = () => {
 
       <View style={styles.bottomSection}>
         <View style={styles.descriptionBlock}>
-          <Text style={[styles.description, { color: current.descriptionColor }]}>
+          <AppText style={[styles.description, { color: current.descriptionColor }]}>
             {current.description}
-          </Text>
+          </AppText>
         </View>
 
         <TouchableOpacity style={styles.button} onPress={handleGetStarted}>
-          <Text style={styles.buttonText}>GET STARTED</Text>
+          <AppText style={styles.buttonText}>GET STARTED</AppText>
         </TouchableOpacity>
       </View>
     </ScreenWrapper>

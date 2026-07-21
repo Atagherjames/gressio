@@ -3,48 +3,41 @@ import DarkCardGrid from '@/components/DarkGridCard';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import StatsRow from '@/components/StatsRow';
 import AppHeader from '@/components/ui/AppHeader';
+import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Spinner from 'react-native-loading-spinner-overlay';
+import AppText from '@/components/ui/AppText';
+import { getCoursesRequest, getCourseStatsRequest } from '@/api/routes/courses';
+import { useQuery } from '@tanstack/react-query';
 
 const TAB_BAR_HEIGHT = 90;
 
-const courses = [
-  {
-    id: '1',
-    title: 'Data Management',
-    label: 'See Course',
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', // test URL [web:26]
-    // thumbnailUri: 'https://...' // optional if you precompute thumbs
-  },
-  {
-    id: '2',
-    title: 'Data Management',
-    label: 'See Course',
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-  },
-  {
-    id: '3',
-    title: 'Data Management',
-    label: 'See Course',
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-  },
-  {
-    id: '4',
-    title: 'Data Management',
-    label: 'See Course',
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-  },
-];
-
 const Index = () => {
+  const [searchInput, setSearchInput] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+
+  const { data: courses = [], isLoading, error } = useQuery({
+    queryKey: ['courses', submittedQuery],
+    queryFn: () => getCoursesRequest(undefined, submittedQuery),
+  });
+
+  const { data: stats } = useQuery({
+    queryKey: ['courseStats'],
+    queryFn: getCourseStatsRequest,
+  });
+
+  console.log('Frontend Courses State:', { count: courses?.length, error, isLoading });
+
+  const handleSearchSubmit = () => {
+    setSubmittedQuery(searchInput);
+  };
+
   return (
     <ScreenWrapper bg={COLORS.milky}>
+      <Spinner visible={isLoading} color={COLORS.primary} />
       <AppHeader title="Materials" />
       <ScrollView
         style={{ backgroundColor: COLORS.milky }}
@@ -52,32 +45,46 @@ const Index = () => {
         showsVerticalScrollIndicator={false}
       >
         {/* Search Bar */}
-        <View style={styles.searchBarWrapper}>
-          <TextInput
-            style={styles.searchBarInput}
+        <View style={{ marginHorizontal: 14, marginTop: 60 }}>
+          <CustomInput
             placeholder="Search Department / Course"
-            placeholderTextColor="#938DA4"
+            value={searchInput}
+            onChangeText={setSearchInput}
+            icon={<Ionicons name="search" size={20} color="#938DA4" />}
+            onIconPress={handleSearchSubmit}
+            style={styles.customSearchStyle}
           />
-          <Ionicons name="search" size={20} color="#938DA4" />
         </View>
 
         {/* Stats Row */}
-        <StatsRow />
+        <StatsRow 
+          unfinishedPercent={stats?.unfinishedPercent}
+          finishedPercent={stats?.finishedPercent}
+          schoolRankPercent={stats?.schoolRankPercent}
+        />
 
         {/* Button Grid */}
         <DarkCardGrid />
 
         {/* All Courses Section */}
         <View style={styles.allCoursesRow}>
-          <Text style={styles.allCoursesTitle}>All Courses</Text>
+          <AppText style={styles.allCoursesTitle}>All Courses</AppText>
           <TouchableOpacity style={styles.seeAllBtnContainer}>
-            <Text style={styles.seeAllBtnText}>See all</Text>
+            <AppText style={styles.seeAllBtnText}>See all</AppText>
           </TouchableOpacity>
         </View>
         <View style={styles.courseGrid}>
-          {courses.map(course => (
-            <CourseCard key={course.id} course={course} />
-          ))}
+          {courses.length > 0 ? (
+            courses.map((course: any) => (
+              <CourseCard key={course.id} course={{
+                ...course,
+                thumbnailUri: course.thumbnailUrl,
+                videoUrl: course.lessons?.[0]?.videoUrl
+              }} />
+            ))
+          ) : !isLoading && (
+            <AppText style={{ textAlign: 'center', width: '100%', marginTop: 20, color: '#938DA4' }}>No courses found.</AppText>
+          )}
         </View>
       </ScrollView>
     </ScreenWrapper>
@@ -85,24 +92,13 @@ const Index = () => {
 };
 
 const styles = StyleSheet.create({
-  searchBarWrapper: {
-    flexDirection: 'row',
-    backgroundColor: '#fff',
+  customSearchStyle: {
     borderRadius: 30,
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    marginTop: 60,
-    marginHorizontal: 14,
-    height: 45,
     borderWidth: 2,
     borderColor: COLORS.primary,
     elevation: 1,
-  },
-  searchBarInput: {
-    flex: 1,
-    fontSize: 16,
-    marginLeft: 8,
-    color: '#938DA4',
+    paddingLeft: 20,
+    backgroundColor: '#fff',
   },
   allCoursesRow: {
     flexDirection: 'row',

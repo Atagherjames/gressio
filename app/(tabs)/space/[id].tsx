@@ -10,10 +10,10 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const Index = () => {
   return (
@@ -27,7 +27,7 @@ const Index = () => {
             onPress={() => router.back()}
           >
             <Ionicons name="chevron-back" size={20} color={COLORS.primary} />
-            <Text style={styles.backText}>Back</Text>
+            <AppText style={styles.backText}>Back</AppText>
           </TouchableOpacity>
         }
       />
@@ -35,7 +35,7 @@ const Index = () => {
       {/* 2) Fixed meta + title + icons row (under header) */}
       <View style={styles.metaBar}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.lastEditedText}>Last edited on 19.30</Text>
+          <AppText style={styles.lastEditedText}>Last edited on 19.30</AppText>
         </View>
 
         <View style={styles.metaIconsRow}>
@@ -76,7 +76,7 @@ const Index = () => {
             color="#FACC15"
             style={styles.titleIcon}
           />
-          <Text style={styles.title}>New Product{'\n'}Ideas</Text>
+          <AppText style={styles.title}>New Product{'\n'}Ideas</AppText>
         </View>
 
         {/* Image card with floating pencil */}
@@ -95,31 +95,31 @@ const Index = () => {
         </View>
 
         {/* Body text */}
-        <Text style={styles.bodyText}>
+        <AppText style={styles.bodyText}>
           Create a mobile app UI Kit that provide a basic notes functionality
           but with some improvement.
-        </Text>
-        <Text style={styles.bodyText}>
+        </AppText>
+        <AppText style={styles.bodyText}>
           There will be a choice to select what kind of notes that user needed,
           so the experience while taking notes can be unique based on the needs.
-        </Text>
+        </AppText>
 
         {/* Reminder line */}
-        <Text style={styles.reminderText}>
+        <AppText style={styles.reminderText}>
           Reminder set on 15/07/2021, 18:30
-        </Text>
+        </AppText>
 
         {/* Tags row */}
         <View style={styles.tagsRow}>
           <View style={[styles.tag, styles.tagSecondary]}>
-            <Text style={[styles.tagText, styles.tagSecondaryText]}>
+            <AppText style={[styles.tagText, styles.tagSecondaryText]}>
               Important
-            </Text>
+            </AppText>
           </View>
           <View style={[styles.tag, styles.tagPrimary]}>
-            <Text style={[styles.tagText, styles.tagPrimaryText]}>
+            <AppText style={[styles.tagText, styles.tagPrimaryText]}>
               Top Priority
-            </Text>
+            </AppText>
           </View>
         </View>
       </ScrollView>

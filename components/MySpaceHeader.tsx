@@ -1,16 +1,16 @@
-import { ProfileHeaderProps } from "@/types/screen";
-import Bio from "@/assets/images/icons/bio.svg";
 import Call from "@/assets/images/icons/call.svg";
 import Chat from "@/assets/images/icons/chat.svg";
 import Family from "@/assets/images/icons/family.svg";
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from "@/constants/font";
 import { formatStat } from '@/hooks/function';
+import { ProfileHeaderProps } from "@/types/screen";
 import { router } from "expo-router";
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-const ICON_SIZE = 45; 
+const ICON_SIZE = 45;
 
 const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
   username,
@@ -23,28 +23,27 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
   return (
     <View style={styles.container}>
       <Image source={profilePic} style={styles.avatar} />
-      <Text style={styles.username}>{username}</Text>
+      <AppText style={styles.username}>{username}</AppText>
 
       <View style={styles.bioRow}>
-        <Text style={styles.bio}>{bio}</Text>
-        <Bio width={13} height={13} style={styles.bioIcon} />
+        <AppText style={styles.bio}>{bio}</AppText>
       </View>
 
       <View style={styles.stats}>
         <View style={styles.statBox}>
-          <Text style={styles.statNumber}>{formatStat(followers)}</Text>
-          <Text style={styles.statLabel}>Followers</Text>
+          <AppText style={styles.statNumber}>{formatStat(followers)}</AppText>
+          <AppText style={styles.statLabel}>Followers</AppText>
         </View>
         <View style={styles.statBox}>
-          <Text style={styles.statNumber}>{formatStat(following)}</Text>
-          <Text style={styles.statLabel}>Following</Text>
+          <AppText style={styles.statNumber}>{formatStat(following)}</AppText>
+          <AppText style={styles.statLabel}>Following</AppText>
         </View>
         <View style={styles.statBox}>
-          <Text style={styles.statNumber}>{formatStat(likes)}</Text>
-          <Text style={styles.statLabel}>Likes</Text>
+          <AppText style={styles.statNumber}>{formatStat(likes)}</AppText>
+          <AppText style={styles.statLabel}>Likes</AppText>
         </View>
       </View>
-      
+
       {/* Floating icons row */}
       <View style={styles.floatingIconRow}>
         <TouchableOpacity
@@ -56,7 +55,7 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
 
         <TouchableOpacity
           style={styles.iconCircle}
-    onPress={() =>
+          onPress={() =>
             router.push({
               pathname: "/(tabs)/space/chats",
               params: { tab: "chats" },
@@ -115,14 +114,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 20,
   },
   bio: {
     color: COLORS.white,
     fontSize: 12,
     marginBottom: 6,
-  },
-  bioIcon: {
-    marginLeft: 5,
+    textAlign: 'center',
   },
   stats: {
     flexDirection: 'row',

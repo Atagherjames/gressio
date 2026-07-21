@@ -7,7 +7,8 @@ import ProfileHeaderRow from '@/components/ui/ProfileHeaderRow';
 import COLORS from '@/constants/colors';
 import { profileData } from '@/constants/data';
 import React, { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import AppText from '@/components/ui/AppText';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const TABS = ['ALL', 'POST', 'CLIP', 'SAVED'];
@@ -60,9 +61,9 @@ const ProfileScreen: React.FC = () => {
               <ProfilePosts posts={profileData.saved} />
             ) : (
               <View style={{ paddingVertical: 40 }}>
-                <Text style={{ color: COLORS.grey, fontSize: 16, textAlign: 'center' }}>
+                <AppText style={{ color: COLORS.grey, fontSize: 16, textAlign: 'center' }}>
                   No saved posts
-                </Text>
+                </AppText>
               </View>
             )
           ) : null}

@@ -18,7 +18,7 @@ const ProfileHeaderRow: React.FC = () => {
 
   return (
     <View style={styles.headerRow}>
-      <TouchableOpacity onPress={() => navigation.goBack()}>
+      <TouchableOpacity onPress={() => router.back()}>
         <Ionicons name="arrow-back" size={22} color={COLORS.white} />
       </TouchableOpacity>
       <View style={{ flex: 1 }} />

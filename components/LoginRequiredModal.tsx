@@ -4,11 +4,11 @@ import React from 'react';
 import {
     Modal,
     StyleSheet,
-    Text,
     TouchableOpacity,
     TouchableWithoutFeedback,
     View,
 } from 'react-native';
+import AppText from '@/components/ui/AppText';
 
 const LoginRequiredModal: React.FC<LoginRequiredModalProps> = ({
   visible,
@@ -26,9 +26,9 @@ const LoginRequiredModal: React.FC<LoginRequiredModalProps> = ({
         <View style={styles.overlay}>
           <TouchableWithoutFeedback onPress={() => { /* Prevent closing on modal tap */ }}>
             <View style={styles.modalBox}>
-              <Text style={styles.instruction}>TO PERFORM THIS OPERATION</Text>
+              <AppText style={styles.instruction}>TO PERFORM THIS OPERATION</AppText>
               <TouchableOpacity style={styles.button} onPress={onLoginPress}>
-                <Text style={styles.buttonText}>LOGIN / SIGN UP</Text>
+                <AppText style={styles.buttonText}>LOGIN / SIGN UP</AppText>
               </TouchableOpacity>
             </View>
           </TouchableWithoutFeedback>
