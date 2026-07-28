@@ -12,9 +12,12 @@ const COLORS = {
   darkSlate: '#1E293B',
   red:"#E8083E",
   black: "#050404ff",
-  tabColor:"#938DA4",
+  tabColor: "#938DA4",
   yellow: "#FACC15",
-
+  tabBgGradient: ['#111827', '#563CF9'] as const, // Added for tab bar & active study button
+  tabIconActive: "#BFC3FF", // For active tab icon background/color
+  studyIconBg: "#563CF9", // For inactive central study icon container
+  studyIconShadow: "#2C267B80", // Shadow for central study icon
 };
 
 export default COLORS;

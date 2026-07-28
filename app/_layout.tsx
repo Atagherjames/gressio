@@ -56,13 +56,13 @@ function ProtectedStack() {
 
   return (
     <Stack screenOptions={{ orientation: 'portrait' }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Protected guard={!hasOnboarded}>
-        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack.Protected>
 
 
       <Stack.Protected guard={hasOnboarded && !isLoggedIn}>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="signup" options={{ headerShown: false }} />
         <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
