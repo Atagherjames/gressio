@@ -12,7 +12,7 @@ import Prosetting from "../../../assets/images/icons/prosetting.svg";
 const exploreItems = [
   { label: 'Profile', icon: 'person-outline', route: '/explore/profile' },
   { label: 'Chat', icon: 'chatbubble-outline', route: '/space/chats' },
-  { label: 'Notification', icon: 'notifications-outline', route: '/explore/notification' },
+  { label: 'Notification', icon: 'notifications-outline', route: '/notification' },
   { label: 'Sleep Screen', icon: 'bed-outline', route: '/explore/sleep' },
   { label: 'Opportunity', icon: 'briefcase-outline', route: '/explore/opportunity' },
   { label: 'Task / Note', icon: 'document-text-outline', route: '/space/notes' },

@@ -2,7 +2,7 @@ import apiClient from '@/api/interceptor';
 
 // ─── Notifications ────────────────────────────────────────────────────────
 
-export const getNotificationsRequest = async (params?: { page?: number; limit?: number }) => {
+export const getNotificationsRequest = async (params?: { page?: number; limit?: number; type?: string; isRead?: boolean }) => {
   const { data } = await apiClient.get('/notifications', { params });
   return data;
 };
@@ -19,6 +19,11 @@ export const markAllNotificationsReadRequest = async () => {
 
 export const getUnreadNotificationsCountRequest = async () => {
   const { data } = await apiClient.get('/notifications/unread-count');
+  return data;
+};
+
+export const getGlobalAnnouncementRequest = async () => {
+  const { data } = await apiClient.get('/notifications/global');
   return data;
 };
 

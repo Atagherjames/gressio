@@ -6,13 +6,16 @@ import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import AppText from '@/components/ui/AppText';
+import Svg, { Defs, Rect } from 'react-native-svg';
+import SharedGradient from '@/components/ui/SharedGradient';
 
 const AppHeader: React.FC<AppHeaderProps> = ({
   title,
   right,
   backgroundColor,
   titleColor,
-  left,           
+  left,
+  isGradient,
 }) => {
   const navigation = useNavigation();
 
@@ -21,7 +24,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
       <Ionicons
         name="arrow-back"
         size={22}
-        color={backgroundColor ? COLORS.black : COLORS.white}
+        color={titleColor || (backgroundColor && backgroundColor !== 'transparent' && !isGradient ? COLORS.black : COLORS.white)}
       />
     </TouchableOpacity>
   );
@@ -30,9 +33,20 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     <View
       style={[
         styles.headerRow,
-        { backgroundColor: backgroundColor || COLORS.primary },
+        { backgroundColor: isGradient ? 'transparent' : (backgroundColor || COLORS.primary) },
       ]}
     >
+      {isGradient && (
+        <View style={StyleSheet.absoluteFill}>
+          <Svg width="100%" height="100%" preserveAspectRatio="none">
+            <Defs>
+              <SharedGradient id="headerGrad" />
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#headerGrad)" />
+          </Svg>
+        </View>
+      )}
+
       {/* Left: custom if provided, else default back icon */}
       <View style={styles.leftContainer}>
         {left ?? defaultLeft}

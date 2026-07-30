@@ -1,10 +1,5 @@
 import { Question } from '@/types/screen';
-
-/** 3 days in milliseconds — forces periodic re-authentication while staying within 7-day JWT limits */
 export const INACTIVITY_TIMEOUT = 3 * 24 * 60 * 60 * 1000;
-
-export const pagesToHideTabBar = ['[chat]', '[group]', 'meeting', 'videocall', 'incoming'];
-
 export const CAMPUSES = [
   'UNIVERSITY OF JOS',
   'UNIVERSITY OF IBADAN',
@@ -89,24 +84,24 @@ export const CAMPUSES = [
   'AJAYI CROWTHER UNIVERSITY'
 ];
 export const FACULTIES = [
-  'AGRICULTURE', 
-  'ARTS', 
+  'AGRICULTURE',
+  'ARTS',
   'BASIC MEDICAL SCIENCES',
   'CLINICAL SCIENCES',
   'COMMUNICATION AND INFORMATION SCIENCES',
   'DENTISTRY',
-  'EDUCATION', 
-  'ENGINEERING', 
+  'EDUCATION',
+  'ENGINEERING',
   'ENVIRONMENTAL SCIENCES',
-  'LAW', 
+  'LAW',
   'LIFE SCIENCES',
   'MANAGEMENT SCIENCES',
-  'MEDICAL SCIENCES', 
+  'MEDICAL SCIENCES',
   'PHARMACY',
   'PHYSICAL SCIENCES',
   'PUBLIC HEALTH',
-  'SCIENCE', 
-  'SOCIAL SCIENCE', 
+  'SCIENCE',
+  'SOCIAL SCIENCE',
   'TECHNOLOGY',
   'VETERINARY MEDICINE'
 ];
@@ -181,10 +176,10 @@ export const DEPARTMENTS = [
 ];
 
 export const NIGERIAN_STATES = [
-  'ABIA', 'ADAMAWA', 'AKWA IBOM', 'ANAMBRA', 'BAUCHI', 'BAYELSA', 'BENUE', 
-  'BORNO', 'CROSS RIVER', 'DELTA', 'EBONYI', 'EDO', 'EKITI', 'ENUGU', 
-  'FCT - ABUJA', 'GOMBE', 'IMO', 'JIGAWA', 'KADUNA', 'KANO', 'KATSINA', 
-  'KEBBI', 'KOGI', 'KWARA', 'LAGOS', 'NASARAWA', 'NIGER', 'OGUN', 'ONDO', 
+  'ABIA', 'ADAMAWA', 'AKWA IBOM', 'ANAMBRA', 'BAUCHI', 'BAYELSA', 'BENUE',
+  'BORNO', 'CROSS RIVER', 'DELTA', 'EBONYI', 'EDO', 'EKITI', 'ENUGU',
+  'FCT - ABUJA', 'GOMBE', 'IMO', 'JIGAWA', 'KADUNA', 'KANO', 'KATSINA',
+  'KEBBI', 'KOGI', 'KWARA', 'LAGOS', 'NASARAWA', 'NIGER', 'OGUN', 'ONDO',
   'OSUN', 'OYO', 'PLATEAU', 'RIVERS', 'SOKOTO', 'TARABA', 'YOBE', 'ZAMFARA'
 ];
 

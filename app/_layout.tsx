@@ -70,13 +70,6 @@ function ProtectedStack() {
 
       <Stack.Protected guard={isLoggedIn && hasOnboarded}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="(advert)/main" options={{ headerShown: false }} />
-        <Stack.Screen name="(advert)/details" options={{ headerShown: false }} />
-        <Stack.Screen name="(advert)/create" options={{ headerShown: false }} />
-        <Stack.Screen name="(advert)/audience" options={{ headerShown: false }} />
-        <Stack.Screen name="(advert)/budget" options={{ headerShown: false }} />
-        <Stack.Screen name="(advert)/success" options={{ headerShown: false }} />
-        <Stack.Screen name="news/index" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
   );

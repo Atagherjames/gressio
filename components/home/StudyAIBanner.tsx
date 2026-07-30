@@ -1,0 +1,31 @@
+import React from 'react';
+import { StyleSheet, TouchableOpacity, Image } from 'react-native';
+
+export default function StudyAIBanner() {
+  return (
+    <TouchableOpacity 
+      style={styles.container} 
+      activeOpacity={0.8}
+      onPress={() => console.log('Navigate to Study AI screen')}
+    >
+      <Image 
+        source={require('@/assets/images/study_AI.png')} 
+        style={styles.bannerImage}
+        resizeMode="contain"
+      />
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    marginHorizontal: 20,
+    marginTop: 16,
+    marginBottom: 40,
+  },
+  bannerImage: {
+    width: '100%',
+    height: 100, // Adjusted height slightly to better fit the banner content if needed
+    borderRadius: 12,
+  },
+});

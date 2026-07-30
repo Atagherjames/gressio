@@ -1,26 +1,15 @@
 import CenterTabButton from '@/components/CenterTabButton';
 import CustomTabButton from '@/components/CustomTabButton';
-import CommunityIcon from '@/components/icons/Community';
-import HomeIcon from '@/components/icons/Home';
-import MySpaceIcon from '@/components/icons/MySpace';
-import ProfileIcon from '@/components/icons/Profile';
-import COLORS from '@/constants/colors';
-import { pagesToHideTabBar } from '@/constants/data';
+import SharedGradient from '@/components/ui/SharedGradient';
+import { PAGES_TO_HIDE_TAB_BAR, SHARED_SCREENS, TAB_SCREENS } from '@/constants/screens';
+import { useTabStore } from '@/store/tabStore';
 import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import { Tabs, useSegments } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, Path, Stop, LinearGradient as SvgLinearGradient } from 'react-native-svg';
+import Svg, { Defs, Path } from 'react-native-svg';
 
-// Configuration for Tabs
-const TAB_SCREENS = [
-    { name: 'index', title: 'HOME', icon: HomeIcon },
-    { name: 'space', title: 'MY SPACE', icon: MySpaceIcon },
-    { name: 'material', title: 'STUDY', isCenter: true },
-    { name: 'explore', title: 'COMMUNITY', icon: CommunityIcon },
-    { name: 'profile', title: 'PROFILE', icon: ProfileIcon },
-];
 
 function CustomTabBarBackground() {
     const { width } = useWindowDimensions();
@@ -54,10 +43,7 @@ function CustomTabBarBackground() {
         <View style={styles.tabBarBgWrapper}>
             <Svg height={H} width={W}>
                 <Defs>
-                    <SvgLinearGradient id="tabGrad" x1="100%" y1="0%" x2="-50%" y2="150%">
-                        <Stop offset="8.08%" stopColor={COLORS.tabBgGradient[0]} />
-                        <Stop offset="100%" stopColor={COLORS.tabBgGradient[1]} />
-                    </SvgLinearGradient>
+                    <SharedGradient id="tabGrad" />
                 </Defs>
                 <Path d={path} fill="url(#tabGrad)" />
             </Svg>
@@ -79,7 +65,8 @@ export default function TabLayout() {
     const insets = useSafeAreaInsets();
     const segments = useSegments();
     const current = segments[segments.length - 1];
-    const hideTabBar = pagesToHideTabBar.includes(current as string);
+    const hideTabBar = PAGES_TO_HIDE_TAB_BAR.includes(current as string);
+    const { setActiveTab } = useTabStore();
 
     return (
         <Tabs
@@ -108,11 +95,18 @@ export default function TabLayout() {
                             screen.isCenter ? (
                                 <CenterTabButton {...props} />
                             ) : (
-                                <CustomTabButton icon={screen.icon!} title={screen.title} {...props} />
+                                <CustomTabButton icon={screen.icon!} title={screen.title} tabName={screen.name} {...props} />
                             ),
                     }}
-                    listeners={screen.name !== 'index' ? getTabPressListener : undefined}
+                    listeners={({ navigation, route }) => ({
+                        ...(screen.name !== 'index' ? getTabPressListener({ navigation, route }) : {}),
+                        focus: () => setActiveTab(screen.name),
+                    })}
                 />
+            ))}
+
+            {SHARED_SCREENS.map((name) => (
+                <Tabs.Screen key={name} name={name} options={{ href: null, headerShown: false }} />
             ))}
         </Tabs>
     );
@@ -121,14 +115,13 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
     tabBarBgWrapper: {
         position: 'absolute',
-        top: 0,
         bottom: 0,
         left: 0,
         right: 0,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -5 },
-        shadowOpacity: 0.1,
-        shadowRadius: 10,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: -1 },
+        shadowOpacity: 0.5,
+        shadowRadius: 4,
         elevation: 10,
     },
     tabBarStyle: {

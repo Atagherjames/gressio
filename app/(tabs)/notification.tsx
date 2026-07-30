@@ -1,28 +1,34 @@
-import { getNotificationsRequest } from '@/api/routes/notifications';
+import { getNotificationsRequest, markAllNotificationsReadRequest } from '@/api/routes/notifications';
 import ScreenWrapper from '@/components/ScreenWrapper';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useSocket, useSocketEvent } from '@/hooks/useSocket';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import React, { useEffect, useState } from 'react';
 import { FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
-import AppText from '@/components/ui/AppText';
 import Spinner from 'react-native-loading-spinner-overlay';
-import Bank from "../../../assets/images/icons/bank-card.svg";
-import Message from "../../../assets/images/icons/message.svg";
-
+import Bank from "../../assets/images/icons/bank-card.svg";
+import Message from "../../assets/images/icons/message.svg";
 
 const Index = () => {
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState<'message' | 'notification'>('notification');
   const { socket } = useSocket();
+  const queryClient = useQueryClient();
 
   const { data: notificationsRes, isLoading: isNotifsLoading, refetch: refetchNotifs } = useQuery({
     queryKey: ['notifications'],
     queryFn: () => getNotificationsRequest({ limit: 50 }),
   });
+
+  useEffect(() => {
+    markAllNotificationsReadRequest().then(() => {
+      queryClient.invalidateQueries({ queryKey: ['unreadNotificationsCount'] });
+    }).catch(console.error);
+  }, [queryClient]);
 
   useSocketEvent(socket, 'newNotification', () => {
     refetchNotifs();

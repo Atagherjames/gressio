@@ -5,15 +5,22 @@ import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
+import { useTabStore } from '@/store/tabStore';
 
 const ICON_SIZE = 22;
 
 const CustomTabButton: React.FC<CustomTabButtonProps> = (props) => {
-  const { icon: IconComponent, title, onPress, accessibilityState } = props;
-  const focused =
+  const { icon: IconComponent, title, tabName, onPress, accessibilityState } = props;
+  const { activeTab } = useTabStore();
+
+  const navigatorFocused =
     typeof accessibilityState?.selected !== 'undefined'
       ? accessibilityState.selected
       : !!props['aria-selected'];
+
+  // When on a non-tab screen, all buttons get focused=false from the navigator.
+  // We fall back to our own store so the last real tab stays highlighted.
+  const focused = navigatorFocused || (tabName ? activeTab === tabName : false);
 
   const color = focused ? COLORS.tabIconActive : COLORS.white;
 

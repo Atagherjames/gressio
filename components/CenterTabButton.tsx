@@ -1,11 +1,12 @@
 import StudyCenterIcon from '@/components/icons/StudyCenter';
 import AppText from '@/components/ui/AppText';
+import SharedGradient from '@/components/ui/SharedGradient';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import Svg, { Circle, Defs, Stop, LinearGradient as SvgLinearGradient } from 'react-native-svg';
+import Svg, { Circle, Defs } from 'react-native-svg';
 
 export default function CenterTabButton(props: BottomTabBarButtonProps) {
   const { accessibilityState, onPress } = props;
@@ -24,10 +25,7 @@ export default function CenterTabButton(props: BottomTabBarButtonProps) {
         <View style={styles.centerIconWrapper}>
           <Svg height="60" width="60" style={{ position: 'absolute' }}>
             <Defs>
-              <SvgLinearGradient id="centerGrad" x1="100%" y1="0%" x2="-50%" y2="150%">
-                <Stop offset="8.08%" stopColor={COLORS.tabBgGradient[0]} />
-                <Stop offset="100%" stopColor={COLORS.tabBgGradient[1]} />
-              </SvgLinearGradient>
+              <SharedGradient id="centerGrad" />
             </Defs>
             <Circle cx="30" cy="30" r="30" fill="url(#centerGrad)" />
           </Svg>

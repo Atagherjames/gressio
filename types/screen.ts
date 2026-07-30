@@ -82,6 +82,7 @@ export interface AppHeaderProps {
   backgroundColor?: string;
   titleColor?: string;
   left?: ReactNode;
+  isGradient?: boolean;
 }
 
 export interface ProfileTabsProps {
@@ -140,6 +141,7 @@ export type DownloadsTab = 'PDFs' | 'Images' | 'Videos' | string;
 export interface CustomTabButtonProps {
   icon?: any;
   title?: string;
+  tabName?: string;
   onPress?: (e?: any) => void;
   accessibilityState?: any;
   'aria-selected'?: boolean;
