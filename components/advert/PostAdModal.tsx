@@ -186,7 +186,7 @@ export default function PostAdModal({ visible, onClose, onSubmit, initialData }:
             <AppText style={styles.label}>Upload Media</AppText>
             <TouchableOpacity style={styles.uploadBox} onPress={handlePickImage} activeOpacity={0.8}>
               {selectedFile ? (
-                <Image source={{ uri: selectedFile.fileUri }} style={styles.previewImage} />
+                <Image source={{ uri: selectedFile.fileUri }} style={styles.previewImage} resizeMode="contain" />
               ) : (
                 <View style={styles.uploadPlaceholder}>
                   <Ionicons name="cloud-upload-outline" size={32} color={COLORS.grey} />

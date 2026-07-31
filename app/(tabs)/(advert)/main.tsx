@@ -96,7 +96,7 @@ export default function Index() {
           <TouchableOpacity
             style={styles.headerCircle}
             activeOpacity={0.8}
-            onPress={() => router.push('/(advert)/create')}
+            onPress={() => router.push('/(tabs)/(advert)/create')}
           >
             {user?.profileImage ? (
               <Image source={{ uri: user.profileImage }} style={styles.headerProfileImg} />
@@ -128,7 +128,7 @@ export default function Index() {
                     story={story}
                     onPress={() => {
                       router.push({
-                        pathname: '/(advert)/details',
+                        pathname: '/(tabs)/(advert)/details',
                         params: { id: story.id, advertiser: story.advertiserName },
                       });
                     }}
@@ -140,7 +140,7 @@ export default function Index() {
             <TouchableOpacity
               style={styles.boostBtn}
               activeOpacity={0.85}
-              onPress={() => router.push('/(advert)/create')}
+              onPress={() => router.push('/(tabs)/(advert)/create')}
             >
               <AppText style={styles.boostBtnText}>BOOST YOUR STORY</AppText>
             </TouchableOpacity>
@@ -162,7 +162,7 @@ export default function Index() {
         <TouchableOpacity
           style={styles.postAdBtn}
           activeOpacity={0.8}
-          onPress={() => router.push('/(advert)/create')}
+          onPress={() => router.push('/(tabs)/(advert)/create')}
         >
           <AppText style={styles.postAdText}>POST AN ADS</AppText>
         </TouchableOpacity>
@@ -178,7 +178,7 @@ export default function Index() {
                   activeOpacity={0.9}
                   onPress={() => {
                     router.push({
-                      pathname: '/(advert)/details',
+                      pathname: '/(tabs)/(advert)/details',
                       params: { id: item.id, advertiser: item.advertiserName },
                     });
                   }}

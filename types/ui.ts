@@ -13,3 +13,12 @@ export interface TabStore {
   activeTab: string;
   setActiveTab: (tab: string) => void;
 }
+
+export interface DropdownSelectorProps {
+  label: string;
+  placeholder: string;
+  data: string[];
+  value: string;
+  onSelect: (item: string) => void;
+  title?: string;
+}

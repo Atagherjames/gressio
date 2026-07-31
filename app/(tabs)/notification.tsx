@@ -7,11 +7,38 @@ import { useSocket, useSocketEvent } from '@/hooks/useSocket';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import React, { useEffect, useState } from 'react';
 import { FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Spinner from 'react-native-loading-spinner-overlay';
 import Bank from "../../assets/images/icons/bank-card.svg";
 import Message from "../../assets/images/icons/message.svg";
+
+const MessageMedia = ({ source }: { source: any }) => {
+  const url = typeof source === 'string' ? source : source?.uri;
+  const isVideo = typeof url === 'string' && url.match(/\.(mp4|mov|webm)$/i);
+
+  if (isVideo) {
+    const player = useVideoPlayer(url, player => {
+      player.loop = true;
+    });
+    return (
+      <VideoView
+        style={styles.messageImage}
+        player={player}
+        allowsFullscreen
+      />
+    );
+  }
+
+  return (
+    <Image
+      source={typeof source === 'string' ? { uri: source } : source}
+      style={styles.messageImage}
+      resizeMode="cover"
+    />
+  );
+};
 
 const Index = () => {
   const navigation = useNavigation();
@@ -131,11 +158,7 @@ const Index = () => {
                 {/* <AppText style={styles.messageStatus}>{item.online !== false ? 'Online' : 'Offline'}</AppText> */}
                 <AppText style={styles.messageText}>{item.message || item.body || ''}</AppText>
                 {item.image ? (
-                  <Image
-                    source={typeof item.image === 'string' ? { uri: item.image } : item.image}
-                    style={styles.messageImage}
-                    resizeMode="cover"
-                  />
+                  <MessageMedia source={item.image} />
                 ) : null}
               </View>
               <AppText style={styles.messageTime}>
@@ -199,7 +222,7 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingHorizontal: 14,
-    paddingBottom: 80,
+    paddingBottom: 90,
   },
   notificationCard: {
     flexDirection: 'row',

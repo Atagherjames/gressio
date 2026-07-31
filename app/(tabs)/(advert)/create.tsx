@@ -6,7 +6,9 @@ import CustomInput from '@/components/ui/CustomInput';
 import UploadFileModal from '@/components/ui/UploadFileModal';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
+import { useAdvertStore } from '@/store/advertStore';
 import { useAuthStore } from '@/store/auth';
+import * as Burnt from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
@@ -21,12 +23,29 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 export default function Index() {
   const router = useRouter();
   const { user } = useAuthStore();
-  const [advertType, setAdvertType] = useState<'24h' | 'campaign'>('24h');
-  const [headline, setHeadline] = useState('');
-  const [shortDesc, setShortDesc] = useState('');
-  const [longDesc, setLongDesc] = useState('');
+
+  const { advertType, headline, shortDesc, longDesc, productPrice, uploadedFileName, mediaUrl, setAdvertData } = useAdvertStore();
   const [isUploadModalVisible, setIsUploadModalVisible] = useState(false);
-  const [uploadedFileName, setUploadedFileName] = useState('');
+
+  const handleNext = () => {
+    if (!advertType) {
+      Burnt.toast({ title: 'Error', message: 'Please select an advert type', preset: 'error', duration: 3 });
+      return;
+    }
+    if (!headline || headline.trim() === '') {
+      Burnt.toast({ title: 'Error', message: 'Please enter a headline', preset: 'error', duration: 3 });
+      return;
+    }
+    if (!shortDesc || shortDesc.trim() === '') {
+      Burnt.toast({ title: 'Error', message: 'Please enter a short description', preset: 'error', duration: 3 });
+      return;
+    }
+    if (!mediaUrl) {
+      Burnt.toast({ title: 'Error', message: 'Please upload an image or video', preset: 'error', duration: 3 });
+      return;
+    }
+    router.push('/(tabs)/(advert)/audience');
+  };
 
   return (
     <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
@@ -62,7 +81,7 @@ export default function Index() {
             <TouchableOpacity
               style={[styles.typeCard, advertType == '24h' && styles.typeCardActive]}
               activeOpacity={0.8}
-              onPress={() => setAdvertType('24h')}
+              onPress={() => setAdvertData({ advertType: '24h' })}
             >
               <View style={styles.cardHeader}>
                 <AppText style={styles.cardTitle}>
@@ -80,7 +99,7 @@ export default function Index() {
             <TouchableOpacity
               style={[styles.typeCard, advertType === 'campaign' && styles.typeCardActive]}
               activeOpacity={0.8}
-              onPress={() => setAdvertType('campaign')}
+              onPress={() => setAdvertData({ advertType: 'campaign' })}
             >
               <View style={styles.cardHeader}>
                 <AppText style={styles.cardTitle}>
@@ -101,7 +120,7 @@ export default function Index() {
           <CustomInput
             placeholder="Catchy Title (max 40 character)"
             value={headline}
-            onChangeText={setHeadline}
+            onChangeText={(val) => setAdvertData({ headline: val })}
             maxLength={40}
           />
 
@@ -109,15 +128,24 @@ export default function Index() {
           <CustomInput
             placeholder="Short message or offer (max 50 character)"
             value={shortDesc}
-            onChangeText={setShortDesc}
+            onChangeText={(val) => setAdvertData({ shortDesc: val })}
             maxLength={50}
+          />
+
+          <AppText style={styles.inputLabel}>PRODUCT PRICE (optional)</AppText>
+          <CustomInput
+            placeholder="e.g. 1000"
+            value={productPrice}
+            onChangeText={(val) => setAdvertData({ productPrice: val })}
+            maxLength={20}
+            keyboardType="number-pad"
           />
 
           <AppText style={styles.inputLabel}>LONGER DESCRIPTION (optional)</AppText>
           <CustomInput
             placeholder="Description (max 100 character)"
             value={longDesc}
-            onChangeText={setLongDesc}
+            onChangeText={(val) => setAdvertData({ longDesc: val })}
             maxLength={100}
             multiline
           />
@@ -142,7 +170,7 @@ export default function Index() {
             <TouchableOpacity
               style={styles.nextBtnRow}
               activeOpacity={0.8}
-              onPress={() => router.push('/(advert)/audience')}
+              onPress={handleNext}
             >
               <AppText style={styles.nextBtnText}>NEXT</AppText>
             </TouchableOpacity>
@@ -159,7 +187,7 @@ export default function Index() {
         title="UPLOAD ADVERT MEDIA"
         dropzoneTitle="TAP TO CHOOSE FILE"
         onUploadSuccess={(url, fileName) => {
-          setUploadedFileName(fileName || '');
+          setAdvertData({ uploadedFileName: fileName || '', mediaUrl: url });
           setIsUploadModalVisible(false);
         }}
       />
@@ -181,7 +209,7 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingTop: 0,
-    paddingBottom: 40,
+    paddingBottom: 70,
   },
   bannerContainer: {
     width: '100%',
@@ -248,7 +276,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     fontFamily: FONTS.opensan,
-    color: COLORS.darkSlate || '#1E293B',
+    color: COLORS.darkSlate,
     textAlign: 'center',
   },
   cardBody: {
@@ -269,7 +297,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
     fontFamily: FONTS.opensan,
-    color: COLORS.darkSlate || '#1E293B',
+    color: COLORS.darkSlate,
     lineHeight: 13,
   },
   cardDescActive: {
@@ -278,7 +306,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.darkSlate || '#1E293B',
+    color: COLORS.darkSlate,
     fontFamily: FONTS.opensan,
     marginBottom: 6,
     marginTop: 14,

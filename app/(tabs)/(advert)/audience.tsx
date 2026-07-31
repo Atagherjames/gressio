@@ -1,17 +1,16 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import DropdownSelector from '@/components/ui/DropdownSelector';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
-import { getFacultyIcon } from '@/constants/icons';
+import { useAdvertStore } from '@/store/advertStore';
 import { useAuthStore } from '@/store/auth';
-import { Ionicons } from '@expo/vector-icons';
+import * as Burnt from '@/utils/toast';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
-  FlatList,
   Image,
-  Modal,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -32,8 +31,6 @@ export default function AudiencePlacement() {
   const [loadingOptions, setLoadingOptions] = useState(true);
 
   useEffect(() => {
-    // Delay loading the heavy JSON and rendering the lists until after the screen mounts
-    // to prevent navigation lag.
     const timer = setTimeout(() => {
       const options = require('@/assets/data/filterOptions.json');
       setDataOptions(options);
@@ -42,13 +39,57 @@ export default function AudiencePlacement() {
     return () => clearTimeout(timer);
   }, []);
 
-  const [selectedFaculty, setSelectedFaculty] = useState<string>('ALL');
-  const [selectedDept, setSelectedDept] = useState<string>('ALL');
-  const [selectedCampus, setSelectedCampus] = useState<string>('ALL');
-  const [selectedState, setSelectedState] = useState<string>('ALL');
-  const [isStateModalVisible, setIsStateModalVisible] = useState(false);
-  const [selectedCountry, setSelectedCountry] = useState<string>('NIGERIA');
-  const [isCountryModalVisible, setIsCountryModalVisible] = useState(false);
+  const {
+    placementLevel: selectedPlacementLevel,
+    selectedState,
+    selectedCountry,
+    selectedSchool,
+    selectedFaculty,
+    selectedDept,
+    selectedLevel,
+    setAdvertData,
+  } = useAdvertStore();
+
+  const placementLevels = ['School', 'Faculty', 'Dept.', 'Level'];
+
+  const levelsData = ['100L', '200L', '300L', '400L', '500L', '600L', 'Postgraduate'];
+
+  const showSchool = true;
+  const showFaculty = selectedPlacementLevel === 'Faculty' || selectedPlacementLevel === 'Dept.' || selectedPlacementLevel === 'Level';
+  const showDept = selectedPlacementLevel === 'Dept.' || selectedPlacementLevel === 'Level';
+  const showLevel = selectedPlacementLevel === 'Level';
+
+  const handleNext = () => {
+    if (!selectedState) {
+      Burnt.toast({ title: 'Error', message: 'Please select a state', preset: 'error', duration: 3 });
+      return;
+    }
+    if (!selectedCountry) {
+      Burnt.toast({ title: 'Error', message: 'Please select a country', preset: 'error', duration: 3 });
+      return;
+    }
+    if (!selectedPlacementLevel) {
+      Burnt.toast({ title: 'Error', message: 'Please choose an advert placement level', preset: 'error', duration: 3 });
+      return;
+    }
+    if (showSchool && !selectedSchool) {
+      Burnt.toast({ title: 'Error', message: 'Please choose a school', preset: 'error', duration: 3 });
+      return;
+    }
+    if (showFaculty && !selectedFaculty) {
+      Burnt.toast({ title: 'Error', message: 'Please choose a faculty', preset: 'error', duration: 3 });
+      return;
+    }
+    if (showDept && !selectedDept) {
+      Burnt.toast({ title: 'Error', message: 'Please choose a department', preset: 'error', duration: 3 });
+      return;
+    }
+    if (showLevel && !selectedLevel) {
+      Burnt.toast({ title: 'Error', message: 'Please choose a level', preset: 'error', duration: 3 });
+      return;
+    }
+    router.push('/(tabs)/(advert)/budget');
+  };
 
   return (
     <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
@@ -56,6 +97,7 @@ export default function AudiencePlacement() {
       <AppHeader
         title="ADVERT PAGE"
         titleColor={COLORS.white}
+        isGradient={true}
         right={
           <View style={styles.headerCircle}>
             {user?.profileImage ? (
@@ -71,190 +113,108 @@ export default function AudiencePlacement() {
           Select where you want your advert to appear and who should see it
         </AppText>
 
-        {/* Faculty */}
-        <AppText style={styles.sectionTitle}>Faculty</AppText>
         {!loadingOptions && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-            {dataOptions.FACULTIES.map((fac, index) => {
-              const isSelected = selectedFaculty === fac;
-              return (
-                <TouchableOpacity
-                  key={`${fac}-${index}`}
-                  style={[styles.chipPlain, isSelected && styles.chipPlainActive]}
-                  activeOpacity={0.8}
-                  onPress={() => setSelectedFaculty(prev => prev === fac ? 'ALL' : fac)}
-                >
-                  {getFacultyIcon(fac)}
-                  <AppText style={[styles.chipPlainText, isSelected && styles.chipPlainTextActive, { marginLeft: 6 }]}>
-                    {fac}
-                  </AppText>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+          <>
+            {/* State & Country Row */}
+            <View style={styles.row}>
+              <View style={styles.col}>
+                <DropdownSelector
+                  label="State"
+                  placeholder="Choose State"
+                  data={dataOptions.NIGERIAN_STATES}
+                  value={selectedState}
+                  onSelect={(val) => setAdvertData({ selectedState: val })}
+                />
+              </View>
+              <View style={styles.col}>
+                <DropdownSelector
+                  label="Country"
+                  placeholder="Choose Country"
+                  data={['NIGERIA']}
+                  value={selectedCountry}
+                  onSelect={(val) => setAdvertData({ selectedCountry: val })}
+                />
+              </View>
+            </View>
+
+            {/* Placement Level Chips */}
+            <AppText style={styles.sectionTitle}>Choose Advert placement Level</AppText>
+            <View style={styles.chipsWrap}>
+              {placementLevels.map((lvl) => {
+                const isActive = selectedPlacementLevel === lvl;
+                return (
+                  <TouchableOpacity
+                    key={lvl}
+                    style={[styles.chip, isActive && styles.chipActive]}
+                    activeOpacity={0.8}
+                    onPress={() => setAdvertData({ placementLevel: lvl as any })}
+                  >
+                    <AppText style={[styles.chipText, isActive && styles.chipTextActive]}>
+                      {lvl}
+                    </AppText>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* Progressive Selectors */}
+            {showSchool && (
+              <DropdownSelector
+                label="School"
+                placeholder="Choose School"
+                data={dataOptions.CAMPUSES}
+                value={selectedSchool}
+                onSelect={(val) => setAdvertData({ selectedSchool: val })}
+              />
+            )}
+            {showFaculty && (
+              <DropdownSelector
+                label="Faculty"
+                placeholder="Choose faculty"
+                data={dataOptions.FACULTIES}
+                value={selectedFaculty}
+                onSelect={(val) => setAdvertData({ selectedFaculty: val })}
+              />
+            )}
+            {showDept && (
+              <DropdownSelector
+                label="Department"
+                placeholder="Choose department"
+                data={dataOptions.DEPARTMENTS}
+                value={selectedDept}
+                onSelect={(val) => setAdvertData({ selectedDept: val })}
+              />
+            )}
+            {showLevel && (
+              <DropdownSelector
+                label="Level"
+                placeholder="Choose level"
+                data={levelsData}
+                value={selectedLevel}
+                onSelect={(val) => setAdvertData({ selectedLevel: val })}
+              />
+            )}
+
+            {/* Buttons */}
+            <View style={styles.bottomBtns}>
+              <TouchableOpacity
+                style={styles.cancelBtn}
+                activeOpacity={0.8}
+                onPress={() => router.back()}
+              >
+                <AppText style={styles.cancelBtnText}>BACK</AppText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.submitBtn}
+                activeOpacity={0.8}
+                onPress={handleNext}
+              >
+                <AppText style={styles.submitBtnText}>NEXT</AppText>
+              </TouchableOpacity>
+            </View>
+          </>
         )}
-
-        {/* Department */}
-        <AppText style={styles.sectionTitle}>Department</AppText>
-        {!loadingOptions && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-            {dataOptions.DEPARTMENTS.map((d, index) => {
-              const isSelected = selectedDept === d;
-              return (
-                <TouchableOpacity
-                  key={`${d}-${index}`}
-                  style={[styles.chipPlain, isSelected && styles.chipPlainActive]}
-                  activeOpacity={0.8}
-                  onPress={() => setSelectedDept(prev => prev === d ? 'ALL' : d)}
-                >
-                  <AppText style={[styles.chipPlainText, isSelected && styles.chipTextActive]}>
-                    {d}
-                  </AppText>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
-
-        {/* Campus */}
-        <AppText style={styles.sectionTitle}>Campus</AppText>
-        {!loadingOptions && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-            {dataOptions.CAMPUSES.map((c, index) => {
-              const isSelected = selectedCampus === c;
-              return (
-                <TouchableOpacity
-                  key={`${c}-${index}`}
-                  style={[styles.chipPlain, isSelected && styles.chipPlainActive]}
-                  activeOpacity={0.8}
-                  onPress={() => setSelectedCampus(prev => prev === c ? 'ALL' : c)}
-                >
-                  <AppText style={[styles.chipPlainText, isSelected && styles.chipTextActive]}>
-                    {c}
-                  </AppText>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
-
-        {/* State & Country */}
-        <View style={styles.row}>
-          <View style={styles.col}>
-            <AppText style={styles.sectionTitle}>State</AppText>
-            <TouchableOpacity
-              style={styles.selectorBtn}
-              activeOpacity={0.8}
-              onPress={() => setIsStateModalVisible(true)}
-            >
-              <AppText style={styles.selectorText}>
-                {selectedState === 'ALL' ? 'Choose State' : selectedState}
-              </AppText>
-              <Ionicons name="chevron-down" size={16} color={COLORS.black} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.col}>
-            <AppText style={styles.sectionTitle}>Country</AppText>
-            <TouchableOpacity
-              style={styles.selectorBtn}
-              activeOpacity={0.8}
-              onPress={() => setIsCountryModalVisible(true)}
-            >
-              <AppText style={styles.selectorText}>{selectedCountry}</AppText>
-              <Ionicons name="chevron-down" size={16} color={COLORS.black} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Spacer */}
-        <View style={{ height: 60 }} />
-
-        {/* Buttons */}
-        <View style={styles.bottomBtns}>
-          <TouchableOpacity
-            style={styles.cancelBtn}
-            activeOpacity={0.8}
-            onPress={() => router.back()}
-          >
-            <AppText style={styles.cancelBtnText}>CANCEL</AppText>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.submitBtn}
-            activeOpacity={0.8}
-            onPress={() => router.push('/(advert)/budget')}
-          >
-            <AppText style={styles.submitBtnText}>SUBMIT</AppText>
-          </TouchableOpacity>
-        </View>
-
-        <View style={{ height: 40 }} />
       </ScrollView>
-
-      {/* State Selector Modal */}
-      <Modal visible={isStateModalVisible} animationType="slide" transparent={true}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <AppText style={styles.modalTitle}>Select State</AppText>
-              <TouchableOpacity onPress={() => setIsStateModalVisible(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Ionicons name="close" size={24} color={COLORS.black} />
-              </TouchableOpacity>
-            </View>
-            <FlatList
-              data={dataOptions.NIGERIAN_STATES}
-              keyExtractor={(item, index) => `${item}-${index}`}
-              renderItem={({ item }: { item: string }) => (
-                <TouchableOpacity
-                  style={styles.modalItem}
-                  onPress={() => {
-                    setSelectedState(prev => prev === item ? 'ALL' : item);
-                    setIsStateModalVisible(false);
-                  }}
-                >
-                  <AppText style={[styles.modalItemText, selectedState === item && styles.modalItemTextActive]}>
-                    {item}
-                  </AppText>
-                  {selectedState === item && <Ionicons name="checkmark" size={20} color={COLORS.blue} />}
-                </TouchableOpacity>
-              )}
-            />
-          </View>
-        </View>
-      </Modal>
-
-      {/* Country Selector Modal */}
-      <Modal visible={isCountryModalVisible} animationType="slide" transparent={true}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <AppText style={styles.modalTitle}>Select Country</AppText>
-              <TouchableOpacity onPress={() => setIsCountryModalVisible(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Ionicons name="close" size={24} color={COLORS.black} />
-              </TouchableOpacity>
-            </View>
-            <FlatList
-              data={['NIGERIA']}
-              keyExtractor={(item) => item}
-              renderItem={({ item }: { item: string }) => (
-                <TouchableOpacity
-                  style={styles.modalItem}
-                  onPress={() => {
-                    setSelectedCountry(item);
-                    setIsCountryModalVisible(false);
-                  }}
-                >
-                  <AppText style={[styles.modalItemText, selectedCountry === item && styles.modalItemTextActive]}>
-                    {item}
-                  </AppText>
-                  {selectedCountry === item && <Ionicons name="checkmark" size={20} color={COLORS.blue} />}
-                </TouchableOpacity>
-              )}
-            />
-          </View>
-        </View>
-      </Modal>
-
     </ScreenWrapper>
   );
 }
@@ -274,7 +234,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingTop: 68,
-    paddingBottom: 40,
+    paddingBottom: 100,
   },
   mainHeading: {
     fontSize: 16,
@@ -298,37 +258,20 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: 6,
   },
-  chipRow: {
-    paddingBottom: 16,
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  col: {
+    width: '48%',
+  },
+  chipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 20,
   },
   chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginRight: 10,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  chipActive: {
-    backgroundColor: COLORS.primary, // dark blue/black
-    borderColor: COLORS.primary,
-  },
-  chipIcon: {
-    fontSize: 14,
-    marginRight: 6,
-  },
-  chipText: {
-    fontSize: 13,
-    color: COLORS.black,
-    fontFamily: FONTS.opensan,
-  },
-  chipTextActive: {
-    color: COLORS.white,
-  },
-  chipPlain: {
     backgroundColor: COLORS.white,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -336,45 +279,19 @@ const styles = StyleSheet.create({
     marginRight: 10,
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    minWidth: 80,
-    alignItems: 'center',
-    flexDirection: 'row',
+    marginBottom: 10,
   },
-  chipPlainActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+  chipActive: {
+    backgroundColor: COLORS.blueLightest,
+    borderColor: COLORS.blueLightest,
   },
-  chipPlainText: {
+  chipText: {
     fontSize: 13,
     color: COLORS.black,
     fontFamily: FONTS.opensan,
   },
-  chipPlainTextActive: {
-    color: COLORS.white,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 8,
-  },
-  col: {
-    width: '48%',
-  },
-  selectorBtn: {
-    backgroundColor: COLORS.white,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  selectorText: {
-    fontSize: 12,
-    color: COLORS.grey,
-    fontFamily: FONTS.opensan,
+  chipTextActive: {
+    color: COLORS.black,
   },
   bottomBtns: {
     flexDirection: 'row',
@@ -389,7 +306,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cancelBtnText: {
-    color: COLORS.primary,
+    color: COLORS.black,
     fontSize: 12,
     fontWeight: '700',
     fontFamily: FONTS.opensan,
@@ -406,49 +323,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     fontFamily: FONTS.opensan,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: COLORS.white,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    height: '70%',
-    paddingBottom: 20,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-  },
-  modalTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: COLORS.black,
-    fontFamily: FONTS.opensan,
-  },
-  modalItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-  },
-  modalItemText: {
-    fontSize: 14,
-    color: COLORS.black,
-    fontFamily: FONTS.opensan,
-  },
-  modalItemTextActive: {
-    color: COLORS.blue,
-    fontWeight: '700',
   },
 });

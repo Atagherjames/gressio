@@ -1,5 +1,4 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
-import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
@@ -7,10 +6,9 @@ import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import {
-  Image,
   StyleSheet,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 
 export default function AdvertSuccess() {
@@ -19,17 +17,7 @@ export default function AdvertSuccess() {
 
   return (
     <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
-      <AppHeader
-        title="ADVERT PAGE"
-        titleColor={COLORS.white}
-        right={
-          <View style={styles.headerCircle}>
-            {user?.profileImage ? (
-              <Image source={{ uri: user.profileImage }} style={styles.headerProfileImg} />
-            ) : null}
-          </View>
-        }
-      />
+
 
       <View style={styles.content}>
         <AppText style={styles.mainHeading}>YOUR AD IS SUBMITTED{'\n'}FOR REVIEW</AppText>
@@ -40,7 +28,7 @@ export default function AdvertSuccess() {
         <TouchableOpacity
           style={styles.viewAdBtn}
           activeOpacity={0.8}
-          onPress={() => router.push('/(advert)/main')}
+          onPress={() => router.replace('/(tabs)/(advert)/main')}
         >
           <AppText style={styles.viewAdText}>VIEW AD</AppText>
         </TouchableOpacity>
@@ -64,15 +52,15 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingTop: 84,
-    alignItems: 'flex-start',
+    paddingTop: 60,
+    alignItems: 'center',
   },
   mainHeading: {
     fontSize: 24,
     fontWeight: '900',
     color: COLORS.black,
     fontFamily: FONTS.opensan,
-    textAlign: 'left',
+    textAlign: 'center',
     marginBottom: 16,
     lineHeight: 32,
   },
@@ -80,7 +68,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.black,
     fontFamily: FONTS.opensan,
-    textAlign: 'left',
+    textAlign: 'center',
     lineHeight: 20,
     marginBottom: 40,
   },

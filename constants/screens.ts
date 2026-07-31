@@ -14,12 +14,7 @@ export const TAB_SCREENS = [
 
 export const SHARED_SCREENS = [
     'notification',
-    '(advert)/main',
-    '(advert)/details',
-    '(advert)/create',
-    '(advert)/audience',
-    '(advert)/budget',
-    '(advert)/success',
+    '(advert)',
     'news/index',
 ];
 

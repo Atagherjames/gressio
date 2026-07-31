@@ -1,5 +1,5 @@
 export type AdPlacement = 'STORY_24H' | 'SPONSORED_GRID' | 'BANNER' | 'NEWS_NATIVE';
-export type AdStatus = 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'EXPIRED' | 'REJECTED';
+export type AdStatus = 'DRAFT' | 'PENDING' | 'ACTIVE' | 'PAUSED' | 'EXPIRED' | 'REJECTED';
 
 export interface AdCampaign {
   id: string;
@@ -12,6 +12,7 @@ export interface AdCampaign {
   status: AdStatus;
   mediaUrl: string;
   thumbnailUrl?: string;
+  productPrice?: string;
   ctaText: string;
   ctaActionUrl?: string;
   durationHours: number;
@@ -39,6 +40,7 @@ export interface CreateAdPayload {
   placement?: AdPlacement;
   mediaUrl: string;
   thumbnailUrl?: string;
+  productPrice?: string;
   ctaText?: string;
   ctaActionUrl?: string;
   durationHours?: number;

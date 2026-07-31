@@ -15,7 +15,7 @@ const QUICK_ACTIONS = [
   { id: 'opportunity', title: 'Opportunity', icon: OpportunityIcon, route: null },
   { id: 'studyai', title: 'Study AI', icon: StudyAIIcon, route: null },
   { id: 'chat', title: 'Chat', icon: ChatIcon, route: null },
-  { id: 'advertize', title: 'Advertize', icon: AdvertIcon, route: '/(advert)/main' },
+  { id: 'advertize', title: 'Advertize', icon: AdvertIcon, route: '/(tabs)/(advert)/main' },
   { id: 'task', title: 'Task', icon: TaskEventIcon, route: null },
   { id: 'event', title: 'Event', icon: TaskEventIcon, route: null },
   { id: 'explore', title: 'Explore', icon: ExploreIcon, route: null },

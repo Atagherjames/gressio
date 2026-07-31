@@ -1,19 +1,22 @@
+import { createAdRequest } from '@/api/routes/ads';
 import { initializePayment, verifyPayment } from '@/api/routes/payments';
-import PaymentSuccessModal from '@/components/advert/PaymentSuccessModal';
 import FlutterwaveCheckout from '@/components/FlutterwaveCheckout';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
-import CustomInput from '@/components/ui/CustomInput';
+import NormalPill from '@/components/ui/NormalPill';
+import SimpleBox from '@/components/ui/SimpleBox';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
+import { useAdvertStore } from '@/store/advertStore';
 import { useAuthStore } from '@/store/auth';
 import * as Burnt from '@/utils/toast';
+import { Image as ExpoImage } from 'expo-image';
 import { useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import React, { useState } from 'react';
 import {
   Image,
-  ScrollView,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -21,32 +24,78 @@ import {
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 
+const PreviewMedia = ({ url }: { url: string }) => {
+  const isVideo = typeof url === 'string' && url.match(/\.(mp4|mov|webm)$/i);
+
+  if (isVideo) {
+    const player = useVideoPlayer(url, player => {
+      player.loop = true;
+      player.play();
+    });
+    return (
+      <VideoView
+        style={styles.previewImage}
+        player={player}
+        allowsFullscreen={false}
+        contentFit="cover"
+      />
+    );
+  }
+
+  return (
+    <ExpoImage
+      source={{ uri: url }}
+      style={styles.previewImage}
+      contentFit="cover"
+      contentPosition="top center"
+      transition={200}
+    />
+  );
+};
+
 export default function DurationBudget() {
   const router = useRouter();
   const { user } = useAuthStore();
+  const { advertType, headline, shortDesc, longDesc, productPrice, mediaUrl, selectedSchool, selectedFaculty, selectedDept, selectedLevel, startDate, endDate, totalBudget, optimizationOption } = useAdvertStore();
 
   const [loading, setLoading] = useState(false);
   const [checkoutConfig, setCheckoutConfig] = useState<{ txRef: string; amount: number } | null>(null);
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const successTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleSuccessComplete = () => {
-    if (successTimerRef.current) {
-      clearTimeout(successTimerRef.current);
-      successTimerRef.current = null;
-    }
-    setShowSuccessModal(false);
-    router.dismissAll();
-    router.replace('/(advert)/main');
+  const formatAudience = () => {
+    const parts = [];
+    if (selectedSchool) parts.push(selectedSchool);
+    if (selectedFaculty) parts.push(selectedFaculty);
+    if (selectedDept) parts.push(selectedDept);
+    if (selectedLevel) parts.push(selectedLevel);
+    return parts.length > 0 ? parts.join(' • ').toLowerCase() : 'whole campus';
   };
+
+  const durationHours = advertType === '24h' ? 24 : 168;
+  let cost = 1500;
+  if (durationHours === 168) cost = 7500;
+  else if (durationHours >= 720) cost = 25000;
 
   const handleStartAd = async () => {
     try {
       setLoading(true);
-      // Initialize payment for 24 hours advert
+
+      const createdAd = await createAdRequest({
+        title: headline,
+        description: longDesc || shortDesc,
+        productPrice: productPrice || undefined,
+        advertiserName: user?.username || "",
+        advertiserLogo: user?.profileImage || undefined,
+        placement: advertType === '24h' ? 'STORY_24H' : 'SPONSORED_GRID',
+        mediaUrl: mediaUrl,
+        durationHours: durationHours,
+        targetUniversities: selectedSchool ? [selectedSchool] : undefined,
+        targetFaculties: selectedFaculty ? [selectedFaculty] : undefined,
+      });
+
       const res = await initializePayment({
         type: 'ADVERT_PURCHASE',
-        advertDurationHours: 24,
+        advertDurationHours: durationHours,
+        advertId: createdAd.id,
       });
       setCheckoutConfig({
         txRef: res.txRef,
@@ -68,15 +117,8 @@ export default function DurationBudget() {
         flwTransactionId: data.transaction_id?.toString() || data.id?.toString(),
       });
       setCheckoutConfig(null);
-
-      // Show the modal
-      setShowSuccessModal(true);
-
-      // Auto dismiss after 10 seconds and navigate
-      successTimerRef.current = setTimeout(() => {
-        handleSuccessComplete();
-      }, 10000);
-
+      router.dismissAll();
+      router.replace('/(tabs)/(advert)/success');
     } catch (error: any) {
       const message = error?.response?.data?.message || 'Payment verification failed';
       Burnt.toast({ title: 'Error', message, preset: 'error', duration: 3 });
@@ -86,14 +128,13 @@ export default function DurationBudget() {
     }
   };
 
-  // We don't return FlutterwaveCheckout early anymore!
-  // It will be rendered at the bottom of the screen so the form stays visible.
 
   return (
     <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
       <AppHeader
         title="ADVERT PAGE"
         titleColor={COLORS.white}
+        isGradient={true}
         right={
           <View style={styles.headerCircle}>
             {user?.profileImage ? (
@@ -112,71 +153,126 @@ export default function DurationBudget() {
         showsVerticalScrollIndicator={false}
       >
         <AppText style={styles.mainHeading}>4. DURATION & BUDGET</AppText>
-        <AppText style={styles.subHeading}>24 - HOUR STATUS ADS</AppText>
+        <AppText style={styles.subHeading}>
+          {advertType === '24h' ? '24 - HOUR STATUS ADS' : 'Normal Advert'}
+        </AppText>
 
-        {/* Duration */}
-        <AppText style={styles.sectionTitle}>1. Duration</AppText>
-        <CustomInput
-          placeholder="AUTO-SET TO 24 HOUR"
-          value=""
-          onChangeText={() => { }}
-          editable={false}
-        />
+        {advertType === '24h' ? (
+          <>
+            {/* 24 HOUR STATUS ADS LAYOUT */}
+            <AppText style={styles.sectionTitle}>1. Duration</AppText>
+            <SimpleBox text="AUTO-SET TO 24 HOUR" />
+            <View style={{ height: 16 }} />
 
-        {/* Budget */}
-        <AppText style={styles.sectionTitle}>2. Budget</AppText>
-        <CustomInput
-          placeholder="TOTAL COST (24 Hours)"
-          value=""
-          onChangeText={() => { }}
-          editable={false}
-        />
+            <AppText style={styles.sectionTitle}>2. Budget</AppText>
+            <SimpleBox text="TOTAL COST (24 Hours)" />
+            <View style={{ height: 16 }} />
 
-        {/* Budget Optimization */}
-        <AppText style={styles.sectionTitle}>3. Budget Optimization</AppText>
-        <View style={styles.optimizationCard}>
-          <AppText style={styles.optimizationText}>Optimize for views</AppText>
-          <AppText style={styles.optimizationText}>Optimize for Click</AppText>
-        </View>
+            <AppText style={styles.sectionTitle}>3. Budget Optimization</AppText>
+            <View style={styles.multiBox}>
+              <AppText style={styles.simpleBoxText}>Optimize for views</AppText>
+              <AppText style={[styles.simpleBoxText, { marginTop: 8 }]}>Optimize for Click</AppText>
+            </View>
+            <View style={{ height: 24 }} />
 
-        {/* Preview & Pay */}
-        <AppText style={styles.sectionTitleHuge}>4. PREVIEW & PAY</AppText>
+            <AppText style={styles.mainHeading}>4. PREVIEW & PAY</AppText>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.previewRow}>
-          {/* Card 1 */}
-          <View style={styles.previewCard}>
-            <View style={styles.imagePlaceholder} />
-            <AppText style={styles.previewTitle}>Catchy title</AppText>
-            <AppText style={styles.previewDesc}>Description on ads</AppText>
-            <TouchableOpacity style={styles.startAdBtn} activeOpacity={0.8} onPress={() => { }}>
-              <AppText style={styles.startAdText}>Start an Ad</AppText>
-            </TouchableOpacity>
-          </View>
+            <View style={styles.previewCard}>
+              <PreviewMedia url={mediaUrl || ''} />
+              <View style={styles.previewContent}>
+                <View style={styles.previewHeaderRow}>
+                  {user?.profileImage ? (
+                    <Image source={{ uri: user.profileImage }} style={styles.previewAvatar} />
+                  ) : (
+                    <View style={styles.previewAvatar} />
+                  )}
+                  <AppText style={styles.previewTitle} numberOfLines={1}>
+                    {headline || ''}
+                  </AppText>
+                </View>
+                {shortDesc ? (
+                  <AppText style={styles.previewDesc}>
+                    {shortDesc}
+                  </AppText>
+                ) : null}
+                {productPrice ? (
+                  <AppText style={styles.previewPrice}>₦{productPrice}</AppText>
+                ) : null}
 
-          {/* Card 2 */}
-          <View style={styles.previewCard}>
-            <View style={styles.imagePlaceholder} />
-            <AppText style={styles.previewTitle}>Catchy title</AppText>
-            <AppText style={styles.previewDesc}>Description on ads</AppText>
-            <TouchableOpacity style={styles.startAdBtn} activeOpacity={0.8} onPress={() => { }}>
-              <AppText style={styles.startAdText}>Start an Ad</AppText>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
+                <View style={styles.previewBtnRow}>
+                  <View style={styles.previewLearnBtn}>
+                    <AppText style={styles.previewLearnBtnText}>Learn More</AppText>
+                  </View>
+                  <View style={styles.previewBuyBtn}>
+                    <AppText style={styles.previewBuyBtnText}>Buy</AppText>
+                  </View>
+                </View>
+              </View>
+            </View>
 
-        {/* Campaign Summary */}
-        <View style={styles.summaryBox}>
-          <AppText style={styles.summaryTitle}>Campaign Summary</AppText>
-          <AppText style={styles.summaryItem}>Type: 24 - hour status ads</AppText>
-          <AppText style={styles.summaryItem}>Audience: whole campus</AppText>
-          <AppText style={styles.summaryItem}>Duration: 24 hours</AppText>
-          <AppText style={styles.summaryItem}>Cost: N1500</AppText>
-        </View>
+            <View style={styles.summaryContainer}>
+              <AppText style={styles.summaryTitle}>Campaign Summary</AppText>
+              <AppText style={styles.summaryText}>Type: {advertType === '24h' ? '24 - hour status ads' : 'Normal Advert'}</AppText>
+              <AppText style={styles.summaryText}>Audience: {formatAudience()}</AppText>
+              <AppText style={styles.summaryText}>Duration: {advertType === '24h' ? '24 hours' : '1 week'}</AppText>
+              <AppText style={styles.summaryText}>Cost: ₦{cost.toLocaleString()}</AppText>
+            </View>
 
-        <TouchableOpacity style={styles.checkoutBtn} activeOpacity={0.8} onPress={handleStartAd}>
-          <AppText style={styles.checkoutBtnText}>Checkout</AppText>
-        </TouchableOpacity>
+            <View style={styles.bottomBtns}>
+              <TouchableOpacity style={styles.backBtn} activeOpacity={0.8} onPress={() => router.back()}>
+                <AppText style={styles.backBtnText}>BACK</AppText>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.nextDarkBtn} activeOpacity={0.8} onPress={handleStartAd}>
+                <AppText style={styles.nextDarkBtnText}>NEXT</AppText>
+              </TouchableOpacity>
+            </View>
+          </>
+        ) : (
+          <>
+            {/* NORMAL ADVERT LAYOUT */}
+            <AppText style={styles.sectionTitle}>Start Date</AppText>
+            <NormalPill text={startDate || "Oct 26, 2023"} />
+            <View style={{ height: 16 }} />
+            <NormalPill text={endDate || "March 26, 2023"} />
 
+            <View style={styles.placementHeaderRow}>
+              <AppText style={styles.sectionTitle}>Placement Type</AppText>
+            </View>
+            <View style={styles.totalBudgetRow}>
+              <AppText style={styles.totalBudgetLabel}>Total Budget</AppText>
+              <AppText style={styles.loneDailyLabel}>Lone Daily Budget</AppText>
+            </View>
+            <NormalPill text={`₦${cost.toLocaleString()}`} isOpt={true} />
+
+            <View style={styles.optimizationRow}>
+              <AppText style={styles.sectionTitle}>Budget Optimization</AppText>
+              <AppText style={styles.optionalLabel}>(Optional)</AppText>
+            </View>
+            {optimizationOption ? (
+              <>
+                <NormalPill text={optimizationOption} isOpt={true} />
+                <View style={{ height: 16 }} />
+              </>
+            ) : (
+              <>
+                <NormalPill text="Optimize for clicks" isOpt={true} />
+                <View style={{ height: 16 }} />
+                <NormalPill text="Optimize for Impression" isOpt={true} />
+                <View style={{ height: 16 }} />
+              </>
+            )}
+            <NormalPill text="Next: Preview & Pay" isOpt={true} />
+
+            <View style={styles.bottomBtns}>
+              <TouchableOpacity style={styles.cancelBtn} activeOpacity={0.8} onPress={() => router.back()}>
+                <AppText style={styles.cancelBtnText}>CANCEL</AppText>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.submitBtn} activeOpacity={0.8} onPress={handleStartAd}>
+                <AppText style={styles.submitBtnText}>MAKE PAYMENT</AppText>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
         <View style={{ height: 40 }} />
       </KeyboardAwareScrollView>
 
@@ -192,11 +288,6 @@ export default function DurationBudget() {
           }}
         />
       )}
-
-      <PaymentSuccessModal
-        visible={showSuccessModal}
-        onClose={handleSuccessComplete}
-      />
     </ScreenWrapper>
   );
 }
@@ -215,18 +306,19 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: 16,
-    paddingTop: 68,
-    paddingBottom: 40,
+    paddingTop: 60,
+    paddingBottom: 70,
   },
   mainHeading: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '900',
     color: COLORS.primary,
     fontFamily: FONTS.opensan,
     marginBottom: 4,
+    letterSpacing: 0.5,
   },
   subHeading: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.grey,
     fontFamily: FONTS.opensan,
@@ -234,80 +326,158 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   sectionTitle: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '800',
-    color: COLORS.primary,
+    color: COLORS.black,
     fontFamily: FONTS.opensan,
     marginBottom: 8,
-    marginTop: 6,
   },
-  sectionTitleHuge: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: COLORS.primary,
+
+  placementHeaderRow: {
+    marginTop: 24,
+    marginBottom: 4,
+  },
+  totalBudgetRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginBottom: 12,
+  },
+  totalBudgetLabel: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.black,
     fontFamily: FONTS.opensan,
-    marginBottom: 16,
-    marginTop: 16,
+    marginRight: 8,
   },
-  optimizationCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 16,
-  },
-  optimizationText: {
-    fontSize: 12,
-    fontWeight: '600',
+  loneDailyLabel: {
+    fontSize: 11,
+    fontWeight: '700',
     color: COLORS.grey,
     fontFamily: FONTS.opensan,
-    marginVertical: 4,
+    marginBottom: 1,
   },
-  previewRow: {
-    paddingBottom: 16,
+  optimizationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 32,
+    marginBottom: 8,
   },
+  optionalLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: COLORS.grey,
+    fontFamily: FONTS.opensan,
+    marginLeft: 6,
+    marginBottom: 7,
+  },
+
+  // 24H Simple Box Styles
+  multiBox: {
+    backgroundColor: COLORS.white,
+    borderRadius: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+  },
+  simpleBoxText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.black,
+    fontFamily: FONTS.opensan,
+  },
+  // Preview Card
   previewCard: {
     backgroundColor: COLORS.white,
     borderRadius: 12,
-    padding: 12,
-    marginRight: 16,
-    width: 160,
+    overflow: 'hidden',
+    marginTop: 16,
+    marginBottom: 24,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
-  imagePlaceholder: {
+  previewImage: {
     width: '100%',
-    height: 120,
-    backgroundColor: COLORS.milky,
-    borderRadius: 8,
-    marginBottom: 12,
+    aspectRatio: 16 / 9,
+    backgroundColor: '#E2E8F0',
   },
-  previewTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.primary,
-    fontFamily: FONTS.opensan,
+  previewContent: {
+    padding: 16,
+  },
+  previewHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 2,
   },
+  previewAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#5A53FF',
+    marginRight: 12,
+  },
+  previewTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: COLORS.black,
+    fontFamily: FONTS.opensan,
+    flex: 1,
+  },
   previewDesc: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: COLORS.primary,
+    fontSize: 15,
+    color: COLORS.black,
     fontFamily: FONTS.opensan,
-    marginBottom: 12,
+    lineHeight: 22,
+    marginBottom: 16,
+    marginLeft: 48,
   },
-  startAdBtn: {
-    backgroundColor: COLORS.blue,
-    paddingVertical: 8,
+  previewPrice: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: COLORS.black,
+    fontFamily: FONTS.opensan,
+    marginBottom: 16,
+    marginLeft: 48,
+  },
+  previewBtnRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  previewLearnBtn: {
+    flex: 1,
+    borderWidth: 1.5,
+    borderColor: COLORS.black,
+    backgroundColor: COLORS.white,
     borderRadius: 6,
+    paddingVertical: 12,
     alignItems: 'center',
+    marginRight: 8,
   },
-  startAdText: {
-    color: COLORS.white,
-    fontSize: 12,
-    fontWeight: '700',
+  previewLearnBtnText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.black,
     fontFamily: FONTS.opensan,
   },
-  summaryBox: {
-    marginTop: 24,
+  previewBuyBtn: {
+    flex: 1,
+    backgroundColor: '#FF0000',
+    borderRadius: 6,
+    paddingVertical: 12,
+    alignItems: 'center',
+    marginLeft: 8,
+  },
+  previewBuyBtnText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.white,
+    fontFamily: FONTS.opensan,
+  },
+
+  // Summary
+  summaryContainer: {
+    marginBottom: 24,
   },
   summaryTitle: {
     fontSize: 14,
@@ -316,23 +486,69 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.opensan,
     marginBottom: 4,
   },
-  summaryItem: {
+  summaryText: {
     fontSize: 14,
     fontWeight: '800',
     color: COLORS.black,
     fontFamily: FONTS.opensan,
-    marginBottom: 4,
+    marginBottom: 2,
   },
-  checkoutBtn: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: 14,
+
+  // Buttons
+  bottomBtns: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 16,
+  },
+  cancelBtn: {
+    width: '48%',
+    backgroundColor: COLORS.blueLightest,
+    paddingVertical: 16,
     borderRadius: 8,
     alignItems: 'center',
-    marginTop: 24,
   },
-  checkoutBtnText: {
+  cancelBtnText: {
+    color: COLORS.black,
+    fontSize: 12,
+    fontWeight: '800',
+    fontFamily: FONTS.opensan,
+  },
+  submitBtn: {
+    width: '48%',
+    backgroundColor: COLORS.primary,
+    paddingVertical: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  submitBtnText: {
     color: COLORS.white,
-    fontSize: 16,
+    fontSize: 12,
+    fontWeight: '800',
+    fontFamily: FONTS.opensan,
+  },
+  backBtn: {
+    width: '48%',
+    backgroundColor: '#C5C9FF',
+    paddingVertical: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  backBtnText: {
+    color: COLORS.black,
+    fontSize: 12,
+    fontWeight: '800',
+    fontFamily: FONTS.opensan,
+  },
+  nextDarkBtn: {
+    width: '48%',
+    backgroundColor: '#16192B',
+    paddingVertical: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  nextDarkBtnText: {
+    color: COLORS.white,
+    fontSize: 12,
     fontWeight: '800',
     fontFamily: FONTS.opensan,
   },
