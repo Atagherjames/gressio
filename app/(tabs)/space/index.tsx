@@ -22,18 +22,18 @@ const Index = () => {
     : require('@/assets/images/profile.png');
 
   return (
-     <ScreenWrapper bg={COLORS.milky}>
+    <ScreenWrapper bg={COLORS.milky}>
       <SafeAreaView style={{ flex: 1 }}>
         <ProfileHeaderRow />
         <ScrollView
           style={{ backgroundColor: COLORS.milky }}
           contentContainerStyle={{
             paddingBottom: TAB_BAR_HEIGHT,
-            paddingTop: 40,
+            // paddingTop: 40,
           }}
           showsVerticalScrollIndicator={false}
         >
-          <MySpaceHeader 
+          <MySpaceHeader
             username={displayName}
             bio={user?.bio || 'Write a little about yourself'}
             followers={user?.followerCount || 0}

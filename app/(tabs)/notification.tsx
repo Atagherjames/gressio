@@ -4,9 +4,10 @@ import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useSocket, useSocketEvent } from '@/hooks/useSocket';
+import { useTabStore } from '@/store/tabStore';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import React, { useEffect, useState } from 'react';
 import { FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -41,8 +42,18 @@ const MessageMedia = ({ source }: { source: any }) => {
 };
 
 const Index = () => {
-  const navigation = useNavigation();
-  const [activeTab, setActiveTab] = useState<'message' | 'notification'>('notification');
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
+  const { activeTab: storeActiveTab } = useTabStore();
+  const [activeTab, setActiveTab] = useState<'message' | 'notification'>(
+    tab === 'message' ? 'message' : 'notification'
+  );
+
+  useEffect(() => {
+    if (tab === 'message' || tab === 'notification') {
+      setActiveTab(tab);
+    }
+  }, [tab]);
+
   const { socket } = useSocket();
   const queryClient = useQueryClient();
 
@@ -70,7 +81,13 @@ const Index = () => {
     <ScreenWrapper bg={COLORS.milky}>
       <Spinner visible={isNotifsLoading} color={COLORS.primary} />
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => {
+          if (storeActiveTab === 'index') {
+            router.navigate('/');
+          } else {
+            router.navigate(`/(tabs)/${storeActiveTab}` as any);
+          }
+        }}>
           <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }} />

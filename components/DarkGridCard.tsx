@@ -1,20 +1,26 @@
-import Chats from "@/assets/images/icons/chats.svg";
-import Double from "@/assets/images/icons/double.svg";
-import Study from "@/assets/images/icons/study.svg";
+import FinishedCourse from "@/assets/images/icons/finished-course.svg";
+import UnfinishedCourse from "@/assets/images/icons/unfinished-course.svg";
+import StudyProgress from "@/assets/images/icons/study-progress.svg";
+import CourseOutline from "@/assets/images/icons/course-outline.svg";
+import AnswerPQ from "@/assets/images/icons/answer-pq.svg";
+import StudyAI from "@/assets/images/icons/study-ai.svg";
+import ChatSolid from "@/assets/images/icons/chat-solid.svg";
+import DownloadIcon from "@/assets/images/icons/download-icon.svg";
 import COLORS from "@/constants/colors";
 import { router } from "expo-router";
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import AppText from '@/components/ui/AppText';
 
-
 const gridCards = [
-  { label: 'Finished Course', icon: <Double width={25} height={25} /> },
-  { label: 'Unfinished Course', icon: <Double width={25} height={25} /> },
-  { label: 'Chat', icon: <Chats width={25} height={25} /> },
-  { label: 'Task / Events', icon: <Double width={25} height={25} /> },
-  { label: 'Study AI', icon: <Study width={25} height={25} /> },
-  { label: 'Downloads', icon: <Double width={25} height={25} /> },
+  { label: 'Finished Course', icon: <FinishedCourse width={25} height={25} />, route: '/space/finished' },
+  { label: 'Unfinished Course', icon: <UnfinishedCourse width={25} height={25} />, route: '/space/unfinished' },
+  { label: 'Study Progress', icon: <StudyProgress width={25} height={25} />, route: '/space/progress' },
+  { label: 'Course Outline', icon: <CourseOutline width={20} height={25} />, route: '/space/outline' },
+  { label: 'Answer PQ', icon: <AnswerPQ width={30} height={18} />, route: '/space/answer-pq' },
+  { label: 'Study AI', icon: <StudyAI width={30} height={22} />, route: '/space/studyai' },
+  { label: 'Chat', icon: <ChatSolid width={25} height={25} />, route: '/(tabs)/space/chats' },
+  { label: 'Download', icon: <DownloadIcon width={21} height={21} />, route: '/space/downloads' },
 ];
 
 const DarkCardGrid = () => (
@@ -25,7 +31,7 @@ const DarkCardGrid = () => (
         style={styles.gridCard}
         activeOpacity={0.8}
         onPress={() => {
-          idx == 5 && router.push('/space/downloads') || idx==4 && router.push('/space/studyai')|| idx==3 && router.push('/space/notes');
+          if (item.route) router.push(item.route as any);
         }}
       >
         {item.icon}
@@ -45,13 +51,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24, 
   },
   gridCard: {
-    width: 95, 
-    height: 73,
-    backgroundColor: COLORS.primary,
+    width: '23%', 
+    height: 75,
+    backgroundColor: '#1E2235', // Match the dark color in the screenshot
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 18,
+    marginBottom: 14,
     paddingVertical: 12, 
     elevation: 2,
   },
@@ -59,7 +65,7 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     textAlign: 'center',
     fontWeight: '600',
-    fontSize: 12, 
+    fontSize: 9, 
     marginTop: 6,
   },
 });

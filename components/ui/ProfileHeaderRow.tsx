@@ -1,12 +1,13 @@
 import Hamburger from "@/assets/images/icons/hamburger.svg";
 import ProfileSettingIcon from "../icons/ProfileSetting";
 
-import COLORS from "@/constants/colors";
-import { Ionicons } from "@expo/vector-icons";
+import SharedGradient from '@/components/ui/SharedGradient';
 import { useNavigation } from "@react-navigation/native";
 import { router, useSegments } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
+import Svg, { Defs, Rect } from 'react-native-svg';
+import ProfileSideMenu from '../ProfileSideMenu';
 
 const ProfileHeaderRow: React.FC = () => {
   const navigation = useNavigation();
@@ -16,18 +17,47 @@ const ProfileHeaderRow: React.FC = () => {
     segments[0] === "(tabs)" &&
     segments[1] === "space";
 
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const handleEditProfile = () => {
+    setShowDropdown(false);
+    router.push('/(tabs)/edit-profile');
+  };
+
   return (
     <View style={styles.headerRow}>
-      <TouchableOpacity onPress={() => router.back()}>
-        <Ionicons name="arrow-back" size={22} color={COLORS.white} />
-      </TouchableOpacity>
+      <View style={StyleSheet.absoluteFill}>
+        <Svg width="100%" height="100%" preserveAspectRatio="none">
+          <Defs>
+            <SharedGradient id="profileHeaderGrad" />
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#profileHeaderGrad)" />
+        </Svg>
+      </View>
       <View style={{ flex: 1 }} />
-      <TouchableOpacity>
-        {isTabsSpaceScreen
-          ? <TouchableOpacity onPress={() => router.push('/space/settings')}><ProfileSettingIcon width={24} height={24} /></TouchableOpacity >
-          : <Hamburger width={24} height={24} />
-        }
-      </TouchableOpacity>
+      <View style={{ position: 'relative' }}>
+        <TouchableOpacity onPress={() => {
+          if (!isTabsSpaceScreen) {
+            setShowDropdown(prev => !prev);
+          } else {
+            router.push('/space/settings');
+          }
+        }}>
+          {isTabsSpaceScreen
+            ? <ProfileSettingIcon width={24} height={24} />
+            : <Hamburger width={24} height={24} />
+          }
+        </TouchableOpacity>
+
+        <ProfileSideMenu
+          isOpen={showDropdown}
+          onClose={() => setShowDropdown(false)}
+          onNavigate={(routeStr) => {
+            setShowDropdown(false);
+            router.push(routeStr as any);
+          }}
+        />
+      </View>
     </View>
   );
 };
@@ -38,8 +68,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     width: "100%",
     paddingHorizontal: 14,
-    height: 44, 
-    backgroundColor: COLORS.primary,
+    height: 44,
+    backgroundColor: 'transparent',
     zIndex: 99,
     position: "absolute",
     top: 0,

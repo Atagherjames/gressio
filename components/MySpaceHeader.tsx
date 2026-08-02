@@ -9,6 +9,8 @@ import { ProfileHeaderProps } from "@/types/screen";
 import { router } from "expo-router";
 import React from 'react';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Svg, { Defs, Rect } from 'react-native-svg';
+import SharedGradient from '@/components/ui/SharedGradient';
 
 const ICON_SIZE = 45;
 
@@ -22,6 +24,14 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
 }) => {
   return (
     <View style={styles.container}>
+      <View style={StyleSheet.absoluteFill}>
+        <Svg width="100%" height="100%" preserveAspectRatio="none" style={styles.svgBackground}>
+          <Defs>
+            <SharedGradient id="profileHeaderGrad" />
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#profileHeaderGrad)" />
+        </Svg>
+      </View>
       <Image source={profilePic} style={styles.avatar} />
       <AppText style={styles.username}>{username}</AppText>
 
@@ -84,7 +94,7 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    backgroundColor: COLORS.primary,
+    backgroundColor: 'transparent',
     borderBottomLeftRadius: 15,
     borderBottomRightRadius: 15,
     paddingTop: 12,
@@ -97,6 +107,10 @@ const styles = StyleSheet.create({
     elevation: 4,
     marginBottom: ICON_SIZE / 2,
     position: 'relative',
+    overflow: 'visible', // allows the floating icons to show
+  },
+  svgBackground: {
+    borderRadius: 15,
   },
   avatar: {
     width: 74,

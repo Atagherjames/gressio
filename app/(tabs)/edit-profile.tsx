@@ -8,6 +8,7 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { useAuthStore } from '@/store/auth';
+import { useTabStore } from '@/store/tabStore';
 import { useToastStore } from '@/store/toastStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -27,6 +28,7 @@ const EDIT_SIZE = 32;
 
 const Index: React.FC = () => {
   const router = useRouter();
+  const { activeTab: storeActiveTab } = useTabStore();
   const { user, setUser } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const { pickImage, uploadFile, isUploading } = useFileUpload({ folderPath: 'PROFILE', showSuccessToast: false });
@@ -71,6 +73,14 @@ const Index: React.FC = () => {
     }
   };
 
+  const goBack = () => {
+    if (storeActiveTab === 'index') {
+      router.navigate('/');
+    } else {
+      router.navigate(`/(tabs)/${storeActiveTab}` as any);
+    }
+  };
+
   const handleSave = async () => {
     try {
       setLoading(true);
@@ -106,11 +116,9 @@ const Index: React.FC = () => {
         preset: "done",
         duration: 3,
       });
-      router.back();
+      goBack();
     } catch (err: any) {
       setLoading(false);
-      console.log('--- FRONTEND PROFILE UPDATE ERROR ---', err);
-      console.log('Response data:', err?.response?.data);
       useToastStore.getState().showToast({
         title: "Error",
         message: err?.response?.data?.message || err.message || "Failed to update profile",
@@ -124,7 +132,15 @@ const Index: React.FC = () => {
     <ScreenWrapper bg={COLORS.milky}>
       <Spinner visible={loading || isUploading} color={COLORS.primary} />
       {/* Top bar */}
-      <AppHeader title="EDIT PROFILE" />
+      <AppHeader
+        title="EDIT PROFILE"
+        isGradient={true}
+        left={
+          <TouchableOpacity onPress={goBack}>
+            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+          </TouchableOpacity>
+        }
+      />
 
       <KeyboardAwareScrollView
         style={styles.scroll}
@@ -143,11 +159,11 @@ const Index: React.FC = () => {
                 />
               ) : (
                 <View style={[styles.avatar, styles.avatarPlaceholder]}>
-                  <Ionicons name="person" size={50} color="#fff" />
+                  <Ionicons name="person" size={50} color={COLORS.white} />
                 </View>
               )}
               <View style={styles.avatarEditBtn}>
-                <Camera height={16} width={16} fill="#fff" />
+                <Camera height={16} width={16} fill={COLORS.white} />
               </View>
             </TouchableOpacity>
           </View>
@@ -207,7 +223,7 @@ const styles = StyleSheet.create({
     height: AVATAR_SIZE,
     borderRadius: AVATAR_SIZE / 2,
     borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: COLORS.white,
   },
   avatarPlaceholder: {
     backgroundColor: '#312E3F',
@@ -221,11 +237,8 @@ const styles = StyleSheet.create({
     width: EDIT_SIZE,
     height: EDIT_SIZE,
     borderRadius: EDIT_SIZE / 2,
-    // backgroundColor: '#6B4EFF',
     alignItems: 'center',
     justifyContent: 'center',
-    // borderWidth: 2,
-    // borderColor: '#fff',
   },
   card: {
     marginHorizontal: 5,

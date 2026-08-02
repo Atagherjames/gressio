@@ -1,8 +1,8 @@
-import * as RealBurnt from 'burnt';
 import { useToastStore } from '@/store/toastStore';
-import type { ToastOptions, ToastPreset, BurntToastParams, BurntAlertParams } from '@/types/toast';
+import type { BurntAlertParams, ToastOptions, ToastPreset } from '@/types/toast';
+import * as RealBurnt from 'burnt';
 
-export type { ToastOptions, ToastPreset, BurntToastParams, BurntAlertParams } from '@/types/toast';
+export type { BurntAlertParams, BurntToastParams, ToastOptions, ToastPreset } from '@/types/toast';
 
 export const toast = (options: ToastOptions) => {
   const { title, message, preset = 'done', duration = 3.5 } = options;
@@ -11,12 +11,12 @@ export const toast = (options: ToastOptions) => {
     preset === 'error'
       ? 'error'
       : preset === 'done' || preset === 'success'
-      ? 'done'
-      : preset === 'warn' || preset === 'warning'
-      ? 'warn'
-      : preset === 'info'
-      ? 'info'
-      : 'custom';
+        ? 'done'
+        : preset === 'warn' || preset === 'warning'
+          ? 'warn'
+          : preset === 'info'
+            ? 'info'
+            : 'custom';
 
   useToastStore.getState().showToast({
     title,

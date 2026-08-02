@@ -1,5 +1,6 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { useAuth } from '@/hooks/ctx';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,14 +13,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
 import Spinner from 'react-native-loading-spinner-overlay';
+import TermsModal from '@/components/TermsModal';
 
 const TAB_BAR_HEIGHT = 90;
 
 const ProfileSettingsScreen: React.FC = () => {
   const { logout, user } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [termsVisible, setTermsVisible] = useState(false);
   const router = useRouter();
 
   const handleSignOut = async () => {
@@ -72,7 +74,7 @@ const ProfileSettingsScreen: React.FC = () => {
               <AppText style={styles.headerName}>{displayName}</AppText>
               <AppText style={styles.headerEmail}>{displayEmail}</AppText>
 
-              <TouchableOpacity style={styles.editButton} onPress={() => router.push("/(tabs)/space/edit")}>
+              <TouchableOpacity style={styles.editButton} onPress={() => router.push("/(tabs)/edit-profile")}>
                 <AppText style={styles.editButtonText}>EDIT</AppText>
               </TouchableOpacity>
             </View>
@@ -83,7 +85,7 @@ const ProfileSettingsScreen: React.FC = () => {
         <View style={styles.card}>
           {/* Account */}
           <AppText style={styles.sectionTitle}>Account</AppText>
-          <SettingsRow icon="person-circle-outline" label="Edit profile" onPress={() => router.push("/(tabs)/space/edit")} />
+          <SettingsRow icon="person-circle-outline" label="Edit profile" onPress={() => router.push("/(tabs)/edit-profile")} />
           <SettingsRow icon="shield-checkmark-outline" label="Security" />
           <SettingsRow icon="lock-closed-outline" label="Privacy" />
 
@@ -91,7 +93,7 @@ const ProfileSettingsScreen: React.FC = () => {
           <AppText style={styles.sectionTitle}>Support & About</AppText>
           <SettingsRow icon="card-outline" label="My Subscription" />
           <SettingsRow icon="help-circle-outline" label="Help & Support" />
-          <SettingsRow icon="document-text-outline" label="Terms and Policies" />
+          <SettingsRow icon="document-text-outline" label="Terms and Policies" onPress={() => setTermsVisible(true)} />
 
           {/* Cache & cellular */}
           <AppText style={styles.sectionTitle}>Cache & cellular</AppText>
@@ -105,6 +107,8 @@ const ProfileSettingsScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <TermsModal visible={termsVisible} onClose={() => setTermsVisible(false)} />
     </ScreenWrapper>
   );
 };
@@ -137,7 +141,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     borderBottomLeftRadius: 6,
     borderBottomRightRadius: 6,
-    overflow: 'hidden', 
+    overflow: 'hidden',
   },
   headerTopRow: {
     flexDirection: 'row',

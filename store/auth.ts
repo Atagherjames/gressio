@@ -1,10 +1,11 @@
-import { create } from 'zustand';
-import { deleteSecureItem, saveSecureItem } from '@/hooks/function';
-import { AUTH_KEY, LAST_ACTIVITY_KEY, ONBOARDING_KEY } from '@/constants/url';
 import { logoutRequest } from '@/api/routes/auth';
-import type { AuthState, User, UserRole } from '@/types/auth';
+import { AUTH_KEY, LAST_ACTIVITY_KEY, ONBOARDING_KEY } from '@/constants/url';
+import { deleteSecureItem, saveSecureItem } from '@/hooks/function';
+import type { AuthState, UserRole } from '@/types/auth';
+import { create } from 'zustand';
+import { useMarketplaceStore } from './marketplaceStore';
 
-export type { UserRole, User, AuthState } from '@/types/auth';
+export type { AuthState, User, UserRole } from '@/types/auth';
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   // Initial state
@@ -49,7 +50,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         saveSecureItem(ONBOARDING_KEY, { hasOnboarded: true }),
       ]);
     } catch (e) {
-      console.error('[authStore] Failed to save session to SecureStore:', e);
     }
     set({
       isAuthenticated: Boolean(cleanToken),
@@ -65,12 +65,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     try {
       if (get().isAuthenticated && get().token) {
-        await logoutRequest().catch(() => {});
+        await logoutRequest().catch(() => { });
       }
       await Promise.all([
         deleteSecureItem(AUTH_KEY),
         deleteSecureItem(LAST_ACTIVITY_KEY),
+        deleteSecureItem('MARKETPLACE_CART'),
       ]);
+      useMarketplaceStore.getState().clearCart();
     } catch (e) {
 
     }

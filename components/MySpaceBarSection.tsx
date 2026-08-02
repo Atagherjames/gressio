@@ -9,8 +9,8 @@ import AppText from '@/components/ui/AppText';
 
 const cards = [
   { label: 'Personal Note', color: COLORS.yellow },
+  { label: 'Task & Event', color: COLORS.yellow },
   { label: 'Time Table', color: COLORS.tabColor },
-  { label: 'Sleep Screen', color: COLORS.blue },
 ];
 
 const MySpaceBarSection = () => (
@@ -41,6 +41,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     marginBottom: 12,
     height: 50,
+    borderRadius: 10,
     elevation: 1,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
@@ -48,19 +49,21 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   iconContainer: {
-    width: 40,
+    width: 48,
     height: "100%",
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
+    borderTopLeftRadius: 10,
+    borderBottomLeftRadius: 10,
   },
   textContainer: {
     flex: 1,
     justifyContent: 'center',
   },
   title: {
-    color: COLORS.black,
-    fontSize: 15,
+    color: '#666666',
+    fontSize: 16,
     fontWeight: '500',
   },
   caret: {

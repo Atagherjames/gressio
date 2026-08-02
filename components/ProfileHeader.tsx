@@ -4,7 +4,10 @@ import COLORS from '@/constants/colors';
 import { formatStat } from '@/hooks/function';
 import React from 'react';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { router } from 'expo-router';
 import AppText from '@/components/ui/AppText';
+import Svg, { Defs, Rect } from 'react-native-svg';
+import SharedGradient from '@/components/ui/SharedGradient';
 
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   username,
@@ -16,6 +19,14 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 }) => {
   return (
     <View style={styles.container}>
+      <View style={StyleSheet.absoluteFill}>
+        <Svg width="100%" height="100%" preserveAspectRatio="none" style={styles.svgBackground}>
+          <Defs>
+            <SharedGradient id="profileHeaderGrad" />
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#profileHeaderGrad)" />
+        </Svg>
+      </View>
       <Image source={profilePic} style={styles.avatar} />
       <AppText style={styles.username}>{username}</AppText>
       <View style={styles.bioRow}>
@@ -37,7 +48,10 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         </View>
       </View>
       <View style={styles.actions}>
-        <TouchableOpacity style={styles.messageBtn}>
+        <TouchableOpacity 
+          style={styles.messageBtn}
+          onPress={() => router.push({ pathname: '/notification', params: { tab: 'message' } })}
+        >
           <AppText style={styles.btnMessageText}>MESSAGE</AppText>
         </TouchableOpacity>
         <TouchableOpacity style={styles.followBtn}>
@@ -51,7 +65,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    backgroundColor: COLORS.primary,
+    backgroundColor: 'transparent',
     borderBottomLeftRadius: 15,
     borderBottomRightRadius: 15,
     paddingTop: 12,
@@ -62,7 +76,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 8,
     elevation: 4,
-    marginBottom: 8
+    marginBottom: 8,
+    overflow: 'hidden',
+  },
+  svgBackground: {
+    borderRadius: 15,
   },
   avatar: { width: 74, height: 74, borderRadius: 37, marginBottom: 6 },
   username: { color: COLORS.white, fontSize: 17, fontWeight: '700' },

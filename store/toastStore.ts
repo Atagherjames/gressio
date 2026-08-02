@@ -1,13 +1,7 @@
 import { create } from 'zustand';
-import type { ToastConfig, ToastPreset } from '@/types/toast';
+import type { ToastConfig, ToastPreset, ToastState } from '@/types/toast';
 
 export type { ToastConfig, ToastPreset } from '@/types/toast';
-
-interface ToastState {
-  toasts: ToastConfig[];
-  showToast: (config: Omit<ToastConfig, 'id'>) => void;
-  hideToast: (id: string) => void;
-}
 
 export const useToastStore = create<ToastState>((set, get) => ({
   toasts: [],

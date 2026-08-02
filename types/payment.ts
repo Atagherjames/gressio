@@ -5,3 +5,4 @@ export interface FlutterwaveCheckoutProps {
   onCancel: () => void;
   onInitError?: (error: any) => void;
 }
+

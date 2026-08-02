@@ -22,7 +22,7 @@ const NAV_ITEMS = [
   { id: 'community', title: 'COMMUNITY', icon: CommunityIcon, route: '/(tabs)/space/community' },
   { id: 'play', title: 'PLAY', icon: null, route: '/' },
   { id: 'myspace', title: 'MY SPACE', icon: MySpaceIcon, route: '/(tabs)/space' },
-  { id: 'buysell', title: 'BUY & SELL', icon: BuyAndSellIcon, route: '/(tabs)/(advert)/main' },
+  { id: 'buysell', title: 'BUY & SELL', icon: BuyAndSellIcon, route: '/(tabs)/(marketplace)' },
 ];
 
 export default function NavGrid() {

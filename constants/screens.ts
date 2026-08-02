@@ -16,6 +16,8 @@ export const SHARED_SCREENS = [
     'notification',
     '(advert)',
     'news/index',
+    'edit-profile',
+    '(marketplace)'
 ];
 
 export const PAGES_TO_HIDE_TAB_BAR = [

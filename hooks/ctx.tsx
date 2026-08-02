@@ -5,6 +5,7 @@ import InternetModal from '@/components/ui/InternetModal';
 import { LAST_ACTIVITY_KEY, ONBOARDING_KEY } from '@/constants/url';
 import { useSocket } from '@/hooks/useSocket';
 import { useAuthStore, UserRole } from '@/store/auth';
+import { useMarketplaceStore } from '@/store/marketplaceStore';
 import NetInfo, { NetInfoState } from '@react-native-community/netinfo';
 import * as Burnt from '@/utils/toast';
 import { useFonts } from 'expo-font';
@@ -225,6 +226,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ),
           getSecureItem<{ hasOnboarded: boolean }>(ONBOARDING_KEY),
           getSecureItem<number>(LAST_ACTIVITY_KEY),
+          useMarketplaceStore.getState().hydrateCart(),
         ]);
 
         const storedToken = storedAuth?.token || (storedAuth as any)?.accessToken;

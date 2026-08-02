@@ -24,3 +24,9 @@ export interface ToastOptions {
   layout?: any;
   icon?: any;
 }
+
+export interface ToastState {
+  toasts: ToastConfig[];
+  showToast: (config: Omit<ToastConfig, 'id'>) => void;
+  hideToast: (id: string) => void;
+}

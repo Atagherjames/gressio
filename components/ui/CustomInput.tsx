@@ -1,7 +1,7 @@
 import { CustomInputProps } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 
 
@@ -18,6 +18,8 @@ export default function CustomInput({
   multiline,
   editable,
 }: CustomInputProps) {
+  const [isFocused, setIsFocused] = useState(false);
+
   return (
     <View style={styles.inputWrapper}>
       <TextInput
@@ -25,7 +27,9 @@ export default function CustomInput({
         placeholderTextColor={COLORS.grey}
         value={value}
         onChangeText={onChangeText}
-        style={[styles.input, style]}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        style={[styles.input, isFocused && styles.inputFocused, style]}
         secureTextEntry={secureTextEntry}
         keyboardType={keyboardType}
         maxLength={maxLength}
@@ -58,6 +62,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: COLORS.primary,
     fontFamily: FONTS.opensan,
+  },
+  inputFocused: {
+    borderColor: COLORS.blue,
   },
   iconContainer: {
     position: 'absolute',
