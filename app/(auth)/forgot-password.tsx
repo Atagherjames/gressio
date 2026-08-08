@@ -1,5 +1,6 @@
 import { forgotPasswordRequest, resetPasswordRequest } from '@/api/routes/auth';
 import ScreenWrapper from '@/components/ScreenWrapper';
+import AppText from '@/components/ui/AppText';
 import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
@@ -9,13 +10,11 @@ import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Image,
-  Platform,
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 
@@ -210,12 +209,12 @@ export default function ForgotPasswordScreen() {
       >
         <View style={styles.header}>
           <Image
-            source={require('../assets/images/logintwo.png')}
+            source={require('../../assets/images/logintwo.png')}
             style={styles.logoImage}
             resizeMode="contain"
           />
           <Image
-            source={require('../assets/images/loginone.png')}
+            source={require('../../assets/images/loginone.png')}
             style={styles.logoImagetwo}
             resizeMode="contain"
           />

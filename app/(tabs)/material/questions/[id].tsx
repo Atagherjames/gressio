@@ -1,18 +1,19 @@
-import { QuestionOption as Option } from '@/types/screen';
+import QuizResultsModal from '@/components/QuizResultsModal';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { mockQuestions } from '@/constants/data';
+import { QuestionOption as Option } from '@/types/screen';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
 
 const TAB_BAR_HEIGHT = 90;
 
@@ -21,6 +22,7 @@ const Index = () => {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedId, setSelectedId] = useState<Option['id'] | null>(null);
+  const [showResults, setShowResults] = useState(false);
 
   const current = mockQuestions[currentIndex];
 
@@ -35,6 +37,15 @@ const Index = () => {
   const handleNextQuestion = () => {
     if (currentIndex < mockQuestions.length - 1) {
       setCurrentIndex((prev) => prev + 1);
+      setSelectedId(null);
+    } else {
+      setShowResults(true);
+    }
+  };
+
+  const handlePreviousQuestion = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex((prev) => prev - 1);
       setSelectedId(null);
     } else {
       router.back();
@@ -65,9 +76,11 @@ const Index = () => {
           }}
           showsVerticalScrollIndicator={false}
         >
-          <AppText style={styles.questionNumber}>
-            Question {currentIndex + 1}
-          </AppText>
+          <View style={styles.questionNumberBadge}>
+            <AppText style={styles.questionNumberText}>
+              Question {currentIndex + 1}
+            </AppText>
+          </View>
 
           <AppText style={styles.questionText}>{current.text}</AppText>
 
@@ -97,22 +110,39 @@ const Index = () => {
         {/* Fixed footer button above tab bar */}
         <View style={styles.footer}>
           <TouchableOpacity
+            style={[styles.footerBtn, { backgroundColor: COLORS.blue }]}
+            onPress={handlePreviousQuestion}
+          >
+            <AppText style={styles.footerBtnText}>PREVIOUS</AppText>
+          </TouchableOpacity>
+          <TouchableOpacity
             style={[
-              styles.nextButton,
-              !selectedId && { opacity: 0.6 },
-              currentIndex < mockQuestions.length - 1 ? {} : { backgroundColor: "#6C5EFA" }
+              styles.footerBtn,
+              { backgroundColor: currentIndex < mockQuestions.length - 1 ? COLORS.blue : COLORS.primary },
+              !selectedId && { opacity: 0.6 }
             ]}
             disabled={!selectedId}
             onPress={handleNextQuestion}
           >
-            <AppText style={styles.nextButtonText}>
-              {currentIndex < mockQuestions.length - 1
-                ? 'NEXT QUESTION'
-                : 'SUBMIT'}
+            <AppText style={styles.footerBtnText}>
+              {currentIndex < mockQuestions.length - 1 ? 'NEXT' : 'SUBMIT'}
             </AppText>
           </TouchableOpacity>
         </View>
       </View>
+
+      <QuizResultsModal
+        visible={showResults}
+        onClose={() => {
+          setShowResults(false);
+          router.back();
+        }}
+        score={37}
+        totalQuestions={50}
+        totalQuizzesThisMonth={24}
+        quizzesCreated={5}
+        progress={21}
+      />
     </ScreenWrapper>
   );
 };
@@ -123,83 +153,91 @@ const styles = StyleSheet.create({
     paddingBottom: TAB_BAR_HEIGHT,
   },
 
-  questionNumber: {
-    color:COLORS.red,
-    fontWeight: '700',
-    fontSize: 14,
-    marginBottom: 4,
-  },
-  questionText: {
-    color: '#111827',
-    fontSize: 16,
-    fontWeight: '600',
+  questionNumberBadge: {
+    backgroundColor: COLORS.primary,
+    alignSelf: 'flex-start',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
     marginBottom: 16,
   },
+  questionNumberText: {
+    color: COLORS.white,
+    fontWeight: '700',
+    fontSize: 15,
+  },
+  questionText: {
+    color: COLORS.primary,
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 20,
+    lineHeight: 24,
+  },
   optionsContainer: {
-    marginTop: 8,
-    gap: 10,
+    gap: 12,
   },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    height: 55,
+    paddingHorizontal: 16,
   },
   optionRowSelected: {
-    borderWidth: 0,
-    borderColor: "none",
-    backgroundColor: '#10B981',
+    backgroundColor: COLORS.pinkRed,
   },
   optionCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: '#000000',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1.5,
+    borderColor: COLORS.pureBlack,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
-    backgroundColor: '#FFFFFF',
+    marginRight: 16,
+    backgroundColor: COLORS.white,
   },
-    optionCircleSelected: {
-    borderColor: '#FFFFFF',
-    backgroundColor:"#10B981"
-    },
+  optionCircleSelected: {
+    borderColor: COLORS.white,
+    backgroundColor: COLORS.pinkRed,
+  },
   optionCircleText: {
     fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    color: COLORS.primary,
   },
-    optionCircleTextSelected: {
-    color: '#FFFFFF',
-    },
-
+  optionCircleTextSelected: {
+    color: COLORS.white,
+  },
   optionText: {
     flex: 1,
-    fontSize: 14,
-    color: '#111827',
+    fontSize: 16,
+    fontWeight: '700',
+    color: COLORS.primary,
   },
-
-    optionTextSelected: {
-    color: '#FFFFFF',
-    },
+  optionTextSelected: {
+    color: COLORS.white,
+  },
   footer: {
-    paddingHorizontal: 50,
-    paddingBottom: 8,
-    paddingTop: 4,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+    paddingTop: 10,
     backgroundColor: COLORS.milky,
+    gap: 20,
   },
-  nextButton: {
-    backgroundColor: '#BFC3FF',
+  footerBtn: {
+    flex: 1,
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  nextButtonText: {
-    color: '#111827',
-    fontWeight: '700',
-    fontSize: 14,
+  footerBtnText: {
+    color: COLORS.white,
+    fontWeight: '800',
+    fontSize: 12,
   },
 });
 

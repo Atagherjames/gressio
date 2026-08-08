@@ -1,27 +1,27 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
-import { courses, steps } from '@/constants/data';
+import { COURSE_VIDEOS } from '@/constants/mockData';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import CourseMedia from '@/components/CourseMedia';
+import StudyAILarge from '@/components/icons/StudyAILarge';
 
 const TAB_BAR_HEIGHT = 90;
 
 
 const Index = () => {
-  const course = courses[0];
+  const { id } = useLocalSearchParams();
+  const localMockVideo = COURSE_VIDEOS.find(v => v.id.toString() === id);
   const router = useRouter();
 
   const handleSearchPress = () => {
@@ -43,42 +43,34 @@ const Index = () => {
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <AppHeader
-        right={
-          <TouchableOpacity onPress={handleSearchPress}>
-            <Ionicons name="search" size={22} color="red" />
-          </TouchableOpacity>
-        }
         backgroundColor={COLORS.milky}
       />
 
       {/* Title section under header */}
       <View style={styles.titleBar}>
-        <AppText style={styles.titleText}>Title: {course.title}</AppText>
+        <AppText style={styles.titleText}>Title:   {localMockVideo?.title || 'Discover the World of Science'}</AppText>
       </View>
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={80} 
+      <KeyboardAwareScrollView
+        style={{ flex: 1, backgroundColor: COLORS.blackE5 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_HEIGHT }}
+        bottomOffset={20}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <ScrollView
-          style={{ backgroundColor: '#000000E5' }}
-          contentContainerStyle={{
-            paddingBottom: TAB_BAR_HEIGHT,
-          }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Hero / video preview area */}
-          <View style={styles.heroContainer}>
-            <Image
-              source={course.image}
-              style={styles.heroImage}
-              resizeMode="cover"
+        {/* Hero / video preview area */}
+        <View style={styles.heroContainer}>
+          {localMockVideo ? (
+            <CourseMedia
+              fullWidth={true}
+              videoUrl={localMockVideo.source}
             />
-          </View>
+          ) : (
+            <View style={{ width: '100%', height: 280, backgroundColor: COLORS.pureBlack }} />
+          )}
+        </View>
 
-          {/* Stepper row */}
+        {/* Stepper row 
           <View
             style={{ marginTop: 12, backgroundColor: COLORS.white, padding: 5 }}
           >
@@ -125,44 +117,53 @@ const Index = () => {
               })}
             </ScrollView>
           </View>
+          */}
 
-          {/* STUDY HELPER AI panel */}
-          <View style={styles.aiContainer}>
-            <TouchableOpacity style={styles.aiCloseBtn} onPress={handleCloseAi}>
-              <Ionicons name="close" size={20} color="#FFFFFF" />
-            </TouchableOpacity>
-
-            <AppText style={styles.aiTitle}>STUDY{'\n'}HELPER AI</AppText>
-
-            <View style={styles.aiInputRow}>
-              <TextInput
-                style={styles.aiInput}
-                placeholder="Ask Anything"
-                placeholderTextColor="#6B7280"
-                onSubmitEditing={handleAskAi}
-                returnKeyType="send"
-              />
-              <TouchableOpacity style={styles.aiSearchBtn} onPress={handleAskAi}>
-                <Ionicons name="search" size={18} color="#111827" />
-              </TouchableOpacity>
+        {/* STUDY HELPER AI panel */}
+        <View style={styles.aiContainer}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <StudyAILarge width={42} height={37} />
             </View>
+            <TouchableOpacity onPress={handleCloseAi}>
+              <Ionicons name="close-circle" size={20} color={COLORS.white} />
+            </TouchableOpacity>
+          </View>
 
+          <View style={{ alignItems: 'center', marginTop: 80, marginBottom: 50 }}>
+            <StudyAILarge />
             <AppText style={styles.aiHelperText}>
               Assignment Helper AI can make mistakes. Check important info.
             </AppText>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+
+          <View style={styles.aiInputRow}>
+            <TextInput
+              style={styles.aiInput}
+              placeholder="Ask Anything"
+              placeholderTextColor={COLORS.grey}
+              onSubmitEditing={handleAskAi}
+              returnKeyType="send"
+            />
+            <TouchableOpacity onPress={handleAskAi}>
+              <Ionicons name="send" size={22} color={COLORS.darkPurple} />
+            </TouchableOpacity>
+          </View>
+
+          <AppText style={[styles.aiHelperText, { marginTop: 20 }]}>
+            Assignment Helper AI can make mistakes. Check important info.
+          </AppText>
+        </View>
+      </KeyboardAwareScrollView>
     </ScreenWrapper>
   );
 };
 
 const styles = StyleSheet.create({
   titleBar: {
-    paddingTop: 50,
+    paddingVertical: 10,
     paddingHorizontal: 16,
-    paddingBottom: 8,
-    backgroundColor: '#938DA4',
+    backgroundColor: COLORS.darkPurple,
   },
   titleText: {
     fontSize: 12,
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
   heroImage: {
     width: '100%',
     height: 220,
-    backgroundColor: '#000',
+    backgroundColor: COLORS.pureBlack,
   },
 
   // stepper
@@ -221,57 +222,43 @@ const styles = StyleSheet.create({
   stepTime: {
     marginTop: 4,
     fontSize: 10,
-    color: '#6b7280',
+    color: COLORS.greyDark,
     marginLeft: -34,
   },
 
   aiContainer: {
-    marginTop: 16,
+    flex: 1,
     paddingHorizontal: 24,
-    paddingVertical: 32,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    position: 'relative',
-  },
-  aiCloseBtn: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
-    padding: 4,
+    paddingTop: 16,
+    paddingBottom: 32,
+    backgroundColor: COLORS.aiBackground,
   },
   aiTitle: {
-    color: '#ffffff',
-    fontSize: 22,
+    color: COLORS.white,
+    fontSize: 24,
     fontWeight: '800',
-    textAlign: 'center',
+    marginTop: 10,
+    marginBottom: 20,
   },
   aiInputRow: {
-    marginTop: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.white,
     borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   aiInput: {
     flex: 1,
-    color: '#111827',
-    fontSize: 13,
+    color: COLORS.primary,
+    fontSize: 14,
+    fontWeight: '600',
     paddingVertical: 6,
   },
-  aiSearchBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   aiHelperText: {
-    marginTop: 8,
     fontSize: 10,
-    color: '#9CA3AF',
+    fontWeight: '600',
+    color: COLORS.grey,
     textAlign: 'center',
   },
 });

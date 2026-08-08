@@ -1,4 +1,5 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
+import AppText from '@/components/ui/AppText';
 import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
@@ -11,17 +12,15 @@ import React, { useState } from 'react';
 import {
   Dimensions,
   Image,
-  Platform,
   StyleSheet,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
-import Google from '../assets/images/icons/google.svg';
-import Icon2 from '../assets/images/icons/icon2.svg';
-import { ROUTES } from '../constants/routes';
+import Google from '../../assets/images/icons/google.svg';
+import Icon2 from '../../assets/images/icons/icon2.svg';
+import { ROUTES } from "../../constants/routes";
 
 const { width } = Dimensions.get('window');
 
@@ -61,12 +60,12 @@ export default function Login() {
       >
         <View style={styles.header}>
           <Image
-            source={require('../assets/images/logintwo.png')}
+            source={require('../../assets/images/logintwo.png')}
             style={styles.logoImage}
             resizeMode="contain"
           />
           <Image
-            source={require('../assets/images/loginone.png')}
+            source={require('../../assets/images/loginone.png')}
             style={styles.logoImagetwo}
             resizeMode="contain"
           />

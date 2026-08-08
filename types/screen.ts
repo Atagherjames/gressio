@@ -170,3 +170,14 @@ export interface NoteType {
   screen?: string;
 }
 
+
+export interface QuizResultsModalProps {
+  visible: boolean;
+  onClose: () => void;
+  score: number;
+  totalQuestions: number;
+  totalQuizzesThisMonth: number;
+  quizzesCreated: number;
+  progress: number;
+}
+

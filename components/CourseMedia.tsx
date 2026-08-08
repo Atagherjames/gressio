@@ -1,122 +1,199 @@
-// CourseMedia.tsx
 import AppText from '@/components/ui/AppText';
+import COLORS from '@/constants/colors';
+import { CourseMediaProps } from '@/types/video';
+import { useIsFocused } from '@react-navigation/native';
+import { Asset } from 'expo-asset';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as VideoThumbnails from 'expo-video-thumbnails';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  InteractionManager,
   StyleSheet,
-  View,
+  View
 } from 'react-native';
 
-type Props = {
-  videoUrl?: string;
-  fullWidth?: boolean;
-  thumbnailUri?: string;
-};
+async function resolveVideoUri(videoUrl: string | number): Promise<string> {
+  if (typeof videoUrl === 'string') return videoUrl;
+  const asset = await Asset.fromModule(videoUrl).downloadAsync();
+  const uri = asset.localUri ?? asset.uri;
+  if (!uri) throw new Error('Could not resolve asset URI');
+  return uri;
+}
 
-const CourseMedia: React.FC<Props> = ({ videoUrl, fullWidth, thumbnailUri }) => {
-  const [localThumbUri, setLocalThumbUri] = useState<string | null>(thumbnailUri ?? null);
-  const [loadingThumb, setLoadingThumb] = useState(false);
+function CourseMediaThumb({
+  videoUrl,
+  thumbnailUri: propThumb,
+  onRatioKnown,
+}: Pick<CourseMediaProps, 'videoUrl' | 'thumbnailUri'> & { onRatioKnown?: (ratio: number) => void }) {
+  const [localThumb, setLocalThumb] = useState<string | null>(propThumb ?? null);
+  const [thumbLoading, setThumbLoading] = useState(!propThumb && !!videoUrl);
+  const mountedRef = useRef(true);
 
-  // Only create player in fullWidth mode (detail/preview screen)
-  const player = useVideoPlayer(
-    fullWidth && videoUrl ? videoUrl : null,
-    (p) => {
-      if (!p) return;
-      p.loop = true;
-      p.play();
-    }
-  );
-
-  // Generate thumbnail when NOT fullWidth and we don't already have one
   useEffect(() => {
-    if (fullWidth || localThumbUri || !videoUrl) return;
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
-    let mounted = true;
-    const generate = async () => {
+  useEffect(() => {
+    if (propThumb || !videoUrl) return;
+
+    let cancelled = false;
+    const task = InteractionManager.runAfterInteractions(async () => {
       try {
-        setLoadingThumb(true);
-        const { uri } = await VideoThumbnails.getThumbnailAsync(videoUrl, {
-          time: 9000,
-        });
-        if (mounted) setLocalThumbUri(uri);
+        setThumbLoading(true);
+        const uri = await resolveVideoUri(videoUrl);
+        if (cancelled) return;
+
+        for (const ms of [2000, 500, 0]) {
+          try {
+            const { uri: thumb, width, height } = await VideoThumbnails.getThumbnailAsync(uri, {
+              time: ms,
+              quality: 0.7,
+            });
+            if (!cancelled) {
+              setLocalThumb(thumb);
+              if (width && height && onRatioKnown) onRatioKnown(width / height);
+            }
+            break;
+          } catch { /* try next timestamp */ }
+        }
       } catch (e) {
-        console.warn('Thumbnail error', e);
+        // Silent catch
       } finally {
-        if (mounted) setLoadingThumb(false);
+        if (!cancelled) setThumbLoading(false);
       }
-    };
+    });
 
-    generate();
     return () => {
-      mounted = false;
+      cancelled = true;
+      task.cancel();
     };
-  }, [videoUrl, fullWidth, localThumbUri]);
+  }, [videoUrl, propThumb]);
 
-  // FULL-WIDTH: actual video only
-  if (fullWidth) {
-    return (
-      <View style={styles.fullWidthContainer}>
-        <VideoView
-          style={[styles.media, styles.fullWidthMedia]}
-          player={player}
-          allowsPictureInPicture
-          nativeControls={true}
-          contentFit="cover"
-        />
-      </View>
-    );
-  }
-
-  // GRID: thumbnail only
   return (
-    <View style={styles.media}>
-      {loadingThumb && <ActivityIndicator style={StyleSheet.absoluteFillObject} />}
-      {localThumbUri ? (
+    <View style={styles.thumbContainer}>
+      {localThumb ? (
         <Image
-          source={{ uri: localThumbUri }}
+          source={{ uri: localThumb }}
           style={StyleSheet.absoluteFillObject}
           resizeMode="cover"
         />
       ) : (
-        // Fallback placeholder if thumbnail fails
         <View style={styles.thumbFallback}>
-          <AppText style={styles.thumbFallbackText}>Video</AppText>
+          {thumbLoading
+            ? <ActivityIndicator color={COLORS.milky} size="large" />
+            : <AppText style={styles.thumbFallbackText}>Video</AppText>
+          }
         </View>
       )}
     </View>
   );
+}
+
+function CourseMediaPlayer({ videoUrl, height }: { videoUrl: string | number, height?: number }) {
+  const [resolvedUri, setResolvedUri] = useState<string | null>(null);
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    let cancelled = false;
+    resolveVideoUri(videoUrl)
+      .then(uri => { if (!cancelled) setResolvedUri(uri); })
+      .catch(() => { });
+    return () => { cancelled = true; };
+  }, [videoUrl]);
+
+  const player = useVideoPlayer(resolvedUri, (p) => {
+    if (!p) return;
+    p.loop = false;
+    p.play();
+  });
+
+  useEffect(() => {
+    if (!resolvedUri || !player) return;
+    let sub: { remove(): void } | undefined;
+    try {
+      sub = player.addListener('statusChange', (event: any) => {
+        if (event?.status === 'readyToPlay') {
+          try { player.play(); } catch (e) { }
+        }
+      });
+    } catch (e) {
+      const t = setTimeout(() => { try { player.play(); } catch { } }, 800);
+      return () => clearTimeout(t);
+    }
+    return () => { try { sub?.remove(); } catch { } };
+  }, [resolvedUri, player]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        player?.pause();
+      } catch { }
+    };
+  }, [player]);
+
+  useEffect(() => {
+    if (!isFocused && player) {
+      try {
+        player.pause();
+      } catch { }
+    }
+  }, [isFocused, player]);
+
+  return (
+    <View style={[
+      styles.fullWidthContainer, 
+      height ? { aspectRatio: undefined, height } : { aspectRatio: 16 / 9 }
+    ]}>
+      <VideoView
+        player={player}
+        style={styles.fullWidthMedia}
+        allowsPictureInPicture
+        nativeControls
+        contentFit="contain"
+      />
+    </View>
+  );
+}
+
+const CourseMedia: React.FC<CourseMediaProps> = ({ videoUrl, fullWidth, thumbnailUri, height }) => {
+  if (fullWidth && videoUrl) {
+    return <CourseMediaPlayer videoUrl={videoUrl} height={height} />;
+  }
+
+  return <CourseMediaThumb videoUrl={videoUrl} thumbnailUri={thumbnailUri} />;
 };
 
+export default CourseMedia;
+
 const styles = StyleSheet.create({
-  media: {
+  thumbContainer: {
     width: '100%',
-    height: 90,
-    backgroundColor: '#eee',
+    aspectRatio: 16 / 9,
+    backgroundColor: COLORS.primary,
     overflow: 'hidden',
+  },
+  thumbFallback: {
+    flex: 1,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thumbFallbackText: {
+    color: COLORS.white,
+    fontSize: 12,
+    fontWeight: '600',
   },
   fullWidthContainer: {
     width: '100%',
-    height: 140,
+    aspectRatio: 16 / 9,
+    backgroundColor: COLORS.primary,
     position: 'relative',
   },
   fullWidthMedia: {
     width: '100%',
     height: '100%',
   },
-  thumbFallback: {
-    flex: 1,
-    backgroundColor: '#444',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  thumbFallbackText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
-  },
 });
-
-export default CourseMedia;

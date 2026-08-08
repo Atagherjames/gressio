@@ -21,9 +21,9 @@ import {
 import AppText from '@/components/ui/AppText';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
-import Google from '../assets/images/icons/google.svg';
-import Icon2 from '../assets/images/icons/icon2.svg';
-import { ROUTES } from '../constants/routes';
+import Google from '../../assets/images/icons/google.svg';
+import Icon2 from '../../assets/images/icons/icon2.svg';
+import { ROUTES } from '../../constants/routes';
 
 const { width } = Dimensions.get('window');
 
@@ -69,12 +69,12 @@ export default function SignUp() {
       >
         <View style={styles.header}>
           <Image
-            source={require('../assets/images/logintwo.png')}
+            source={require('../../assets/images/logintwo.png')}
             style={styles.logoImage}
             resizeMode="contain"
           />
           <Image
-            source={require('../assets/images/loginone.png')}
+            source={require('../../assets/images/loginone.png')}
             style={styles.logoImagetwo}
             resizeMode="contain"
           />

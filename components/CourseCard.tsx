@@ -1,4 +1,4 @@
-import { CourseCardProps } from '@/types/screen';
+import { CourseCardComponentProps } from '@/types/course';
 import COLORS from '@/constants/colors';
 import { Route, useRouter } from 'expo-router';
 import React from 'react';
@@ -6,10 +6,7 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import CourseMedia from './CourseMedia';
 
-type Props = CourseCardProps & { fullWidth?: boolean };
-type AllRoutes = Route;
-
-const CourseCard: React.FC<Props> = ({ course, fullWidth }) => {
+const CourseCard: React.FC<CourseCardComponentProps> = ({ course, fullWidth }) => {
   const router = useRouter();
 
   const handlePress = () => {
@@ -38,7 +35,7 @@ const CourseCard: React.FC<Props> = ({ course, fullWidth }) => {
 const styles = StyleSheet.create({
   courseCard: {
     width: '48%',
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.white,
     padding: 8,
     marginBottom: 10,
     elevation: 2,
@@ -50,7 +47,7 @@ const styles = StyleSheet.create({
     marginVertical: 6,
     fontWeight: '400',
     fontSize: 14,
-    color: '#222',
+    color: COLORS.primary,
   },
   seeCourseBtn: {
     backgroundColor: COLORS.blue,
@@ -59,7 +56,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   seeCourseText: {
-    color: '#fff',
+    color: COLORS.white,
     fontWeight: 'bold',
     fontSize: 13,
   },
