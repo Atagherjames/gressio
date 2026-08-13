@@ -94,6 +94,7 @@ function CourseMediaThumb({
 
 function CourseMediaPlayer({ videoUrl, height }: { videoUrl: string | number, height?: number }) {
   const [resolvedUri, setResolvedUri] = useState<string | null>(null);
+  const [isVideoReady, setIsVideoReady] = useState(false);
   const isFocused = useIsFocused();
 
   useEffect(() => {
@@ -112,15 +113,26 @@ function CourseMediaPlayer({ videoUrl, height }: { videoUrl: string | number, he
 
   useEffect(() => {
     if (!resolvedUri || !player) return;
+    
+    // Check initial status
+    if (player.status === 'readyToPlay') {
+      setIsVideoReady(true);
+    } else {
+      setIsVideoReady(false);
+    }
+
     let sub: { remove(): void } | undefined;
     try {
       sub = player.addListener('statusChange', (event: any) => {
         if (event?.status === 'readyToPlay') {
+          setIsVideoReady(true);
           try { player.play(); } catch (e) { }
+        } else if (event?.status === 'loading') {
+          setIsVideoReady(false);
         }
       });
     } catch (e) {
-      const t = setTimeout(() => { try { player.play(); } catch { } }, 800);
+      const t = setTimeout(() => { setIsVideoReady(true); try { player.play(); } catch { } }, 800);
       return () => clearTimeout(t);
     }
     return () => { try { sub?.remove(); } catch { } };
@@ -144,7 +156,7 @@ function CourseMediaPlayer({ videoUrl, height }: { videoUrl: string | number, he
 
   return (
     <View style={[
-      styles.fullWidthContainer, 
+      styles.fullWidthContainer,
       height ? { aspectRatio: undefined, height } : { aspectRatio: 16 / 9 }
     ]}>
       <VideoView
@@ -153,7 +165,13 @@ function CourseMediaPlayer({ videoUrl, height }: { videoUrl: string | number, he
         allowsPictureInPicture
         nativeControls
         contentFit="contain"
+        fullscreenOptions={{ enable: true, orientation: 'landscape' }}
       />
+      {(!resolvedUri || !isVideoReady) && (
+        <View style={styles.playerLoadingOverlay} pointerEvents="none">
+          <ActivityIndicator color={COLORS.milky} size="large" />
+        </View>
+      )}
     </View>
   );
 }
@@ -196,4 +214,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  playerLoadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.3)',
+  }
 });

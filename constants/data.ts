@@ -255,7 +255,7 @@ export const courses = [
     image: require('@/assets/images/courseone.jpg'),
     label: 'See Course',
     videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      'https://amzn-gressio-bucket.s3.eu-north-1.amazonaws.com/COURSES/seed/1786464161227_e07bc75e_what_can_i_say.mp4',
     // thumbnailUri: 'https://...' // optional, if you ever pre-generate thumbs
   },
   {
@@ -264,7 +264,7 @@ export const courses = [
     image: require('@/assets/images/coursetwo.jpg'),
     label: 'See Course',
     videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      'https://amzn-gressio-bucket.s3.eu-north-1.amazonaws.com/COURSES/seed/1786464161227_e07bc75e_what_can_i_say.mp4',
   },
   {
     id: '3',
@@ -272,7 +272,7 @@ export const courses = [
     image: require('@/assets/images/coursethree.jpg'),
     label: 'See Course',
     videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      'https://amzn-gressio-bucket.s3.eu-north-1.amazonaws.com/COURSES/seed/1786464161227_e07bc75e_what_can_i_say.mp4',
   },
   {
     id: '4',
@@ -280,7 +280,7 @@ export const courses = [
     image: require('@/assets/images/coursefour.jpg'),
     label: 'See Course',
     videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      'https://amzn-gressio-bucket.s3.eu-north-1.amazonaws.com/COURSES/seed/1786464161227_e07bc75e_what_can_i_say.mp4',
   },
 ];
 

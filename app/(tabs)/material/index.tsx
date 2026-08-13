@@ -8,17 +8,17 @@ import AppText from '@/components/ui/AppText';
 import CustomInput from '@/components/ui/CustomInput';
 import DropdownSelector from '@/components/ui/DropdownSelector';
 import COLORS from '@/constants/colors';
+import { OTHERS_EMPLOYMENT_DATA, OTHERS_GOAL_DATA, OTHERS_INTEREST_DATA } from '@/constants/dropdownData';
+import { useUpdateStudyProfile } from '@/hooks/useUser';
 import { useAuthStore } from '@/store/auth';
+import * as Burnt from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Dimensions, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
-
 const { width } = Dimensions.get('window');
-
-import { OTHERS_EMPLOYMENT_DATA, OTHERS_GOAL_DATA, OTHERS_INTEREST_DATA } from '@/constants/dropdownData';
 
 const Index = () => {
   const router = useRouter();
@@ -48,18 +48,74 @@ const Index = () => {
   const [othersAllowCheck, setOthersAllowCheck] = useState(true);
 
   const user = useAuthStore((state: any) => state.user);
+  const { mutateAsync: updateStudyProfile, isPending: isSubmitting } = useUpdateStudyProfile();
 
   useEffect(() => {
-    // Simulate loading data
+    if (user?.studyCategory === 'STUDENT') {
+      router.replace('/(tabs)/material/student');
+    } else if (user?.studyCategory === 'OTHERS') {
+      router.replace('/(tabs)/material/others');
+    } else if (user?.studyCategory === 'ASPIRANT') {
+      router.replace('/(tabs)/material/aspirant');
+    }
+
     const timer = setTimeout(() => {
       setIsLoadingOptions(false);
-    }, 1000);
+    }, 500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [user?.studyCategory, router]);
+
+  const handleContinue = async (type: 'aspirant' | 'student' | 'others') => {
+    try {
+      let payload: any = {};
+
+      if (type === 'aspirant') {
+        if (!aspirantSchool || !aspirantCourse || !jambReg) {
+          Burnt.toast({ title: 'Missing fields', message: 'Please fill out all required fields to continue.', preset: 'error', duration: 3 });
+          return;
+        }
+        payload = {
+          studyCategory: 'ASPIRANT',
+          aspirantSchoolOfChoice: aspirantSchool,
+          aspirantCourseOfChoice: aspirantCourse,
+          jambRegNumber: jambReg,
+          allowAdmissionCheck: allowCheck,
+        };
+      } else if (type === 'student') {
+        if (!studentSchool || !studentFaculty || !studentDepartment || !studentLevel || !studentMatNo) {
+          Burnt.toast({ title: 'Missing fields', message: 'Please fill out all required fields to continue.', preset: 'error', duration: 3 });
+          return;
+        }
+        payload = {
+          studyCategory: 'STUDENT',
+          university: studentSchool,
+          faculty: studentFaculty,
+          department: studentDepartment,
+          level: studentLevel,
+          allowContentPersonalization: studentAllowCheck,
+        };
+      } else if (type === 'others') {
+        if (!othersEmployment || !othersInterest || !othersGoal) {
+          Burnt.toast({ title: 'Missing fields', message: 'Please fill out all required fields to continue.', preset: 'error', duration: 3 });
+          return;
+        }
+        payload = {
+          studyCategory: 'OTHERS',
+          employmentStatus: othersEmployment,
+          areaOfInterest: othersInterest,
+          learningGoal: othersGoal,
+          allowContentPersonalization: othersAllowCheck,
+        };
+      }
+
+      await updateStudyProfile(payload);
+    } catch (e) {
+    }
+  };
 
   return (
     <ScreenWrapper bg={COLORS.white}>
-      <Spinner visible={isLoadingOptions} color={COLORS.primary} />
+      <Spinner visible={isLoadingOptions || isSubmitting} color={COLORS.primary} />
       <AppHeader
         title="STUDY"
         isGradient
@@ -132,9 +188,9 @@ const Index = () => {
                 <AppText style={styles.checkboxText}>allow gressio to check admission status</AppText>
               </TouchableOpacity>
 
-              <TouchableOpacity 
-                style={styles.continueButton} 
-                onPress={() => router.push('/(tabs)/material/aspirant')}
+              <TouchableOpacity
+                style={styles.continueButton}
+                onPress={() => handleContinue('aspirant')}
               >
                 <AppText style={styles.continueButtonText}>CONTINUE</AppText>
               </TouchableOpacity>
@@ -213,9 +269,9 @@ const Index = () => {
                 <AppText style={styles.checkboxText}>allow for course and content personalization</AppText>
               </TouchableOpacity>
 
-              <TouchableOpacity 
-                style={styles.continueButton} 
-                onPress={() => router.push('/(tabs)/material/course')}
+              <TouchableOpacity
+                style={styles.continueButton}
+                onPress={() => handleContinue('student')}
               >
                 <AppText style={styles.continueButtonText}>CONTINUE</AppText>
               </TouchableOpacity>
@@ -270,9 +326,9 @@ const Index = () => {
                 <AppText style={styles.checkboxText}>allow for peonalized learning experience</AppText>
               </TouchableOpacity>
 
-              <TouchableOpacity 
-                style={styles.continueButton} 
-                onPress={() => router.push('/(tabs)/material/others')}
+              <TouchableOpacity
+                style={styles.continueButton}
+                onPress={() => handleContinue('others')}
               >
                 <AppText style={styles.continueButtonText}>CONTINUE</AppText>
               </TouchableOpacity>
@@ -349,7 +405,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   checkboxText: {
-    color: '#E8083E',
+    color: COLORS.red,
     fontStyle: 'italic',
     fontWeight: 'bold',
     fontSize: 12,
@@ -363,7 +419,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   continueButtonText: {
-    color: '#fff',
+    color: COLORS.white,
     fontWeight: 'bold',
     fontSize: 14,
   },

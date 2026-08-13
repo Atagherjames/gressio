@@ -24,31 +24,32 @@ const MOCK_RELATED = [
 ];
 
 const Index = () => {
-  const { id } = useLocalSearchParams();
+  const { id, videoUrl, title, description, pdfUrl } = useLocalSearchParams();
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
 
   // To play the video cards in the horizontal list
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
 
-  const localMockVideo = COURSE_VIDEOS.find(v => v.id.toString() === id);
+  const localVideoUrl = videoUrl ? decodeURIComponent(videoUrl as string) : null;
+  const localTitle = title ? decodeURIComponent(title as string) : 'Course Lesson';
+  const localDescription = description ? decodeURIComponent(description as string) : 'No description provided for this lesson.';
+  const localPdfUrl = pdfUrl ? decodeURIComponent(pdfUrl as string) : null;
 
   const handleStepPress = (stepLabel: string) => {
     console.log('step pressed:', stepLabel);
   };
 
   const handleAskQuestion = () => {
-    if (!localMockVideo) return;
     router.push({
       pathname: '/(tabs)/material/ask/[id]',
-      params: { id: localMockVideo.id, courseId: localMockVideo.id, title: localMockVideo.title },
+      params: { id: id as string, courseId: id as string, title: localTitle },
     });
   };
 
   const handleAnswerQuestions = () => {
-    if (!localMockVideo) return;
     router.push({
       pathname: '/(tabs)/material/questions/[id]',
-      params: { id: localMockVideo.id, courseId: localMockVideo.id, title: localMockVideo.title },
+      params: { id: id as string, courseId: id as string, title: localTitle },
     });
   };
 
@@ -75,10 +76,10 @@ const Index = () => {
         >
           {/* Video Area */}
           <View style={styles.heroContainer}>
-            {localMockVideo ? (
+            {localVideoUrl ? (
               <CourseMedia
                 fullWidth={true}
-                videoUrl={localMockVideo.source}
+                videoUrl={localVideoUrl}
               />
             ) : (
               <View style={{ width: '100%', height: 280, backgroundColor: COLORS.pureBlack }} />
@@ -90,7 +91,7 @@ const Index = () => {
             <View style={styles.defaultViewContainer}>
               <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
                 <AppText style={styles.mainCourseTitle}>
-                  {localMockVideo?.title || 'Discover the World of Science at Gressio Campus'}
+                  {localTitle}
                 </AppText>
 
                 <TouchableOpacity
@@ -138,7 +139,7 @@ const Index = () => {
                     onActivate={() => {
                       router.push({
                         pathname: '/(tabs)/material/details/[id]',
-                        params: { id: item.id.toString() }
+                        params: { id: item.id.toString(), videoUrl: encodeURIComponent(item.source), title: encodeURIComponent(item.title) }
                       });
                     }}
                   />
@@ -150,7 +151,7 @@ const Index = () => {
             <View style={styles.modalViewContainer}>
               {/* Thin title bar */}
               <View style={styles.titleBar}>
-                <AppText style={styles.titleBarText}>Title:   {localMockVideo?.title || 'Discover the World of Science at Gressio Campus'}</AppText>
+                <AppText style={styles.titleBarText}>Title:   {localTitle}</AppText>
               </View>
 
               {/* Stepper row - Temporarily commented out to reduce complexity
@@ -167,7 +168,7 @@ const Index = () => {
                     return (
                       <View key={stepLabel} style={styles.stepItem}>
                         <View style={styles.stepRow}>
-                          <TouchableOpacity
+                          <TouchableOpacity 
                             activeOpacity={0.8}
                             onPress={() => handleStepPress(stepLabel)}
                             style={[
@@ -208,20 +209,14 @@ const Index = () => {
                 </View>
 
                 <AppText style={styles.modalText}>
-                  Step into the exciting world of Science with us!{'\n'}
-                  From Biology to Computer Science, explore how innovation and curiosity shape the future.{'\n'}
-                  👉 What's Inside:{'\n'}
-                  • Quick tour of top science departments{'\n'}
-                  • Real-life lab moments & student experiences{'\n'}
-                  • Tips for thriving as a science major{'\n'}
-                  🎓 Whether you're a first-year student or planning your next big project, this video gives you a front-row seat to the discoveries happening every day.{'\n\n'}
-                  💡 Download Gressio App to stay updated on lecture notes, campus news, and events: [insert link]{'\n'}
-                  #ScienceLife #CampusVibes #GressioApp #StudentLife
+                  {localDescription}
                 </AppText>
 
-                <TouchableOpacity style={styles.downloadBtn}>
-                  <AppText style={styles.downloadBtnText}>DOWNLOAD PDF</AppText>
-                </TouchableOpacity>
+                {localPdfUrl && (
+                  <TouchableOpacity style={styles.downloadBtn}>
+                    <AppText style={styles.downloadBtnText}>DOWNLOAD PDF</AppText>
+                  </TouchableOpacity>
+                )}
               </View>
 
             </View>

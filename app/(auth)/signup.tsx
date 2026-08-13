@@ -1,5 +1,8 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
+import AppText from '@/components/ui/AppText';
 import CustomInput from '@/components/ui/CustomInput';
+import GressioLogo from '@/components/ui/GressioLogo';
+import SharedGradient from '@/components/ui/SharedGradient';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useAuth, useGlobalAuthActions } from '@/hooks/ctx';
@@ -10,17 +13,15 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
   Dimensions,
-  Image,
   Modal,
-  Platform,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
+import Svg, { Defs, Rect } from 'react-native-svg';
 import Google from '../../assets/images/icons/google.svg';
 import Icon2 from '../../assets/images/icons/icon2.svg';
 import { ROUTES } from '../../constants/routes';
@@ -68,16 +69,16 @@ export default function SignUp() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Image
-            source={require('../../assets/images/logintwo.png')}
-            style={styles.logoImage}
-            resizeMode="contain"
-          />
-          <Image
-            source={require('../../assets/images/loginone.png')}
-            style={styles.logoImagetwo}
-            resizeMode="contain"
-          />
+          <View style={[StyleSheet.absoluteFill, { borderBottomLeftRadius: 60, borderBottomRightRadius: 60, overflow: 'hidden' }]}>
+            <Svg width="100%" height="100%" preserveAspectRatio="none">
+              <Defs>
+                <SharedGradient id="heroGrad" />
+              </Defs>
+              <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroGrad)" />
+            </Svg>
+          </View>
+          <GressioLogo style={{ marginTop: 20 }} />
+          <AppText style={styles.slogan}>Every step for progress</AppText>
           <AppText style={styles.welcome}>SIGN UP NOW</AppText>
         </View>
 
@@ -255,12 +256,18 @@ export default function SignUp() {
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: COLORS.blue,
     paddingTop: 60,
-    paddingBottom: 80,
+    paddingBottom: 40,
     alignItems: 'center',
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
+    borderBottomLeftRadius: 60,
+    borderBottomRightRadius: 60,
+    overflow: 'hidden',
+  },
+  slogan: {
+    color: '#fff',
+    fontSize: 12,
+    fontFamily: FONTS.italic,
+    marginTop: 8,
   },
   logoImage: {
     width: 37,
@@ -277,7 +284,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#fff',
     marginTop: 10,
-    fontFamily: FONTS.opensan,
+    transform: [{ translateY: 15 }],
+    fontFamily: FONTS.italic,
+    letterSpacing: 0.5,
   },
 
   form: { padding: 20 },

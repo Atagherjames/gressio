@@ -1,46 +1,41 @@
+import DownloadIcon from "@/assets/images/icons/download-icon.svg";
+import SpaceIcon from "@/assets/images/icons/myspace.svg";
+import StudyAI from "@/assets/images/icons/study-ai.svg";
+import StudyProgress from "@/assets/images/icons/study-progress.svg";
+import CourseVideoList from '@/components/CourseVideoList';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import StatsRow from '@/components/StatsRow';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
 import HeroGradient from '@/components/ui/HeroGradient';
-import VideoPlayerCard from '@/components/VideoPlayerCard';
 import COLORS from '@/constants/colors';
-import { COURSE_VIDEOS } from '@/constants/mockData';
+import { useGetCourses } from '@/hooks/useCourses';
+import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState, useCallback } from 'react';
-import { FlatList, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Spinner from 'react-native-loading-spinner-overlay';
 import Svg, { Defs, Rect } from 'react-native-svg';
-
-import DownloadIcon from "@/assets/images/icons/download-icon.svg";
-import SpaceIcon from "@/assets/images/icons/myspace.svg";
-import StudyAI from "@/assets/images/icons/study-ai.svg";
-import StudyProgress from "@/assets/images/icons/study-progress.svg";
-
 const TAB_BAR_HEIGHT = 120;
 
-const AspirantDashboard = () => {
-  /**
-   * Only one video may play at a time.
-   * null  = nothing playing
-   * number = id of the active VideoPlayerCard
-   */
+
+const Index = () => {
+  const { user } = useAuthStore();
+  const { data: courses, isLoading } = useGetCourses('STUDENT');
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
-
   const router = useRouter();
-
-  const handleActivate = useCallback((id: number) => {
-    router.push({
-      pathname: '/(tabs)/material/details/[id]',
-      params: { id: String(id) },
-    });
-  }, [router]);
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
+      <Spinner visible={isLoading} />
       <AppHeader
-        title="CHECK ADMISSION STATUS"
         isGradient
+        rightContainerStyle={{ width: 'auto', paddingLeft: 10, alignItems: 'flex-end' }}
+        right={<TouchableOpacity style={styles.headerRightBtn} onPress={() => WebBrowser.openBrowserAsync('https://efacility.jamb.gov.ng/')}>
+          <AppText style={styles.headerRightText}>CHECK ADMISSION STATUS</AppText>
+        </TouchableOpacity>}
       />
       <ScrollView
         style={{ backgroundColor: COLORS.milky }}
@@ -92,21 +87,7 @@ const AspirantDashboard = () => {
         </View>
 
         {/* Video Section */}
-        <FlatList
-          data={COURSE_VIDEOS}
-          keyExtractor={(item) => item.id.toString()}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 14 }}
-          style={styles.videoScrollSection}
-          renderItem={({ item }) => (
-            <VideoPlayerCard
-              item={item}
-              isActive={activeVideoId === item.id}
-              onActivate={() => handleActivate(item.id)}
-            />
-          )}
-        />
+        <CourseVideoList courses={courses} activeVideoId={activeVideoId} />
 
         {/* Links List */}
         <View style={styles.linksContainer}>
@@ -128,6 +109,15 @@ const AspirantDashboard = () => {
 };
 
 const styles = StyleSheet.create({
+  headerRightBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  headerRightText: {
+    color: COLORS.white,
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
   heroContainer: {
     width: '100%',
     paddingTop: 80,
@@ -142,12 +132,12 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     fontSize: 26,
-    color: '#fff',
+    color: COLORS.white,
     fontWeight: 'bold',
   },
   heroSubtitle: {
     fontSize: 16,
-    color: '#fff',
+    color: COLORS.white,
     fontStyle: 'italic',
     marginTop: 4,
   },
@@ -158,7 +148,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   actionBox: {
-    backgroundColor: '#2A2566',
+    backgroundColor: COLORS.darkPurple,
     width: '23%',
     aspectRatio: 1,
     borderRadius: 8,
@@ -167,7 +157,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   actionText: {
-    color: '#fff',
+    color: COLORS.white,
     fontSize: 10,
     textAlign: 'center',
   },
@@ -183,7 +173,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#E6E9FC',
+    backgroundColor: COLORS.milky,
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 8,
@@ -195,4 +185,4 @@ const styles = StyleSheet.create({
   }
 });
 
-export default AspirantDashboard;
+export default Index;

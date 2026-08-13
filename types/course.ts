@@ -5,6 +5,7 @@ export interface HorizontalCourseCardProps {
   author: string;
   price: string;
   duration: string;
+  thumbnailUrl?: string;
   onPress?: () => void;
 }
 

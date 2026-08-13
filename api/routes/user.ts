@@ -129,3 +129,21 @@ export const followUserRequest = async (username: string) => {
   const { data } = await apiClient.post(`/users/${username}/follow`);
   return data;
 };
+
+export const updateStudyProfileRequest = async (payload: {
+  studyCategory?: 'ASPIRANT' | 'STUDENT' | 'OTHERS';
+  aspirantSchoolOfChoice?: string;
+  aspirantCourseOfChoice?: string;
+  jambRegNumber?: string;
+  allowAdmissionCheck?: boolean;
+  faculty?: string;
+  department?: string;
+  level?: string;
+  allowContentPersonalization?: boolean;
+  employmentStatus?: string;
+  areaOfInterest?: string;
+  learningGoal?: string;
+}) => {
+  const { data } = await apiClient.patch('/users/study-profile', payload);
+  return data;
+};

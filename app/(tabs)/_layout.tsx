@@ -1,10 +1,11 @@
 import CenterTabButton from '@/components/CenterTabButton';
 import CustomTabButton from '@/components/CustomTabButton';
 import SharedGradient from '@/components/ui/SharedGradient';
+import COLORS from '@/constants/colors';
 import { PAGES_TO_HIDE_TAB_BAR, SHARED_SCREENS, TAB_SCREENS } from '@/constants/screens';
 import { useTabStore } from '@/store/tabStore';
 import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
-import { Tabs, useSegments } from 'expo-router';
+import { Tabs, router, useSegments } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -52,11 +53,12 @@ function CustomTabBarBackground() {
 }
 
 const getTabPressListener = ({ navigation, route }: any) => ({
-    tabPress: () => {
+    tabPress: (e: any) => {
         const state = navigation.getState();
         const tabRoute = state?.routes?.find((r: any) => r.key === route.key);
         if (tabRoute?.state && tabRoute.state.index !== undefined && tabRoute.state.index > 0) {
-            navigation.popToTop();
+            e.preventDefault();
+            router.navigate(`/(tabs)/${route.name}` as any);
         }
     },
 });
@@ -118,7 +120,7 @@ const styles = StyleSheet.create({
         bottom: 0,
         left: 0,
         right: 0,
-        shadowColor: '#000000',
+        shadowColor: COLORS.black,
         shadowOffset: { width: 0, height: -1 },
         shadowOpacity: 0.5,
         shadowRadius: 4,

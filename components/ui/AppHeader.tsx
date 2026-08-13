@@ -1,13 +1,13 @@
-import { AppHeaderProps } from "@/types/screen";
+import AppText from '@/components/ui/AppText';
+import SharedGradient from '@/components/ui/SharedGradient';
 import COLORS from "@/constants/colors";
 import { FONTS } from "@/constants/font";
+import { AppHeaderProps } from "@/types/screen";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import AppText from '@/components/ui/AppText';
 import Svg, { Defs, Rect } from 'react-native-svg';
-import SharedGradient from '@/components/ui/SharedGradient';
 
 const AppHeader: React.FC<AppHeaderProps> = ({
   title,
@@ -16,6 +16,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   titleColor,
   left,
   isGradient,
+  rightContainerStyle,
 }) => {
   const navigation = useNavigation();
 
@@ -67,7 +68,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
       </View>
 
       {/* Right: optional */}
-      <View style={styles.rightContainer}>{right ?? null}</View>
+      <View style={[styles.rightContainer, rightContainerStyle]}>{right ?? null}</View>
     </View>
   );
 };

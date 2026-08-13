@@ -12,7 +12,7 @@ const CourseCard: React.FC<CourseCardComponentProps> = ({ course, fullWidth }) =
   const handlePress = () => {
     const base = fullWidth ? 'details' : 'preview';
     router.push({
-      pathname: `/(tabs)/material/${base}/[id]`,
+      pathname: `/(tabs)/material/${base}/[id]` as any,
       params: { id: String(course.id) },
     });
   };

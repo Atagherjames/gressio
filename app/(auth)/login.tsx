@@ -1,6 +1,8 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppText from '@/components/ui/AppText';
 import CustomInput from '@/components/ui/CustomInput';
+import GressioLogo from '@/components/ui/GressioLogo';
+import SharedGradient from '@/components/ui/SharedGradient';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useAuth, useGlobalAuthActions } from '@/hooks/ctx';
@@ -11,13 +13,13 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
   Dimensions,
-  Image,
   StyleSheet,
   TouchableOpacity,
   View
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
+import Svg, { Defs, Rect } from 'react-native-svg';
 import Google from '../../assets/images/icons/google.svg';
 import Icon2 from '../../assets/images/icons/icon2.svg';
 import { ROUTES } from "../../constants/routes";
@@ -59,16 +61,16 @@ export default function Login() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Image
-            source={require('../../assets/images/logintwo.png')}
-            style={styles.logoImage}
-            resizeMode="contain"
-          />
-          <Image
-            source={require('../../assets/images/loginone.png')}
-            style={styles.logoImagetwo}
-            resizeMode="contain"
-          />
+          <View style={[StyleSheet.absoluteFill, { borderBottomLeftRadius: 60, borderBottomRightRadius: 60, overflow: 'hidden' }]}>
+            <Svg width="100%" height="100%" preserveAspectRatio="none">
+              <Defs>
+                <SharedGradient id="heroGrad" />
+              </Defs>
+              <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroGrad)" />
+            </Svg>
+          </View>
+          <GressioLogo style={{ marginTop: 20 }} />
+          <AppText style={styles.slogan}>Every step for progress</AppText>
           <AppText style={styles.welcome}>LOGIN NOW</AppText>
         </View>
 
@@ -151,22 +153,18 @@ export default function Login() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#EEF0FF' },
   header: {
-    backgroundColor: COLORS.blue,
     paddingTop: 60,
     paddingBottom: 80,
     alignItems: 'center',
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
+    borderBottomLeftRadius: 60,
+    borderBottomRightRadius: 60,
+    overflow: 'hidden',
   },
-  logoImage: {
-    width: 37,
-    height: 40,
-    marginBottom: 10,
-  },
-  logoImagetwo: {
-    width: 181,
-    height: 25,
-    marginBottom: 10,
+  slogan: {
+    color: '#fff',
+    fontSize: 12,
+    fontFamily: FONTS.italic,
+    marginTop: 8,
   },
   welcome: {
     fontSize: 16,
@@ -175,6 +173,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontFamily: FONTS.opensan,
   },
+  logoImagetwo: {
+    width: 181,
+    height: 25,
+    marginBottom: 10,
+  },
+
   form: { padding: 20 },
 
   forgotPassword: {

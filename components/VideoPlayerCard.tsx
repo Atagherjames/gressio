@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Asset } from 'expo-asset';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as VideoThumbnails from 'expo-video-thumbnails';
+import { useIsFocused } from '@react-navigation/native';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -30,6 +31,7 @@ const POLL_MS = 250;
 
 
 function InnerPlayer({ source }: { source: any }) {
+  const isFocused = useIsFocused();
   const [isPlaying, setIsPlaying] = useState(true);
   const [status, setStatus] = useState<string>('loading');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -46,6 +48,12 @@ function InnerPlayer({ source }: { source: any }) {
     p.loop = false;
     p.play();
   });
+
+  useEffect(() => {
+    if (!isFocused && player.playing) {
+      player.pause();
+    }
+  }, [isFocused, player]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -172,10 +180,15 @@ export default function VideoPlayerCard({ item, isActive, onActivate }: VideoPla
         if (cancelled) return;
         setThumbLoading(true);
 
-        const asset = await Asset.fromModule(item.source).downloadAsync();
-        if (cancelled) return;
+        let uri = item.source;
+        
+        // If it's a local require() number, use Asset
+        if (typeof item.source === 'number') {
+          const asset = await Asset.fromModule(item.source).downloadAsync();
+          if (cancelled) return;
+          uri = asset.localUri ?? asset.uri;
+        }
 
-        const uri = asset.localUri ?? asset.uri;
         if (!uri) return;
 
         // Try 2000ms first to avoid black frames at the start of videos.

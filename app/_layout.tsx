@@ -1,5 +1,5 @@
 import { Toaster } from '@/components/ui/Toaster';
-import { AuthProvider, useAuth } from '@/hooks/ctx';
+import { AuthProvider } from '@/hooks/ctx';
 import NetInfo from '@react-native-community/netinfo';
 import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
@@ -52,22 +52,11 @@ export default function RootLayout() {
 }
 
 function ProtectedStack() {
-  const { isLoggedIn, hasOnboarded } = useAuth();
-
   return (
-    <Stack screenOptions={{ orientation: 'portrait' }}>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Protected guard={!hasOnboarded}>
-        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-      </Stack.Protected>
-
-      <Stack.Protected guard={hasOnboarded && !isLoggedIn}>
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-      </Stack.Protected>
-
-      <Stack.Protected guard={isLoggedIn && hasOnboarded}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack.Protected>
+    <Stack screenOptions={{ orientation: 'portrait', headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="onboarding" />
+      <Stack.Screen name="(tabs)" />
     </Stack>
   );
 }

@@ -1,23 +1,23 @@
+import CourseVideoList from '@/components/CourseVideoList';
 import DarkCardGrid from '@/components/DarkGridCard';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import StatsRow from '@/components/StatsRow';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
 import HeroGradient from '@/components/ui/HeroGradient';
-import VideoPlayerCard from '@/components/VideoPlayerCard';
 import COLORS from '@/constants/colors';
-import { COURSE_VIDEOS } from '@/constants/mockData';
+import { useGetCourses } from '@/hooks/useCourses';
 import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'expo-router';
-import React, { useState, useCallback } from 'react';
-import { FlatList, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Spinner from 'react-native-loading-spinner-overlay';
 import Svg, { Defs, Rect } from 'react-native-svg';
-
 const TAB_BAR_HEIGHT = 90;
 
 const Index = () => {
   const { user } = useAuthStore();
-
+  const { data: courses, isLoading } = useGetCourses(user?.studyCategory || 'ALL');
   const router = useRouter();
 
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
@@ -37,6 +37,7 @@ const Index = () => {
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
+      <Spinner visible={isLoading} color={COLORS.primary} />
       <AppHeader
         title="STUDY"
         isGradient
@@ -49,9 +50,10 @@ const Index = () => {
           </View>
         }
       />
+
       <ScrollView
         style={{ backgroundColor: COLORS.milky }}
-        contentContainerStyle={{ paddingBottom: TAB_BAR_HEIGHT }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_HEIGHT + 40 }}
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
@@ -80,32 +82,14 @@ const Index = () => {
             schoolRankPercent={stats?.schoolRankPercent}
           />
         </View>
-
-        {/* Button Grid */}
         <DarkCardGrid />
-
-        {/* For You Section (Video) */}
         <View style={styles.allCoursesRow}>
           <AppText style={styles.allCoursesTitle}>For you</AppText>
           <TouchableOpacity style={styles.seeAllBtnContainer}>
             <AppText style={styles.seeAllBtnText}>See all</AppText>
           </TouchableOpacity>
         </View>
-        <FlatList
-          data={COURSE_VIDEOS}
-          keyExtractor={(item) => item.id.toString()}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 14 }}
-          style={styles.videoScrollSection}
-          renderItem={({ item }) => (
-            <VideoPlayerCard
-              item={item}
-              isActive={activeVideoId === item.id}
-              onActivate={() => handleActivate(item.id)}
-            />
-          )}
-        />
+        <CourseVideoList courses={courses} activeVideoId={activeVideoId} />
       </ScrollView>
     </ScreenWrapper>
   );
@@ -135,12 +119,12 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     fontSize: 26,
-    color: '#fff',
+    color: COLORS.white,
     fontWeight: 'bold',
   },
   heroSubtitle: {
     fontSize: 16,
-    color: '#fff',
+    color: COLORS.white,
     fontStyle: 'italic',
     marginTop: 4,
   },
@@ -150,7 +134,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary,
     elevation: 1,
     paddingLeft: 20,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.white,
   },
   allCoursesRow: {
     flexDirection: 'row',
@@ -162,7 +146,7 @@ const styles = StyleSheet.create({
   allCoursesTitle: {
     fontWeight: 'bold',
     fontSize: 18,
-    color: '#222',
+    color: COLORS.textDark,
   },
   seeAllBtnContainer: {
     backgroundColor: COLORS.red,
@@ -173,7 +157,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   seeAllBtnText: {
-    color: '#fff',
+    color: COLORS.white,
     fontWeight: 'bold',
     fontSize: 14,
   },

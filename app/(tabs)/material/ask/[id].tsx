@@ -1,3 +1,5 @@
+import CourseMedia from '@/components/CourseMedia';
+import StudyAILarge from '@/components/icons/StudyAILarge';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
@@ -13,8 +15,6 @@ import {
   View
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import CourseMedia from '@/components/CourseMedia';
-import StudyAILarge from '@/components/icons/StudyAILarge';
 
 const TAB_BAR_HEIGHT = 90;
 

@@ -2,6 +2,8 @@ import { forgotPasswordRequest, resetPasswordRequest } from '@/api/routes/auth';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppText from '@/components/ui/AppText';
 import CustomInput from '@/components/ui/CustomInput';
+import GressioLogo from '@/components/ui/GressioLogo';
+import SharedGradient from '@/components/ui/SharedGradient';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import * as Burnt from '@/utils/toast';
@@ -9,7 +11,6 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Image,
   StyleSheet,
   TextInput,
   TouchableOpacity,
@@ -17,6 +18,7 @@ import {
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
+import Svg, { Defs, Rect } from 'react-native-svg';
 
 export default function ForgotPasswordScreen() {
   const [step, setStep] = useState<'REQUEST_OTP' | 'RESET_PASSWORD'>('REQUEST_OTP');
@@ -208,16 +210,16 @@ export default function ForgotPasswordScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Image
-            source={require('../../assets/images/logintwo.png')}
-            style={styles.logoImage}
-            resizeMode="contain"
-          />
-          <Image
-            source={require('../../assets/images/loginone.png')}
-            style={styles.logoImagetwo}
-            resizeMode="contain"
-          />
+          <View style={[StyleSheet.absoluteFill, { borderBottomLeftRadius: 60, borderBottomRightRadius: 60, overflow: 'hidden' }]}>
+            <Svg width="100%" height="100%" preserveAspectRatio="none">
+              <Defs>
+                <SharedGradient id="heroGrad" />
+              </Defs>
+              <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroGrad)" />
+            </Svg>
+          </View>
+          <GressioLogo style={{ marginTop: 20 }} />
+          <AppText style={styles.slogan}>Every step for progress</AppText>
           <AppText style={styles.welcome}>
             {step === 'REQUEST_OTP' ? 'RECOVER ACCOUNT' : 'RESET PASSWORD'}
           </AppText>
@@ -346,12 +348,18 @@ export default function ForgotPasswordScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: COLORS.blue,
     paddingTop: 60,
     paddingBottom: 60,
     alignItems: 'center',
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
+    borderBottomLeftRadius: 60,
+    borderBottomRightRadius: 60,
+    overflow: 'hidden',
+  },
+  slogan: {
+    color: '#fff',
+    fontSize: 12,
+    fontFamily: FONTS.italic,
+    marginTop: 8,
   },
   logoImage: {
     width: 37,
@@ -368,6 +376,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#fff',
     marginTop: 10,
+    transform: [{ translateY: 25 }],
     fontFamily: FONTS.italic,
     letterSpacing: 0.5,
   },

@@ -18,6 +18,7 @@ const COLORS = {
   pinkRed: "#FB6287",
   blackE5: "#000000E5",
   darkPurple: "#2A2566",
+  deepPurple: "#200A86",
   aiBackground: "#110D1D",
   greyDark: "#6B7280",
   backgroundLight: "#F8F9FE",
@@ -26,6 +27,7 @@ const COLORS = {
   greyLightest: "#CCC",
   textMediumDark: "#666",
   redLightest: "#FFE4E6",
+  orange: "#FF6600",
   orangeAccent: "#F97316",
   bluePurple: "#6C5EFA",
   blueLighterOverlay: "#BFC3FF4D",
@@ -44,6 +46,7 @@ const COLORS = {
   studentBg: "#CEECFE99",
   othersBorder: "#F99A3D",
   othersBg: "#FFE65C99",
+  studentCardBg: '#252264',
   
   // Specific UI Colors
   greyLight: '#CBD5E0',

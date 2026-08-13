@@ -3,19 +3,28 @@ import COLORS from '@/constants/colors';
 import { HorizontalCourseCardProps } from '@/types/course';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View, Image } from 'react-native';
 
 export default function HorizontalCourseCard({
   title,
   author,
   price,
   duration,
+  thumbnailUrl,
   onPress
 }: HorizontalCourseCardProps) {
   return (
     <TouchableOpacity style={styles.cardContainer} onPress={onPress}>
       {/* Thumbnail Placeholder */}
-      <View style={styles.thumbnail} />
+      <View style={styles.thumbnail}>
+        {thumbnailUrl && (
+          <Image
+            source={{ uri: thumbnailUrl }}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        )}
+      </View>
 
       {/* Info Container */}
       <View style={styles.infoContainer}>
@@ -56,6 +65,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: COLORS.greyLight,
     marginRight: 16,
+    overflow: 'hidden',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
   },
   infoContainer: {
     flex: 1,
@@ -85,17 +99,17 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: COLORS.blue,
-    marginRight: 12,
   },
   durationPill: {
-    backgroundColor: COLORS.redLight,
-    paddingHorizontal: 8,
+    backgroundColor: COLORS.orange + '1A',
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
+    marginLeft: 12, // Space between price and duration
   },
   durationText: {
     fontSize: 12,
-    color: COLORS.redMedium,
+    color: COLORS.orange,
     fontWeight: '600',
-  }
+  },
 });

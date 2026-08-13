@@ -17,7 +17,8 @@ export const SHARED_SCREENS = [
     '(advert)',
     'news/index',
     'edit-profile',
-    '(marketplace)'
+    '(marketplace)',
+    'studyai'
 ];
 
 export const PAGES_TO_HIDE_TAB_BAR = [
@@ -26,4 +27,5 @@ export const PAGES_TO_HIDE_TAB_BAR = [
     'meeting',
     'videocall',
     'incoming',
+    'paid-details',
 ];

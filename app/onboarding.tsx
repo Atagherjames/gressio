@@ -1,10 +1,10 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useAuth } from '@/hooks/ctx';
-// Make sure to import saveSecureItem if it lives in a utility file, e.g.:
-// import { saveSecureItem } from '@/utils/storage'; 
 import { saveSecureItem } from '@/hooks/function';
+import { OnboardingPageProps as OnboardingPage } from '@/types/screen';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -14,9 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
 import Spinner from 'react-native-loading-spinner-overlay';
-import { OnboardingPageProps as OnboardingPage } from '@/types/screen';
 
 const { width } = Dimensions.get('window');
 

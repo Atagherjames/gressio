@@ -83,6 +83,7 @@ export interface AppHeaderProps {
   titleColor?: string;
   left?: ReactNode;
   isGradient?: boolean;
+  rightContainerStyle?: StyleProp<ViewStyle>;
 }
 
 export interface ProfileTabsProps {
