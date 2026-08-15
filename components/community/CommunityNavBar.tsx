@@ -1,28 +1,28 @@
 // components/community/CommunityNavbar.tsx
 import HamburgerIcon from '@/assets/images/icons/hamburger.svg';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import AppText from '@/components/ui/AppText';
 
 
 import { TopTab } from '@/types/screen';
+import { useUnreadMessagesCount } from '@/hooks/useMessages';
 
 type Props = {
   activeTab: TopTab;
   setActiveTab: (tab: TopTab) => void;
-  unreadCount: number;
   onOpenMenu: () => void;
 };
 
 const CommunityNavbar: React.FC<Props> = ({
   activeTab,
   setActiveTab,
-  unreadCount,
   onOpenMenu,
 }) => {
+  const { data: unreadCount = 0 } = useUnreadMessagesCount();
   return (
     <View style={styles.navbar}>
       <TouchableOpacity
@@ -77,7 +77,7 @@ const CommunityNavbar: React.FC<Props> = ({
 const styles = StyleSheet.create({
   navbar: {
     height: 52,
-    backgroundColor:COLORS.primary,
+    backgroundColor: COLORS.primary,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,

@@ -43,6 +43,23 @@ export interface Community {
   name: string;
   members: number;
   avatar: any;
+  isJoined?: boolean;
+}
+
+export interface CommunityCardProps {
+  community: Community;
+  onPress: () => void;
+  onJoin?: () => void;
+}
+
+export interface CommunityListProps {
+  activeTab: TopTab;
+  data: Community[];
+  tabBarHeight: number;
+  onOpenCommunity: (id: string) => void;
+  onJoinCommunity?: (id: string) => void;
+  searchQuery?: string;
+  onSearchChange?: (text: string) => void;
 }
 export interface ScreenWrapperProps {
   children?: ReactNode;
@@ -178,7 +195,7 @@ export interface QuizResultsModalProps {
   score: number;
   totalQuestions: number;
   totalQuizzesThisMonth: number;
-  quizzesCreated: number;
+  questionsAttempted: number;
   progress: number;
 }
 

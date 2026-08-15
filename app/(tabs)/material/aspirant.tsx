@@ -10,26 +10,31 @@ import AppText from '@/components/ui/AppText';
 import HeroGradient from '@/components/ui/HeroGradient';
 import COLORS from '@/constants/colors';
 import { useGetCourses } from '@/hooks/useCourses';
+import { useGetStudentStats } from '@/hooks/useUserStats';
 import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import Spinner from 'react-native-loading-spinner-overlay';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
-const TAB_BAR_HEIGHT = 120;
 
+const TAB_BAR_HEIGHT = 120;
 
 const Index = () => {
   const { user } = useAuthStore();
-  const { data: courses, isLoading } = useGetCourses('STUDENT');
+  const { data: courses, isLoading: coursesLoading } = useGetCourses('STUDENT', undefined, 1, 5);
+  const { data: realStats, isLoading: statsLoading } = useGetStudentStats();
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
   const router = useRouter();
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      <Spinner visible={isLoading} />
+      {(coursesLoading || statsLoading) && (
+        <View style={{ position: 'absolute', top: 120, left: 0, right: 0, zIndex: 10, alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      )}
       <AppHeader
         isGradient
         rightContainerStyle={{ width: 'auto', paddingLeft: 10, alignItems: 'flex-end' }}
@@ -63,21 +68,29 @@ const Index = () => {
         {/* Stats Row */}
         <View style={{ marginTop: 20 }}>
           <StatsRow
-            unfinishedPercent={59}
-            finishedPercent={70}
-            schoolRankPercent={56}
+            unfinishedPercent={realStats?.unfinishedPercent || 0}
+            finishedPercent={realStats?.finishedPercent || 0}
+            schoolRankPercent={realStats?.schoolRankPercent || 0}
           />
         </View>
 
         {/* Action Row */}
         <View style={styles.actionRow}>
           {[
-            { icon: <StudyProgress width={25} height={25} />, label: 'Study progress' },
-            { icon: <SpaceIcon width={25} height={25} />, label: 'My Space' },
-            { icon: <StudyAI width={30} height={22} />, label: 'Study AI' },
-            { icon: <DownloadIcon width={21} height={21} />, label: 'Download' }
+            { icon: <StudyProgress width={25} height={25} />, label: 'Study progress', route: null },
+            { icon: <SpaceIcon width={25} height={25} />, label: 'My Space', route: '/(tabs)/space' },
+            { icon: <StudyAI width={30} height={22} />, label: 'Study AI', route: '/(tabs)/studyai' },
+            { icon: <DownloadIcon width={21} height={21} />, label: 'Download', route: '/(tabs)/downloads' }
           ].map((item, index) => (
-            <TouchableOpacity key={index} style={styles.actionBox}>
+            <TouchableOpacity
+              key={index}
+              style={styles.actionBox}
+              onPress={() => {
+                if (item.route) {
+                  router.push(item.route as any);
+                }
+              }}
+            >
               <View style={{ height: 30, justifyContent: 'center', alignItems: 'center' }}>
                 {item.icon}
               </View>
@@ -87,21 +100,39 @@ const Index = () => {
         </View>
 
         {/* Video Section */}
+        <View style={styles.allCoursesRow}>
+          <AppText style={styles.allCoursesTitle}>For you</AppText>
+          {/* <TouchableOpacity
+            style={styles.seeAllBtnContainer}
+            onPress={() => router.push('/(tabs)/material/all-courses')}
+          >
+            <AppText style={styles.seeAllBtnText}>See all</AppText>
+          </TouchableOpacity> */}
+        </View>
         <CourseVideoList courses={courses} activeVideoId={activeVideoId} />
 
         {/* Links List */}
         <View style={styles.linksContainer}>
           {[
-            'Watch useful video',
-            'Check admission requirements',
-            'Follow jamb update',
-            'Talk to current student'
-          ].map((link, idx) => (
-            <TouchableOpacity key={idx} style={styles.linkRow}>
-              <AppText style={styles.linkText}>{link}</AppText>
-              <Ionicons name="chevron-forward" size={16} color={COLORS.primary} />
-            </TouchableOpacity>
-          ))}
+            // { title: 'Watch useful video', url: '' },
+            { title: 'Check admission requirements', url: 'https://ibass.jamb.gov.ng/eligibility-checker' },
+            { title: 'Follow jamb update', url: 'https://www.jamb.gov.ng/news' },
+            // { title: 'Talk to current student', url: '' }
+          ].map((link, idx) => {
+            if (!link) return null;
+            return (
+              <TouchableOpacity
+                key={idx}
+                style={styles.linkRow}
+                onPress={() => {
+                  if (link.url) WebBrowser.openBrowserAsync(link.url);
+                }}
+              >
+                <AppText style={styles.linkText}>{link.title}</AppText>
+                <Ionicons name="chevron-forward" size={20} color={COLORS.primary} />
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </ScrollView>
     </ScreenWrapper>
@@ -181,6 +212,31 @@ const styles = StyleSheet.create({
   linkText: {
     color: COLORS.primary,
     fontWeight: '600',
+    fontSize: 14,
+  },
+  allCoursesRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: 14,
+    marginTop: 18,
+    alignItems: 'center',
+  },
+  allCoursesTitle: {
+    fontWeight: 'bold',
+    fontSize: 18,
+    color: COLORS.textDark,
+  },
+  seeAllBtnContainer: {
+    backgroundColor: COLORS.red,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  seeAllBtnText: {
+    color: COLORS.white,
+    fontWeight: 'bold',
     fontSize: 14,
   }
 });

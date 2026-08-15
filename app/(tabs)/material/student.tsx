@@ -7,17 +7,18 @@ import AppText from '@/components/ui/AppText';
 import HeroGradient from '@/components/ui/HeroGradient';
 import COLORS from '@/constants/colors';
 import { useGetCourses } from '@/hooks/useCourses';
+import { useGetStudentStats } from '@/hooks/useUserStats';
 import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import Spinner from 'react-native-loading-spinner-overlay';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
 const TAB_BAR_HEIGHT = 90;
 
 const Index = () => {
   const { user } = useAuthStore();
-  const { data: courses, isLoading } = useGetCourses(user?.studyCategory || 'ALL');
+  const { data: courses, isLoading: coursesLoading } = useGetCourses('STUDENT', undefined, 1, 5);
+  const { data: realStats, isLoading: statsLoading } = useGetStudentStats();
   const router = useRouter();
 
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
@@ -29,15 +30,13 @@ const Index = () => {
     });
   }, [router]);
 
-  const stats = {
-    unfinishedPercent: 59,
-    finishedPercent: 70,
-    schoolRankPercent: 56
-  };
-
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      <Spinner visible={isLoading} color={COLORS.primary} />
+      {(coursesLoading || statsLoading) && (
+        <View style={{ position: 'absolute', top: 120, left: 0, right: 0, zIndex: 10, alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      )}
       <AppHeader
         title="STUDY"
         isGradient
@@ -77,17 +76,20 @@ const Index = () => {
         {/* Stats Row */}
         <View style={{ marginTop: 20 }}>
           <StatsRow
-            unfinishedPercent={stats?.unfinishedPercent}
-            finishedPercent={stats?.finishedPercent}
-            schoolRankPercent={stats?.schoolRankPercent}
+            unfinishedPercent={realStats?.unfinishedPercent || 0}
+            finishedPercent={realStats?.finishedPercent || 0}
+            schoolRankPercent={realStats?.schoolRankPercent || 0}
           />
         </View>
         <DarkCardGrid />
         <View style={styles.allCoursesRow}>
           <AppText style={styles.allCoursesTitle}>For you</AppText>
-          <TouchableOpacity style={styles.seeAllBtnContainer}>
+          {/* <TouchableOpacity 
+            style={styles.seeAllBtnContainer}
+            onPress={() => router.push('/(tabs)/material/all-courses')}
+          >
             <AppText style={styles.seeAllBtnText}>See all</AppText>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
         <CourseVideoList courses={courses} activeVideoId={activeVideoId} />
       </ScrollView>

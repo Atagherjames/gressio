@@ -92,7 +92,7 @@ function CourseMediaThumb({
   );
 }
 
-function CourseMediaPlayer({ videoUrl, height }: { videoUrl: string | number, height?: number }) {
+function CourseMediaPlayer({ videoUrl, height, onVideoEnd }: { videoUrl: string | number, height?: number, onVideoEnd?: () => void }) {
   const [resolvedUri, setResolvedUri] = useState<string | null>(null);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const isFocused = useIsFocused();
@@ -122,6 +122,7 @@ function CourseMediaPlayer({ videoUrl, height }: { videoUrl: string | number, he
     }
 
     let sub: { remove(): void } | undefined;
+    let endSub: { remove(): void } | undefined;
     try {
       sub = player.addListener('statusChange', (event: any) => {
         if (event?.status === 'readyToPlay') {
@@ -131,12 +132,18 @@ function CourseMediaPlayer({ videoUrl, height }: { videoUrl: string | number, he
           setIsVideoReady(false);
         }
       });
+      endSub = player.addListener('playToEnd', () => {
+        if (onVideoEnd) onVideoEnd();
+      });
     } catch (e) {
       const t = setTimeout(() => { setIsVideoReady(true); try { player.play(); } catch { } }, 800);
       return () => clearTimeout(t);
     }
-    return () => { try { sub?.remove(); } catch { } };
-  }, [resolvedUri, player]);
+    return () => { 
+      try { sub?.remove(); } catch { } 
+      try { endSub?.remove(); } catch { } 
+    };
+  }, [resolvedUri, player, onVideoEnd]);
 
   useEffect(() => {
     return () => {
@@ -176,9 +183,9 @@ function CourseMediaPlayer({ videoUrl, height }: { videoUrl: string | number, he
   );
 }
 
-const CourseMedia: React.FC<CourseMediaProps> = ({ videoUrl, fullWidth, thumbnailUri, height }) => {
+const CourseMedia: React.FC<CourseMediaProps & { onVideoEnd?: () => void }> = ({ videoUrl, fullWidth, thumbnailUri, height, onVideoEnd }) => {
   if (fullWidth && videoUrl) {
-    return <CourseMediaPlayer videoUrl={videoUrl} height={height} />;
+    return <CourseMediaPlayer videoUrl={videoUrl} height={height} onVideoEnd={onVideoEnd} />;
   }
 
   return <CourseMediaThumb videoUrl={videoUrl} thumbnailUri={thumbnailUri} />;

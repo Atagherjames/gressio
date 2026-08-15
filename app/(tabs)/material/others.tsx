@@ -8,54 +8,59 @@ import { useGetCourses } from '@/hooks/useCourses';
 import { useAuthStore } from '@/store/auth';
 import React from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
+
 import Spinner from 'react-native-loading-spinner-overlay';
 
 const TAB_BAR_HEIGHT = 90;
 
 const Index = () => {
   const { user } = useAuthStore();
-  const { data: courses, isLoading } = useGetCourses();
-
-  // If the user has any enrolled courses, show the dashboard. Otherwise, find course.
+  const { data: courses, isLoading } = useGetCourses('OTHERS');
   const enrolledCourses = courses?.filter((c: any) => c.isEnrolled) || [];
   const hasBoughtCourses = enrolledCourses.length > 0;
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      {hasBoughtCourses ? (
-        <AppHeader
-          title="My courses"
-          isGradient
-          left={
-            <View style={{ marginLeft: 6 }}>
-              {/* Removed manual toggle button */}
-            </View>
-          }
-          titleColor={COLORS.primary}
-          backgroundColor={COLORS.milky}
-        />
-      ) : (
-        <View style={styles.findCourseHeader}>
-          <AppText style={styles.findCourseTitle}>FIND A COURSE</AppText>
-          <View style={styles.avatarContainer}>
-            <Image
-              source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')}
-              style={styles.avatar}
-            />
-          </View>
-        </View>
-      )}
-
       <Spinner visible={isLoading} color={COLORS.primary} />
-
-      <ScrollView
-        style={{ backgroundColor: COLORS.milky }}
-        contentContainerStyle={{ paddingBottom: TAB_BAR_HEIGHT + 20 }}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
-        {hasBoughtCourses ? <MyCourses /> : <FindCourse />}
-      </ScrollView>
+      {!isLoading && (
+        hasBoughtCourses ? (
+          <>
+            <AppHeader
+              title="My courses"
+              isGradient
+              left={
+                <View style={{ marginLeft: 6 }}>
+                </View>
+              }
+              titleColor={COLORS.primary}
+              backgroundColor={COLORS.milky}
+            />
+            <ScrollView
+              style={{ flex: 1 }}
+              contentContainerStyle={{ paddingTop: 60, paddingBottom: TAB_BAR_HEIGHT + 20 }}
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+            >
+              <MyCourses courses={enrolledCourses} />
+            </ScrollView>
+          </>
+        ) : (
+          <>
+            <View style={styles.findCourseHeader}>
+              <AppText style={styles.findCourseTitle}>FIND A COURSE</AppText>
+              <View style={styles.avatarContainer}>
+                <Image
+                  source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')}
+                  style={styles.avatar}
+                />
+              </View>
+            </View>
+            <View style={{ flex: 1 }}>
+              <FindCourse />
+            </View>
+          </>
+        )
+      )}
     </ScreenWrapper>
   );
 };

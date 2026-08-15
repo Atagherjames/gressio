@@ -1,7 +1,8 @@
 import { ProfileClipsProps } from '@/types/screen';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Dimensions, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Dimensions, Image, ScrollView, StyleSheet, View, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
 
 const { width } = Dimensions.get('window');
 const GRID_SIZE = (width - 56) / 3; 
@@ -11,12 +12,19 @@ type Props = ProfileClipsProps & {
 };
 
 const ProfileClips: React.FC<Props> = ({ clips, grid }) => {
+  const router = useRouter();
+
   if (grid) {
     // GRID MODE (CLIP tab) – 3 items per row, no FlatList
     return (
       <View style={styles.gridContainer}>
         {clips.map(item => (
-          <View key={item.id} style={styles.gridBox}>
+          <TouchableOpacity 
+            key={item.id} 
+            style={styles.gridBox}
+            activeOpacity={0.9}
+            onPress={() => router.push(`/community/clips` as any)}
+          >
             <Image source={item.image} style={styles.gridImage} />
             <View style={styles.overlay}>
               <Ionicons
@@ -26,7 +34,7 @@ const ProfileClips: React.FC<Props> = ({ clips, grid }) => {
                 style={styles.playIcon}
               />
             </View>
-          </View>
+          </TouchableOpacity>
         ))}
       </View>
     );
@@ -40,7 +48,12 @@ const ProfileClips: React.FC<Props> = ({ clips, grid }) => {
       contentContainerStyle={styles.container}
     >
       {clips.map(item => (
-        <View key={item.id} style={styles.clipBox}>
+        <TouchableOpacity 
+          key={item.id} 
+          style={styles.clipBox}
+          activeOpacity={0.9}
+          onPress={() => router.push(`/community/clips` as any)}
+        >
           <Image source={item.image} style={styles.clipImage} />
           <View style={styles.overlay}>
             <Ionicons
@@ -50,7 +63,7 @@ const ProfileClips: React.FC<Props> = ({ clips, grid }) => {
               style={styles.playIcon}
             />
           </View>
-        </View>
+        </TouchableOpacity>
       ))}
     </ScrollView>
   );

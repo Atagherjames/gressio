@@ -16,7 +16,7 @@ const QuizResultsModal: React.FC<QuizResultsModalProps> = ({
   score,
   totalQuestions,
   totalQuizzesThisMonth,
-  quizzesCreated,
+  questionsAttempted,
   progress
 }) => {
   const radius = 80;
@@ -92,10 +92,10 @@ const QuizResultsModal: React.FC<QuizResultsModalProps> = ({
             {/* Quiz Created */}
             <View style={styles.leftCard}>
               <View style={styles.cardHeader}>
-                <AppText style={styles.leftCardNum}>{quizzesCreated}</AppText>
+                <AppText style={styles.leftCardNum}>{questionsAttempted}</AppText>
                 <QuizPencil />
               </View>
-              <AppText style={styles.cardLabelDark}>Quiz Created</AppText>
+              <AppText style={styles.cardLabelDark}>Questions Attempted</AppText>
             </View>
 
             {/* Progress */}

@@ -2,82 +2,102 @@ import { Post } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, StyleSheet, TouchableOpacity, View, Share } from 'react-native';
 import AppText from '@/components/ui/AppText';
+import { useLikePost } from '@/hooks/usePost';
+import { useRouter } from 'expo-router';
 
-
-type Props = { posts: Post[]; };
+type Props = { posts: any[]; };
 
 const ProfilePosts: React.FC<Props> = ({ posts }) => {
-  // Like states per post (optional: use post.liked property in real app)
   const [likedPosts, setLikedPosts] = useState<{[key: string]: boolean}>({});
+  const { mutate: likePost } = useLikePost();
+  const router = useRouter();
 
-  const handleLike = (postId: string) => {
+  const handleLike = (postId: string, defaultLiked: boolean = false) => {
     setLikedPosts(prev => ({
       ...prev,
-      [postId]: !prev[postId]
+      [postId]: prev[postId] !== undefined ? !prev[postId] : !defaultLiked
     }));
+    likePost(postId);
   };
 
   const handleComment = (postId: string) => {
-    // open comment modal or navigation
+    router.push(`/community/post/${postId}` as any);
   };
 
-  const handleShare = (postId: string) => {
-    // open share modal, show options
+  const handleShare = async (postId: string) => {
+    try {
+      await Share.share({
+        message: `Check out this post on Gressio! https://gressio.com/post/${postId}`,
+      });
+    } catch (error) {
+      console.log('Error sharing', error);
+    }
   };
 
   return (
     <>
-      {posts.map((post) => (
-        <View style={styles.postContainer} key={post.id}>
-          {/* Top Row */}
-          <View style={styles.postTopRow}>
-            <Image source={post.profileImg} style={styles.avatar} />
-            <View style={{ marginLeft: 6 }}>
-              <AppText style={styles.username}>{post.username}</AppText>
-              <AppText style={styles.handle}>{post.handle}</AppText>
+      {posts.map((post) => {
+        const isLiked = likedPosts[post.id] ?? post.isLiked;
+        const likeAdjustment = (isLiked ? 1 : 0) - (post.isLiked ? 1 : 0);
+        const currentLikeCount = Math.max(0, (post.likeCount || 0) + likeAdjustment);
+        
+        return (
+          <TouchableOpacity 
+            style={styles.postContainer} 
+            key={post.id}
+            activeOpacity={0.9}
+            onPress={() => router.push(`/community/post/${post.id}` as any)}
+          >
+            {/* Top Row */}
+            <View style={styles.postTopRow}>
+              <Image source={post.profileImg} style={styles.avatar} />
+              <View style={{ marginLeft: 6 }}>
+                <AppText style={styles.username}>{post.username}</AppText>
+                <AppText style={styles.handle}>{post.handle}</AppText>
+              </View>
+              <View style={{ flex: 1 }} />
+              {/* More icon */}
+              <Ionicons name="ellipsis-vertical" size={20} color={COLORS.grey} />
             </View>
-            <View style={{ flex: 1 }} />
-            {/* More icon */}
-            <Ionicons name="ellipsis-vertical" size={20} color={COLORS.grey} />
-          </View>
-          {/* Post Text */}
-          <AppText style={styles.text}>{post.text}</AppText>
-          {/* Images Scroll */}
-          {post.images && post.images.length > 0 && (
-            <FlatList
-              horizontal
-              data={post.images}
-              keyExtractor={(_, idx) => idx.toString()}
-              showsHorizontalScrollIndicator={false}
-              style={styles.imagesScroll}
-              renderItem={({ item }) => (
-                <Image source={item} style={styles.image} />
-              )}
-            />
-          )}
-          {/* Footer Row */}
-          <View style={styles.postFooter}>
-            <TouchableOpacity style={styles.footerIcon} onPress={() => handleLike(post.id)}>
-              <Ionicons
-                name={likedPosts[post.id] ? "heart" : "heart-outline"}
-                size={22}
-                color={likedPosts[post.id] ? "#e2295b" : COLORS.grey}
+            {/* Post Text */}
+            <AppText style={styles.text}>{post.text}</AppText>
+            {/* Images Scroll */}
+            {post.images && post.images.length > 0 && (
+              <FlatList
+                horizontal
+                data={post.images}
+                keyExtractor={(_, idx) => idx.toString()}
+                showsHorizontalScrollIndicator={false}
+                style={styles.imagesScroll}
+                renderItem={({ item }) => (
+                  <Image source={item} style={styles.image} />
+                )}
               />
-              <AppText style={styles.footerText}>Like</AppText>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.footerIcon} onPress={() => handleComment(post.id)}>
-              <Ionicons name="chatbubble-outline" size={22} color={COLORS.grey} />
-              <AppText style={styles.footerText}>Comment</AppText>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.footerIcon} onPress={() => handleShare(post.id)}>
-              <Ionicons name="share-social-outline" size={22} color={COLORS.grey} />
-              <AppText style={styles.footerText}>Share</AppText>
-            </TouchableOpacity>
-          </View>
-        </View>
-      ))}
+            )}
+            {/* Footer Row */}
+            <View style={styles.postFooter}>
+              <TouchableOpacity style={styles.footerIcon} onPress={() => handleLike(post.id, post.isLiked)}>
+                <Ionicons
+                  name={isLiked ? "heart" : "heart-outline"}
+                  size={22}
+                  color={isLiked ? "#e2295b" : COLORS.grey}
+                />
+                <AppText style={styles.footerText}>{currentLikeCount > 0 ? currentLikeCount : 'Like'}</AppText>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.footerIcon} onPress={() => handleComment(post.id)}>
+                <Ionicons name="chatbubble-outline" size={22} color={COLORS.grey} />
+                <AppText style={styles.footerText}>{post.commentCount > 0 ? post.commentCount : 'Comment'}</AppText>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.footerIcon} onPress={() => handleShare(post.id)}>
+                <Ionicons name="share-social-outline" size={22} color={COLORS.grey} />
+                <AppText style={styles.footerText}>{post.shareCount > 0 ? post.shareCount : 'Share'}</AppText>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        );
+      })}
     </>
   );
 };

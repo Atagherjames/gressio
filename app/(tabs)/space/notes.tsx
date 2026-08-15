@@ -1,25 +1,25 @@
 // app/space/notes/index.tsx
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import {
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
 
-import { NoteType } from '@/types/screen';
 import Bulb from '@/assets/images/icons/bulb.svg';
 import Cart from '@/assets/images/icons/cart.svg';
 import ClipBoardList from '@/assets/images/icons/clipboard-list.svg';
 import ClipBoard from '@/assets/images/icons/clipboard.svg';
 import Goals from '@/assets/images/icons/sparkles.svg';
+import { NoteType } from '@/types/screen';
 
 
 const NOTE_TYPES: NoteType[] = [

@@ -5,25 +5,58 @@ import HeroGradient from '@/components/ui/HeroGradient';
 import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
+
+import { getCoursesRequest } from '@/api/routes/courses';
+import { useAuthStore } from '@/store/auth';
+import { useTabStore } from '@/store/tabStore';
+import * as Burnt from '@/utils/toast';
 
 const Index = () => {
   const router = useRouter();
+  const { activeTab } = useTabStore();
+  const { user } = useAuthStore();
+  const [courses, setCourses] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const courses = [
-    { id: '1', code: 'MCB 101', title: 'GENERAL MICROBIOLOGY 1' },
-    { id: '2', code: 'CHM 101', title: 'GENERAL CHEMISTRY 1' },
-    { id: '3', code: 'BIO 101', title: 'GENERAL BIOLOGY 1' },
-    { id: '4', code: 'PHY 101', title: 'GENERAL PHYSICS 1' },
-    { id: '5', code: 'GST 101', title: 'USE OF ENGLISH' },
-    { id: '6', code: 'MTH 101', title: 'GENERAL MATHEMATICS 1' },
-  ];
+  useEffect(() => {
+    const fetchMyCourses = async () => {
+      try {
+        setIsLoading(true);
+        const data = await getCoursesRequest(undefined, undefined, 1, 50, true);
+        setCourses(Array.isArray(data) ? data : data?.data || []);
+      } catch (error: any) {
+        Burnt.toast({ title: 'Error', message: error.response?.data?.message || 'Failed to fetch courses', preset: 'error' });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchMyCourses();
+  }, []);
+
+  const handleBack = () => {
+    if (activeTab === 'index') {
+      router.navigate('/');
+    } else if (activeTab) {
+      router.navigate(`/(tabs)/${activeTab}` as any);
+    } else {
+      router.back();
+    }
+  };
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      <AppHeader title="STUDY" isGradient />
+      <AppHeader
+        title="STUDY"
+        isGradient
+        left={
+          <TouchableOpacity onPress={handleBack}>
+            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 0, paddingBottom: 110 }}>
         {/* Hero Banner */}
@@ -43,18 +76,18 @@ const Index = () => {
           </View>
 
           <View style={styles.centerHero}>
-            <AppText style={styles.universityText}>UNIJOS</AppText>
-            <AppText style={styles.deptText}>MICROBIOLOGY</AppText>
+            <AppText style={styles.universityText}>{user?.university?.toUpperCase()}</AppText>
+            <AppText style={styles.deptText}>{user?.department?.toUpperCase()}</AppText>
           </View>
 
           <View style={styles.heroFooter}>
             <View>
-              <AppText style={styles.levelText}>100L</AppText>
-              <AppText style={styles.semesterText}>2ND SEMESTER</AppText>
+              <AppText style={styles.levelText}>{user?.level?.toUpperCase()}</AppText>
+              <AppText style={styles.semesterText}>{user?.semester?.toUpperCase()}</AppText>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <AppText style={styles.statsText}>COURSE   15</AppText>
-              <AppText style={styles.statsText}>TOTAL UNIT   45</AppText>
+              <AppText style={styles.statsText}>COURSE   {courses.length}</AppText>
+              <AppText style={styles.statsText}>TOTAL UNIT   {courses.reduce((acc, c) => acc + (c.creditUnit || 0), 0)}</AppText>
             </View>
           </View>
         </View>
@@ -62,25 +95,37 @@ const Index = () => {
         <View style={styles.content}>
           <View style={styles.topicsHeader}>
             <AppText style={styles.topicsTitle}>COURSES</AppText>
-            <TouchableOpacity style={styles.addCourseBtn} onPress={() => router.push('/(tabs)/material/add-course')}>
+            <TouchableOpacity style={styles.addCourseBtn} onPress={() => router.push('/(tabs)/add-course')}>
               <AppText style={styles.addCourseBtnText}>+ add course</AppText>
             </TouchableOpacity>
           </View>
 
-          {courses.map((course) => (
-            <TouchableOpacity
-              key={course.id}
-              style={styles.courseCard}
-              onPress={() => router.push('/(tabs)/material/course-outline')}
-              activeOpacity={0.7}
-            >
-              <View>
-                <AppText style={styles.courseCode}>{course.code}</AppText>
-                <AppText style={styles.courseTitle}>{course.title}</AppText>
-              </View>
-              <Ionicons name="chevron-forward" size={24} color={COLORS.black} />
-            </TouchableOpacity>
-          ))}
+          {isLoading ? (
+            <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 20 }} />
+          ) : courses.length === 0 ? (
+            <AppText style={{ textAlign: 'center', marginTop: 20 }}>No courses found. Add a course to get started.</AppText>
+          ) : (
+            courses.map((course) => (
+              <TouchableOpacity
+                key={course.id}
+                style={styles.courseCard}
+                onPress={() => router.push({
+                  pathname: '/(tabs)/course-outline',
+                  params: {
+                    courseId: course.id,
+                    title: encodeURIComponent(course.title),
+                  }
+                } as any)}
+                activeOpacity={0.7}
+              >
+                <View>
+                  <AppText style={styles.courseCode}>{course.category || 'COURSE'}</AppText>
+                  <AppText style={styles.courseTitle}>{course.title}</AppText>
+                </View>
+                <Ionicons name="chevron-forward" size={24} color={COLORS.black} />
+              </TouchableOpacity>
+            ))
+          )}
         </View>
       </ScrollView>
     </ScreenWrapper>

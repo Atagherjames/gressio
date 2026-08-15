@@ -13,14 +13,12 @@ import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 const gridCards = [
-  { label: 'Courses', icon: <BookIcon width={25} height={25} color="#fff" />, route: '/(tabs)/material/course-selection' },
+  { label: 'Courses', icon: <BookIcon width={25} height={25} color="#fff" />, route: '/(tabs)/courses' },
   { label: 'Chat', icon: <ChatSolid width={25} height={25} />, route: '/(tabs)/space/chats' },
   { label: 'Study AI', icon: <StudyAI width={30} height={22} />, route: '/(tabs)/studyai' },
-  { label: 'Course Outline', icon: <CourseOutline width={20} height={25} />, route: '/(tabs)/material/course-outline' },
-  { label: 'Study Progress', icon: <StudyProgress width={25} height={25} />, route: '/(tabs)/space/progress' },
-  { label: 'Answer PQ', icon: <AnswerPQ width={30} height={18} />, route: '/(tabs)/space/answer-pq' },
-  { label: 'Add a Course', icon: <AddCourseIcon width={25} height={25} color="#fff" />, route: '/(tabs)/material/add-course' },
-  { label: 'Download', icon: <DownloadIcon width={21} height={21} />, route: '/(tabs)/space/downloads' },
+  { label: 'Answer PQ', icon: <AnswerPQ width={30} height={18} />, route: '/(tabs)/answer-pq' },
+  { label: 'Add a Course', icon: <AddCourseIcon width={25} height={25} color="#fff" />, route: '/(tabs)/add-course' },
+  { label: 'Download', icon: <DownloadIcon width={21} height={21} />, route: '/(tabs)/downloads' },
 ];
 
 const DarkCardGrid = () => (

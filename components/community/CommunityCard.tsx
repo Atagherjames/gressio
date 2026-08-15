@@ -1,5 +1,5 @@
 // components/community/CommunityCard.tsx
-import { Community } from '@/types/screen';
+import { CommunityCardProps } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import React from 'react';
@@ -11,12 +11,7 @@ import {
 } from 'react-native';
 import AppText from '@/components/ui/AppText';
 
-type Props = {
-  community: Community;
-  onPress: () => void;
-};
-
-const CommunityCard: React.FC<Props> = ({ community, onPress }) => {
+const CommunityCard: React.FC<CommunityCardProps> = ({ community, onPress, onJoin }) => {
   return (
     <TouchableOpacity
       style={styles.communityCard}
@@ -49,9 +44,15 @@ const CommunityCard: React.FC<Props> = ({ community, onPress }) => {
         </AppText>
       </View>
 
-      <TouchableOpacity style={styles.joinButton}>
-        <AppText style={styles.joinButtonText}>JOIN</AppText>
-      </TouchableOpacity>
+      {community.isJoined ? (
+        <View style={[styles.joinButton, { backgroundColor: '#E5E7EB' }]}>
+          <AppText style={[styles.joinButtonText, { color: '#6B7280' }]}>JOINED</AppText>
+        </View>
+      ) : (
+        <TouchableOpacity style={styles.joinButton} onPress={onJoin}>
+          <AppText style={styles.joinButtonText}>JOIN</AppText>
+        </TouchableOpacity>
+      )}
     </TouchableOpacity>
   );
 };

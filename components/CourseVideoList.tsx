@@ -3,6 +3,9 @@ import { fmtTime, formatViews } from '@/utils/format';
 import { useRouter } from 'expo-router';
 import React, { useCallback } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
+
+// Card width (280) + right margin (16) — used for getItemLayout
+const CARD_WIDTH = 296;
 const CourseVideoItem = React.memo(({ item, isActive, onActivate }: any) => {
   const mappedItem = {
     id: item.id,
@@ -53,6 +56,16 @@ export const CourseVideoList = ({ courses, activeVideoId }: { courses: any[], ac
       contentContainerStyle={{ paddingHorizontal: 14 }}
       style={styles.videoScrollSection}
       renderItem={renderItem}
+      // Performance tuning
+      getItemLayout={(_data, index) => ({
+        length: CARD_WIDTH,
+        offset: CARD_WIDTH * index,
+        index,
+      })}
+      initialNumToRender={3}
+      maxToRenderPerBatch={2}
+      windowSize={5}
+      removeClippedSubviews
     />
   );
 };

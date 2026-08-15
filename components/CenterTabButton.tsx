@@ -6,14 +6,19 @@ import { FONTS } from '@/constants/font';
 import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useTabStore } from '@/store/tabStore';
 import Svg, { Circle, Defs } from 'react-native-svg';
 
-export default function CenterTabButton(props: BottomTabBarButtonProps) {
-  const { accessibilityState, onPress } = props;
-  const focused =
+export default function CenterTabButton(props: BottomTabBarButtonProps & { tabName?: string }) {
+  const { accessibilityState, onPress, tabName } = props;
+  const { activeTab } = useTabStore();
+
+  const navigatorFocused =
     typeof accessibilityState?.selected !== 'undefined'
       ? accessibilityState.selected
       : !!props['aria-selected'];
+
+  const focused = navigatorFocused || (tabName ? activeTab === tabName : false);
 
   return (
     <TouchableOpacity

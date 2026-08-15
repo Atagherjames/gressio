@@ -108,15 +108,21 @@ export const useFileUpload = (options: UseFileUploadOptions = {}) => {
         return null;
     };
 
-    const pickDocument = async () => {
+    const pickDocument = async (type: string = "*/*") => {
         try {
             const result = await DocumentPicker.getDocumentAsync({
-                type: "*/*",
+                type,
                 copyToCacheDirectory: true,
             });
 
             if (!result.canceled) {
                 const asset = result.assets[0];
+                
+                if (asset.size && asset.size > 100 * 1024 * 1024) {
+                    Burnt.toast({ title: "File too large", message: "File size cannot exceed 100MB", preset: "error", duration: 3 });
+                    return null;
+                }
+
                 const fileUri = asset.uri;
                 const fileName = asset.name || `DOC_${Date.now()}`;
                 const fileExt = fileName.split(".").pop() || "pdf";

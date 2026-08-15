@@ -5,27 +5,113 @@ import AppText from '@/components/ui/AppText';
 import VideoPlayerCard from '@/components/VideoPlayerCard';
 import COLORS from '@/constants/colors';
 import { COURSE_VIDEOS } from '@/constants/mockData';
+import { useGetCourses, useGetCourseById, useUpdateLessonProgress } from '@/hooks/useCourses';
 import { Ionicons } from '@expo/vector-icons';
+import { useIsFocused } from '@react-navigation/native';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import {
   FlatList,
+  Image,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
   View,
 } from 'react-native';
 
+import { useVideoThumbnail } from '@/hooks/useVideoThumbnail';
+import { ActivityIndicator } from 'react-native';
+
 const TAB_BAR_HEIGHT = 90;
 
-const MOCK_RELATED = [
-  { id: 1, title: 'World of science', subtitle: 'Step into the exciting world of Science wi...', time: 'Finish course in 2 hours' },
-  { id: 2, title: 'Full Math Lecture', subtitle: 'Step into the exciting world of Science wi...', time: 'Finish course in 6 hours' },
-];
+const RelatedTopicCard = ({ item }: { item: any }) => {
+  const { thumbnailUri, thumbLoading } = useVideoThumbnail(item.videoUrl);
+
+  const displayImage = thumbnailUri || item.thumbnailUrl;
+
+  return (
+    <TouchableOpacity 
+      style={styles.relatedCard}
+      activeOpacity={0.8}
+      onPress={() => {
+        router.push({
+          pathname: '/(tabs)/material/details/[id]',
+          params: { 
+            id: item.id.toString(), 
+            courseId: item.courseId?.toString() || '',
+            title: encodeURIComponent(item.title),
+            videoUrl: encodeURIComponent(item.videoUrl),
+            description: encodeURIComponent(item.description),
+            pdfUrl: encodeURIComponent(item.pdfUrl)
+          }
+        });
+      }}
+    >
+      {displayImage ? (
+        <Image 
+          source={{ uri: displayImage }} 
+          style={styles.relatedImagePlaceholder} 
+          resizeMode="cover" 
+        />
+      ) : (
+        <View style={[styles.relatedImagePlaceholder, { alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.greyLightest }]}>
+          {thumbLoading ? (
+             <ActivityIndicator color={COLORS.primary} size="small" />
+          ) : (
+             <Ionicons name="film-outline" size={24} color={COLORS.grey} />
+          )}
+        </View>
+      )}
+      <View style={styles.relatedCardInfo}>
+        <AppText style={styles.relatedCardTitle}>{item.title}</AppText>
+        {!!item.subtitle && <AppText style={styles.relatedCardSub}>{item.subtitle}</AppText>}
+        {!!item.time && (
+          <View style={styles.pillContainer}>
+            <AppText style={styles.pillText}>{item.time}</AppText>
+          </View>
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+};
 
 const Index = () => {
-  const { id, videoUrl, title, description, pdfUrl } = useLocalSearchParams();
+  const { id, courseId, videoUrl, title, description, pdfUrl } = useLocalSearchParams();
+  const isFocused = useIsFocused();
+  const { data: courses } = useGetCourses();
+  const { data: currentCourse } = useGetCourseById((courseId as string) || '');
+  const { mutateAsync: updateProgress } = useUpdateLessonProgress();
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
+
+  // Dynamically compute related topics (excluding current course)
+  const relatedTopics = (courses || [])
+    .filter((c: any) => c.id?.toString() !== id?.toString())
+    .slice(0, 2)
+    .map((c: any) => ({
+      id: c.id,
+      title: c.title || 'Untitled Course',
+      subtitle: c.description ? c.description.substring(0, 44) + '...' : '',
+      time: c.duration || null,
+      videoUrl: c.previewVideoUrl || c.videoUrl || '',
+      description: c.description || '',
+      pdfUrl: c.pdfUrl || '',
+      thumbnailUrl: c.thumbnailUrl || ''
+    }));
+
+  const courseLessons = currentCourse?.lessons?.filter((l: any) => l.id !== id).map((l: any) => ({
+    id: l.id,
+    courseId: currentCourse.id,
+    title: l.title || 'Untitled Lesson',
+    subtitle: l.description ? l.description.substring(0, 44) + '...' : '',
+    time: `${l.durationMinutes} mins`,
+    videoUrl: l.videoUrl || '',
+    description: l.description || '',
+    pdfUrl: l.pdfUrl || '',
+    thumbnailUrl: currentCourse.thumbnailUrl || ''
+  })) || [];
+
+  const displayList = courseId ? courseLessons : relatedTopics;
+  const listTitle = courseId ? 'Other Lessons' : 'Related Topics';
 
   // To play the video cards in the horizontal list
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
@@ -46,12 +132,6 @@ const Index = () => {
     });
   };
 
-  const handleAnswerQuestions = () => {
-    router.push({
-      pathname: '/(tabs)/material/questions/[id]',
-      params: { id: id as string, courseId: id as string, title: localTitle },
-    });
-  };
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
@@ -76,10 +156,15 @@ const Index = () => {
         >
           {/* Video Area */}
           <View style={styles.heroContainer}>
-            {localVideoUrl ? (
+            {localVideoUrl && isFocused ? (
               <CourseMedia
                 fullWidth={true}
                 videoUrl={localVideoUrl}
+                onVideoEnd={() => {
+                  if (courseId) {
+                    updateProgress({ lessonId: id as string, payload: { isCompleted: true } });
+                  }
+                }}
               />
             ) : (
               <View style={{ width: '100%', height: 280, backgroundColor: COLORS.pureBlack }} />
@@ -102,28 +187,20 @@ const Index = () => {
                 </TouchableOpacity>
               </View>
 
-              {/* Related Topics */}
-              <View style={styles.relatedHeaderRow}>
-                <AppText style={styles.relatedTitle}>Related Topics</AppText>
-                <TouchableOpacity style={styles.seeAllBtn}>
-                  <AppText style={styles.seeAllText}>See all</AppText>
-                </TouchableOpacity>
-              </View>
-
-              <View style={styles.relatedList}>
-                {MOCK_RELATED.map(item => (
-                  <View key={item.id} style={styles.relatedCard}>
-                    <View style={styles.relatedImagePlaceholder} />
-                    <View style={styles.relatedCardInfo}>
-                      <AppText style={styles.relatedCardTitle}>{item.title}</AppText>
-                      <AppText style={styles.relatedCardSub}>{item.subtitle}</AppText>
-                      <View style={styles.pillContainer}>
-                        <AppText style={styles.pillText}>{item.time}</AppText>
-                      </View>
-                    </View>
+              {/* Related Topics / Other Lessons */}
+              {displayList.length > 0 && (
+                <>
+                  <View style={styles.relatedHeaderRow}>
+                    <AppText style={styles.relatedTitle}>{listTitle}</AppText>
                   </View>
-                ))}
-              </View>
+
+                  <View style={styles.relatedList}>
+                    {displayList.map((item: any) => (
+                      <RelatedTopicCard key={item.id} item={item} />
+                    ))}
+                  </View>
+                </>
+              )}
 
               {/* Horizontal Video Cards */}
               <FlatList
@@ -214,7 +291,7 @@ const Index = () => {
 
                 {localPdfUrl && (
                   <TouchableOpacity style={styles.downloadBtn}>
-                    <AppText style={styles.downloadBtnText}>DOWNLOAD PDF</AppText>
+                    <AppText style={styles.downloadBtnText}>DOWNLOAD MATERIAL</AppText>
                   </TouchableOpacity>
                 )}
               </View>
@@ -230,7 +307,10 @@ const Index = () => {
           <TouchableOpacity style={styles.bottomActionBtn} onPress={handleAskQuestion}>
             <AppText style={styles.bottomActionBtnText}>ASK QUESTION</AppText>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.bottomActionBtn} onPress={handleAnswerQuestions}>
+          <TouchableOpacity
+            style={styles.bottomActionBtn}
+            onPress={() => router.push({ pathname: '/(tabs)/answer-pq', params: { topic: localTitle } })}
+          >
             <AppText style={styles.bottomActionBtnText}>ANSWER PQ</AppText>
           </TouchableOpacity>
         </View>

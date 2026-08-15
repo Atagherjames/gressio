@@ -4,13 +4,13 @@ import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const TAB_BAR_HEIGHT = 90;
 
 import FlutterwaveCheckout from '@/components/FlutterwaveCheckout';
 import { useGetCourseById } from '@/hooks/useCourses';
-import { useInitializePayment } from '@/hooks/usePayments';
+import { useInitializePayment, useVerifyPayment } from '@/hooks/usePayments';
 
 
 export default function Index() {
@@ -23,6 +23,7 @@ export default function Index() {
 
   const { data: course, isLoading } = useGetCourseById(id as string);
   const { mutateAsync: initPayment } = useInitializePayment();
+  const { mutateAsync: verifyPayment } = useVerifyPayment();
 
   const handleBuyNow = async () => {
     try {
@@ -38,10 +39,18 @@ export default function Index() {
       <FlutterwaveCheckout
         txRef={checkoutData.txRef}
         amount={checkoutData.amount}
-        onSuccess={() => {
-          setCheckoutData(null);
-          // Redirect or refresh the screen after successful purchase
-          router.replace({ pathname: '/(tabs)/material/paid-details/[id]', params: { id: id as string, owned: 'true' } });
+        onSuccess={async (data) => {
+          try {
+            await verifyPayment({
+              txRef: checkoutData.txRef,
+              flwTransactionId: data?.transaction_id || undefined
+            });
+            setCheckoutData(null);
+            // Redirect or refresh the screen after successful purchase
+            router.replace({ pathname: '/(tabs)/material/paid-details/[id]', params: { id: id as string, owned: 'true' } });
+          } catch (error) {
+            // Error is handled by the hook (toast)
+          }
         }}
         onCancel={() => setCheckoutData(null)}
         onInitError={() => setCheckoutData(null)}
@@ -49,9 +58,32 @@ export default function Index() {
     );
   }
 
+  if (isLoading) {
+    return (
+      <ScreenWrapper bg={COLORS.milky}>
+        {/* Back Button */}
+        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+          <View style={styles.backButtonCircle}>
+            <Ionicons name="chevron-back" size={24} color={COLORS.white} />
+          </View>
+        </TouchableOpacity>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      </ScreenWrapper>
+    );
+  }
+
   return (
     <ScreenWrapper bg={COLORS.milky}>
 
+
+      {/* Back Button */}
+      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <View style={styles.backButtonCircle}>
+          <Ionicons name="chevron-back" size={24} color={COLORS.white} />
+        </View>
+      </TouchableOpacity>
 
       <ScrollView
         style={{ backgroundColor: COLORS.milky, flex: 1 }}
@@ -120,6 +152,7 @@ export default function Index() {
                       pathname: '/(tabs)/material/details/[id]',
                       params: {
                         id: lesson.id,
+                        courseId: id as string,
                         videoUrl: encodeURIComponent(lesson.videoUrl || ''),
                         title: encodeURIComponent(lesson.title || ''),
                         description: encodeURIComponent(lesson.description || course?.description || ''),
@@ -143,16 +176,34 @@ export default function Index() {
 
       {/* Solid Bottom Bar */}
       <View style={styles.bottomContainer}>
-        <TouchableOpacity style={styles.favoriteBtn}>
+        {/* <TouchableOpacity style={styles.favoriteBtn}>
           <Ionicons name="star-outline" size={24} color={COLORS.orange} />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
         {!isOwned ? (
           <TouchableOpacity style={styles.buyBtn} onPress={handleBuyNow}>
             <AppText style={styles.buyBtnText}>Buy Now</AppText>
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity style={[styles.buyBtn, { backgroundColor: '#10B981' }]}>
+          <TouchableOpacity
+            style={styles.buyBtn}
+            onPress={() => {
+              if (course?.lessons && course.lessons.length > 0) {
+                const firstLesson = course.lessons[0];
+                router.push({
+                  pathname: '/(tabs)/material/details/[id]',
+                  params: {
+                    id: firstLesson.id,
+                    courseId: id as string,
+                    videoUrl: encodeURIComponent(firstLesson.videoUrl || ''),
+                    title: encodeURIComponent(firstLesson.title || ''),
+                    description: encodeURIComponent(firstLesson.description || course?.description || ''),
+                    pdfUrl: firstLesson.pdfUrl ? encodeURIComponent(firstLesson.pdfUrl) : '',
+                  }
+                });
+              }
+            }}
+          >
             <AppText style={styles.buyBtnText}>Continue Learning</AppText>
           </TouchableOpacity>
         )}
@@ -164,15 +215,22 @@ export default function Index() {
 const styles = StyleSheet.create({
   backButton: {
     position: 'absolute',
-    top: 16,
+    top: 8,
     left: 20,
     zIndex: 10,
-    padding: 8,
+  },
+  backButtonCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   bannerArea: {
     width: '100%',
     height: 260,
-    backgroundColor: '#000',
+    backgroundColor: COLORS.black,
     paddingTop: 60,
     paddingHorizontal: 20,
     position: 'relative',

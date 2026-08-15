@@ -3,14 +3,14 @@ import CustomTabButton from '@/components/CustomTabButton';
 import SharedGradient from '@/components/ui/SharedGradient';
 import COLORS from '@/constants/colors';
 import { PAGES_TO_HIDE_TAB_BAR, SHARED_SCREENS, TAB_SCREENS } from '@/constants/screens';
+import { useAuth } from '@/hooks/ctx';
 import { useTabStore } from '@/store/tabStore';
 import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
-import { Tabs, router, useSegments } from 'expo-router';
+import { Redirect, Tabs, router, useSegments } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Path } from 'react-native-svg';
-
 
 function CustomTabBarBackground() {
     const { width } = useWindowDimensions();
@@ -66,9 +66,13 @@ const getTabPressListener = ({ navigation, route }: any) => ({
 export default function TabLayout() {
     const insets = useSafeAreaInsets();
     const segments = useSegments();
-    const current = segments[segments.length - 1];
-    const hideTabBar = PAGES_TO_HIDE_TAB_BAR.includes(current as string);
+    const hideTabBar = segments.some(segment => PAGES_TO_HIDE_TAB_BAR.includes(segment as string));
     const { setActiveTab } = useTabStore();
+    const { isLoggedIn } = useAuth();
+
+    if (!isLoggedIn) {
+        return <Redirect href="/login" />;
+    }
 
     return (
         <Tabs
@@ -95,7 +99,7 @@ export default function TabLayout() {
                         title: screen.title,
                         tabBarButton: (props: BottomTabBarButtonProps) =>
                             screen.isCenter ? (
-                                <CenterTabButton {...props} />
+                                <CenterTabButton tabName={screen.name} {...props} />
                             ) : (
                                 <CustomTabButton icon={screen.icon!} title={screen.title} tabName={screen.name} {...props} />
                             ),

@@ -25,6 +25,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { useVideoThumbnail } from '@/hooks/useVideoThumbnail';
+
 const TRACK_H = 3.5;
 const THUMB_SIZE = 13;
 const POLL_MS = 250;
@@ -170,47 +172,7 @@ function InnerPlayer({ source }: { source: any }) {
 }
 
 export default function VideoPlayerCard({ item, isActive, onActivate }: VideoPlayerCardProps) {
-  const [thumbnailUri, setThumbnailUri] = useState<string | null>(null);
-  const [thumbLoading, setThumbLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    const task = InteractionManager.runAfterInteractions(async () => {
-      try {
-        if (cancelled) return;
-        setThumbLoading(true);
-
-        let uri = item.source;
-        
-        // If it's a local require() number, use Asset
-        if (typeof item.source === 'number') {
-          const asset = await Asset.fromModule(item.source).downloadAsync();
-          if (cancelled) return;
-          uri = asset.localUri ?? asset.uri;
-        }
-
-        if (!uri) return;
-
-        // Try 2000ms first to avoid black frames at the start of videos.
-        for (const ms of [2000, 500, 0]) {
-          try {
-            const { uri: thumb } = await VideoThumbnails.getThumbnailAsync(uri, { time: ms, quality: 0.7 });
-            if (!cancelled) setThumbnailUri(thumb);
-            break;
-          } catch (thumbErr) {
-          }
-        }
-      } catch (e) {
-      } finally {
-        if (!cancelled) setThumbLoading(false);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      task.cancel();
-    };
-  }, [item.source]);
+  const { thumbnailUri, thumbLoading } = useVideoThumbnail(item.source);
 
   return (
     <View style={styles.card}>

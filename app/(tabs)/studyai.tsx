@@ -1,35 +1,46 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
+import { useTabStore } from '@/store/tabStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import {
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    TextInput,
-    TouchableOpacity,
-    View,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 const Index = () => {
   const router = useRouter();
+  const { activeTab } = useTabStore();
 
   const handleAskAi = () => {
     console.log('ask AI');
   };
 
   const handleCloseAi = () => {
-    router.back();
+    if (activeTab === 'index') {
+      router.navigate('/');
+    } else if (activeTab) {
+      router.navigate(`/(tabs)/${activeTab}` as any);
+    } else {
+      router.back();
+    }
   };
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <AppHeader
-        backgroundColor={"#000000E5"}
+        isGradient
+        left={
+          <TouchableOpacity onPress={handleCloseAi}>
+            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+          </TouchableOpacity>
+        }
         right={
           <TouchableOpacity onPress={handleCloseAi}>
             <Ionicons name="close" size={22} color="red" />
@@ -37,43 +48,38 @@ const Index = () => {
         }
       />
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+      <KeyboardAwareScrollView
+        style={{ flex: 1, backgroundColor: '#000000E5' }}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        bottomOffset={20}
       >
-        <ScrollView
-          style={{ backgroundColor: '#000000E5' }}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* STUDY HELPER AI panel */}
-          <View style={styles.aiContainer}>
-            <AppText style={styles.aiTitle}>STUDY{'\n'}HELPER AI</AppText>
+        {/* STUDY HELPER AI panel */}
+        <View style={styles.aiContainer}>
+          <AppText style={styles.aiTitle}>STUDY{'\n'}HELPER AI</AppText>
 
-            <View style={styles.aiInputRow}>
-              <TextInput
-                style={styles.aiInput}
-                placeholder="Ask Anything"
-                placeholderTextColor="#6B7280"
-                onSubmitEditing={handleAskAi}
-                returnKeyType="send"
-              />
-              <TouchableOpacity
-                style={styles.aiSearchBtn}
-                onPress={handleAskAi}
-              >
-                <Ionicons name="search" size={18} color="#111827" />
-              </TouchableOpacity>
-            </View>
-
-            <AppText style={styles.aiHelperText}>
-              Assignment Helper AI can make mistakes. Check important info.
-            </AppText>
+          <View style={styles.aiInputRow}>
+            <TextInput
+              style={styles.aiInput}
+              placeholder="Ask Anything"
+              placeholderTextColor="#6B7280"
+              onSubmitEditing={handleAskAi}
+              returnKeyType="send"
+            />
+            <TouchableOpacity
+              style={styles.aiSearchBtn}
+              onPress={handleAskAi}
+            >
+              <Ionicons name="search" size={18} color="#111827" />
+            </TouchableOpacity>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+
+          <AppText style={styles.aiHelperText}>
+            Assignment Helper AI can make mistakes. Check important info.
+          </AppText>
+        </View>
+      </KeyboardAwareScrollView>
     </ScreenWrapper>
   );
 };

@@ -4,28 +4,61 @@ import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import React from 'react';
-import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+
+import { getCourseByIdRequest } from '@/api/routes/courses';
+import { useTabStore } from '@/store/tabStore';
+import Spinner from 'react-native-loading-spinner-overlay';
 
 const Index = () => {
   const { user } = useAuthStore();
   const router = useRouter();
+  const { activeTab } = useTabStore();
+  const { courseId, title } = useLocalSearchParams();
+  const [courseData, setCourseData] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const topics = [
-    { id: '1', number: 'Topic 1:', title: 'INTRODUCTION TO MICROBIOLOGY' },
-    { id: '2', number: 'Topic 2:', title: 'MICROSCOPY' },
-    { id: '3', number: 'Topic 3:', title: 'BACTERIA' },
-    { id: '4', number: 'Topic 4:', title: 'GROWTH & NUTRITION' },
-    { id: '5', number: 'Topic 5:', title: 'CONTROL OF MICROBES' },
-    { id: '6', number: 'Topic 6:', title: 'STERILIZATION' },
-  ];
+  useEffect(() => {
+    const fetchCourseDetails = async () => {
+      if (!courseId || courseId === 'undefined') {
+        setIsLoading(false);
+        return;
+      }
+      try {
+        setIsLoading(true);
+        const data = await getCourseByIdRequest(courseId as string);
+        setCourseData(data);
+      } catch (error) {
+        console.error('Failed to fetch course details:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchCourseDetails();
+  }, [courseId]);
+
+  const handleBack = () => {
+    if (activeTab === 'index') {
+      router.navigate('/');
+    } else if (activeTab) {
+      router.navigate(`/(tabs)/${activeTab}` as any);
+    } else {
+      router.back();
+    }
+  };
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <AppHeader
         title="STUDY"
         isGradient
+        left={
+          <TouchableOpacity onPress={handleBack}>
+            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+          </TouchableOpacity>
+        }
         right={
           <View style={styles.avatarContainer}>
             <Image
@@ -43,8 +76,8 @@ const Index = () => {
             <View style={styles.levelBadge}>
               <AppText style={styles.levelBadgeText}>100L</AppText>
             </View>
-            <AppText style={styles.courseCode}>MCB 101</AppText>
-            <AppText style={styles.courseTitle}>GENERAL MICROBIOLOGY 1</AppText>
+            <AppText style={styles.courseCode}>{courseData?.category || 'COURSE'}</AppText>
+            <AppText style={styles.courseTitle}>{courseData?.title || (title ? decodeURIComponent(title as string) : 'Course Outline')}</AppText>
             <AppText style={styles.subtitle}>Course outline</AppText>
           </View>
         </View>
@@ -52,36 +85,55 @@ const Index = () => {
         <View style={styles.content}>
           <View style={styles.topicsHeader}>
             <AppText style={styles.topicsTitle}>TOPICS</AppText>
-            <TouchableOpacity style={styles.addCourseBtn} onPress={() => router.push('/(tabs)/material/add-course')}>
+            <TouchableOpacity style={styles.addCourseBtn} onPress={() => router.push(`/(tabs)/add-course?courseId=${courseId}`)}>
               <AppText style={styles.addCourseBtnText}>+ add course outline</AppText>
             </TouchableOpacity>
           </View>
 
-          {topics.map((topic) => (
-            <TouchableOpacity
-              key={topic.id}
-              style={styles.topicCard}
-              activeOpacity={0.7}
-              onPress={() => {
-                router.push({
-                  pathname: '/(tabs)/material/details/[id]',
-                  params: { id: topic.id },
-                });
-              }}
-            >
-              <View>
-                <AppText style={styles.topicNumber}>{topic.number}</AppText>
-                <AppText style={styles.topicTitle}>{topic.title}</AppText>
-              </View>
-              <Ionicons name="chevron-forward" size={24} color={COLORS.black} />
-            </TouchableOpacity>
-          ))}
+          <Spinner visible={isLoading} color={COLORS.primary} />
+          {(!courseId || courseId === 'undefined') ? (
+            <View style={{ alignItems: 'center', marginTop: 40 }}>
+              <AppText style={{ color: COLORS.grey, textAlign: 'center' }}>No course selected. Please go to the Courses tab and select a course to view its outline.</AppText>
+            </View>
+          ) : !isLoading && courseData?.lessons?.length > 0 ? (
+            courseData.lessons.map((lesson: any, index: number) => (
+              <TouchableOpacity
+                key={lesson.id}
+                style={styles.topicCard}
+                activeOpacity={0.7}
+                onPress={() => {
+                  router.push({
+                    pathname: '/(tabs)/material/details/[id]',
+                    params: {
+                      id: lesson.id,
+                      courseId: courseId as string,
+                      videoUrl: lesson.videoUrl ? encodeURIComponent(lesson.videoUrl) : '',
+                      title: encodeURIComponent(lesson.title),
+                      description: encodeURIComponent(lesson.description || '')
+                    },
+                  });
+                }}
+              >
+                <View>
+                  <AppText style={styles.topicNumber}>Topic {index + 1}:</AppText>
+                  <AppText style={styles.topicTitle}>{lesson.title}</AppText>
+                </View>
+                <Ionicons name="chevron-forward" size={24} color={COLORS.black} />
+              </TouchableOpacity>
+            ))
+          ) : !isLoading ? (
+            <View style={{ alignItems: 'center', marginTop: 20 }}>
+              <AppText style={{ color: COLORS.grey }}>No topics found for this course.</AppText>
+            </View>
+          ) : null}
           {/* Scrollable Bottom Button */}
-          <View style={styles.bottomBtnContainer}>
-            <TouchableOpacity style={styles.downloadBtn}>
-              <AppText style={styles.downloadBtnText}>DOWNLOAD FULL OUTLINE VIDEO</AppText>
-            </TouchableOpacity>
-          </View>
+          {courseData?.pdfUrl && (
+            <View style={styles.bottomBtnContainer}>
+              <TouchableOpacity style={styles.downloadBtn}>
+                <AppText style={styles.downloadBtnText}>DOWNLOAD FULL OUTLINE MATERIAL</AppText>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       </ScrollView>
     </ScreenWrapper>

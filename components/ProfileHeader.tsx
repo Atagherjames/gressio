@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderBottomLeftRadius: 15,
     borderBottomRightRadius: 15,
-    paddingTop: 12,
+    paddingTop: 50,
     paddingBottom: 24,
     alignItems: 'center',
     shadowColor: "#000",

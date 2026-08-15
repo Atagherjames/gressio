@@ -1,4 +1,5 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
+import TermsModal from '@/components/TermsModal';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
@@ -14,7 +15,6 @@ import {
   View,
 } from 'react-native';
 import Spinner from 'react-native-loading-spinner-overlay';
-import TermsModal from '@/components/TermsModal';
 
 const TAB_BAR_HEIGHT = 90;
 
@@ -86,19 +86,19 @@ const ProfileSettingsScreen: React.FC = () => {
           {/* Account */}
           <AppText style={styles.sectionTitle}>Account</AppText>
           <SettingsRow icon="person-circle-outline" label="Edit profile" onPress={() => router.push("/(tabs)/edit-profile")} />
-          <SettingsRow icon="shield-checkmark-outline" label="Security" />
-          <SettingsRow icon="lock-closed-outline" label="Privacy" />
+          {/* <SettingsRow icon="shield-checkmark-outline" label="Security" />
+          <SettingsRow icon="lock-closed-outline" label="Privacy" /> */}
 
           {/* Support & About */}
           <AppText style={styles.sectionTitle}>Support & About</AppText>
-          <SettingsRow icon="card-outline" label="My Subscription" />
-          <SettingsRow icon="help-circle-outline" label="Help & Support" />
+          {/* <SettingsRow icon="card-outline" label="My Subscription" />
+          <SettingsRow icon="help-circle-outline" label="Help & Support" /> */}
           <SettingsRow icon="document-text-outline" label="Terms and Policies" onPress={() => setTermsVisible(true)} />
 
           {/* Cache & cellular */}
-          <AppText style={styles.sectionTitle}>Cache & cellular</AppText>
+          {/* <AppText style={styles.sectionTitle}>Cache & cellular</AppText>
           <SettingsRow icon="trash-outline" label="Free up space" />
-          <SettingsRow icon="cellular-outline" label="Data Saver" />
+          <SettingsRow icon="cellular-outline" label="Data Saver" /> */}
 
           {/* Actions */}
           <AppText style={styles.sectionTitle}>Actions</AppText>

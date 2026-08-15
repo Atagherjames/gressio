@@ -1,42 +1,30 @@
-import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
+import { useGetCourseStats } from '@/hooks/useCourses';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import React from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
-const myCourses = [
-  { 
-    id: 1, 
-    title: 'Product\nDesign v1.0', 
-    completed: 14, 
-    total: 24,
-    bg: '#FEE2E2', // light pink
-    progressColor: '#F43F5E',
-    btnColor: '#E11D48'
-  },
-  { 
-    id: 2, 
-    title: 'Java\nDevelopment', 
-    completed: 12, 
-    total: 18,
-    bg: '#DBEAFE', // light blue
-    progressColor: '#3B82F6',
-    btnColor: '#2563EB'
-  },
-  { 
-    id: 3, 
-    title: 'Visual Design', 
-    completed: 10, 
-    total: 16,
-    bg: '#D1FAE5', // light green
-    progressColor: '#10B981',
-    btnColor: '#059669'
-  },
+interface MyCoursesProps {
+  courses: any[];
+}
+
+const COLOR_PRESETS = [
+  { bg: '#FEE2E2', progressColor: '#F43F5E', btnColor: '#E11D48' },
+  { bg: '#DBEAFE', progressColor: '#3B82F6', btnColor: '#2563EB' },
+  { bg: '#D1FAE5', progressColor: '#10B981', btnColor: '#059669' },
+  { bg: '#FEF3C7', progressColor: '#F59E0B', btnColor: '#D97706' },
+  { bg: '#F3E8FF', progressColor: '#A855F7', btnColor: '#7E22CE' },
 ];
 
-const MyCourses = () => {
+const MyCourses = ({ courses = [] }: MyCoursesProps) => {
   const router = useRouter();
+  const { data: stats } = useGetCourseStats();
+
+  const learnedTodayMin = stats?.learnedTodayMin || 0;
+  const learnedTotalMin = stats?.learnedTotalMin || 60;
+  const progressPercent = Math.min((learnedTodayMin / learnedTotalMin) * 100, 100);
 
   return (
     <View style={styles.myCoursesContainer}>
@@ -44,44 +32,51 @@ const MyCourses = () => {
       <View style={styles.learnedCard}>
         <AppText style={styles.learnedLabel}>Learned today</AppText>
         <AppText style={styles.learnedTime}>
-          46min <AppText style={styles.learnedTotal}>/ 60min</AppText>
+          {learnedTodayMin}min <AppText style={styles.learnedTotal}>/ {learnedTotalMin}min</AppText>
         </AppText>
         <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: '75%', backgroundColor: COLORS.orange }]} />
+          <View style={[styles.progressFill, { width: `${progressPercent || 0}%`, backgroundColor: COLORS.orange }]} />
         </View>
       </View>
 
       {/* Grid of owned courses */}
       <View style={styles.ownedGrid}>
-        {myCourses.map((c) => (
-          <TouchableOpacity 
-            key={c.id} 
-            style={[styles.ownedCard, { backgroundColor: c.bg }]}
-            activeOpacity={0.8}
-            onPress={() => router.push({
-              pathname: '/(tabs)/material/paid-details/[id]',
-              params: { id: c.id, owned: 'true' }
-            })}
-          >
-            <AppText style={styles.ownedTitle}>{c.title}</AppText>
-            
-            <View style={{ marginTop: 'auto' }}>
-              <View style={[styles.progressTrack, { backgroundColor: '#FFFFFF99' }]}>
-                <View style={[styles.progressFill, { width: `${(c.completed / c.total) * 100}%`, backgroundColor: c.progressColor }]} />
-              </View>
-              
-              <View style={styles.ownedBottomRow}>
-                <View>
-                  <AppText style={styles.completedLabel}>Completed</AppText>
-                  <AppText style={styles.completedCount}>{c.completed}/{c.total}</AppText>
+        {courses.map((c, index) => {
+          const colors = COLOR_PRESETS[index % COLOR_PRESETS.length];
+          const totalLessons = c.lessonsCount || 1; // Fallback to 1 to avoid division by zero
+          const progressPercent = c.progressPercent || 0;
+          const completedLessons = Math.round((progressPercent / 100) * totalLessons);
+
+          return (
+            <TouchableOpacity
+              key={c.id}
+              style={[styles.ownedCard, { backgroundColor: colors.bg }]}
+              activeOpacity={0.8}
+              onPress={() => router.push({
+                pathname: '/(tabs)/material/paid-details/[id]',
+                params: { id: c.id, owned: 'true' }
+              })}
+            >
+              <AppText style={styles.ownedTitle} numberOfLines={2}>{c.title}</AppText>
+
+              <View style={{ marginTop: 'auto' }}>
+                <View style={[styles.progressTrack, { backgroundColor: '#FFFFFF99' }]}>
+                  <View style={[styles.progressFill, { width: `${progressPercent}%`, backgroundColor: colors.progressColor }]} />
                 </View>
-                <View style={[styles.playCircle, { backgroundColor: c.btnColor }]}>
-                  <Ionicons name="play" size={20} color="#FFF" style={{ marginLeft: 3 }} />
+
+                <View style={styles.ownedBottomRow}>
+                  <View>
+                    <AppText style={styles.completedLabel}>Completed</AppText>
+                    <AppText style={styles.completedCount}>{completedLessons}/{totalLessons}</AppText>
+                  </View>
+                  <View style={[styles.playCircle, { backgroundColor: colors.btnColor }]}>
+                    <Ionicons name="play" size={20} color="#FFF" style={{ marginLeft: 3 }} />
+                  </View>
                 </View>
               </View>
-            </View>
-          </TouchableOpacity>
-        ))}
+            </TouchableOpacity>
+          );
+        })}
       </View>
     </View>
   );

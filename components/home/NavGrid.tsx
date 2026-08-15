@@ -20,7 +20,7 @@ const NAV_ITEMS = [
   { id: 'news', title: 'CAMPUS NEWS', icon: CampusNewsIcon, route: '/news' },
   { id: 'lecture', title: 'LECTURE', icon: StudyCenterIcon, route: '/(tabs)/material' },
   { id: 'community', title: 'COMMUNITY', icon: CommunityIcon, route: '/(tabs)/space/community' },
-  { id: 'play', title: 'PLAY', icon: null, route: '/' },
+  { id: 'play', title: 'PLAY', icon: null, route: '/(tabs)/community/clips' },
   { id: 'myspace', title: 'MY SPACE', icon: MySpaceIcon, route: '/(tabs)/space' },
   { id: 'buysell', title: 'BUY & SELL', icon: BuyAndSellIcon, route: '/(tabs)/(marketplace)' },
 ];

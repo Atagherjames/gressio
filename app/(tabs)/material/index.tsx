@@ -13,7 +13,7 @@ import { useUpdateStudyProfile } from '@/hooks/useUser';
 import { useAuthStore } from '@/store/auth';
 import * as Burnt from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Dimensions, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -51,19 +51,21 @@ const Index = () => {
   const { mutateAsync: updateStudyProfile, isPending: isSubmitting } = useUpdateStudyProfile();
 
   useEffect(() => {
-    if (user?.studyCategory === 'STUDENT') {
-      router.replace('/(tabs)/material/student');
-    } else if (user?.studyCategory === 'OTHERS') {
-      router.replace('/(tabs)/material/others');
-    } else if (user?.studyCategory === 'ASPIRANT') {
-      router.replace('/(tabs)/material/aspirant');
-    }
-
     const timer = setTimeout(() => {
       setIsLoadingOptions(false);
     }, 500);
     return () => clearTimeout(timer);
-  }, [user?.studyCategory, router]);
+  }, []);
+
+  if (user?.studyCategory === 'STUDENT') {
+    return <Redirect href="/(tabs)/material/student" />;
+  }
+  if (user?.studyCategory === 'OTHERS') {
+    return <Redirect href="/(tabs)/material/others" />;
+  }
+  if (user?.studyCategory === 'ASPIRANT') {
+    return <Redirect href="/(tabs)/material/aspirant" />;
+  }
 
   const handleContinue = async (type: 'aspirant' | 'student' | 'others') => {
     try {

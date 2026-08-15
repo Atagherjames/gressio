@@ -35,7 +35,7 @@ const Index = () => {
         >
           <MySpaceHeader
             username={displayName}
-            bio={user?.bio || 'Write a little about yourself'}
+            bio={user?.bio || ''}
             followers={user?.followerCount || 0}
             following={user?.followingCount || 0}
             likes={user?.likeCount || 0}

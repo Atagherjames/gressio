@@ -16,16 +16,17 @@ import {
   View,
 } from 'react-native';
 import AppText from '@/components/ui/AppText';
-
-
+import { useNotes } from '@/hooks/useSpace';
+import Spinner from 'react-native-loading-spinner-overlay';
 
 const TAB_BAR_HEIGHT = 90;
 
 const Index = () => {
   // Track checked state per note id and per item index
-  const [checkedItems, setCheckedItems] = useState<Record<string, boolean[]>>(
-    {},
-  );
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean[]>>({});
+
+  const { data: notes, isLoading } = useNotes();
+  const finishedNotesList = notes || [];
 
   const handleToggleItem = (noteId: string, itemIndex: number) => {
     setCheckedItems(prev => {
@@ -98,15 +99,27 @@ const Index = () => {
         {/* Notes grid */}
         <View style={styles.sectionWrapper}>
           <View style={styles.notesGrid}>
-            {finishedNotes.map(note => {
+            <Spinner visible={isLoading} color="#6A3EA1" />
+            {finishedNotesList.map((note: any) => {
               const isBuyList = note.type === 'Monthly Buy List';
+              
+              // We assume note.content might be stringified checklist or just description
+              let checklist: string[] = [];
+              try {
+                const parsed = JSON.parse(note.content);
+                if (Array.isArray(parsed)) {
+                  checklist = parsed.map(p => typeof p === 'string' ? p : p.text || '');
+                }
+              } catch (e) {
+                // not a checklist or JSON
+              }
 
               return (
                 <TouchableOpacity
                   key={note.id}
                   style={[
                     styles.noteCard,
-                    { backgroundColor: note.cardColor ?? '#FFFFFF' },
+                    { backgroundColor: note.color || '#FFFFFF' },
                   ]}
                   activeOpacity={0.9}
                   onPress={() => handleOpenNote(note.id)}
@@ -126,34 +139,16 @@ const Index = () => {
                   </View>
 
                   {/* Body */}
-                  {note.withImage ? (
-                    <View style={styles.cardImageBlock}>
-                      <Image
-                        source={require('@/assets/images/courseone.jpg')}
-                        style={styles.cardImage}
-                        resizeMode="cover"
-                      />
-                      <AppText style={styles.cardBody} numberOfLines={3}>
-                        {note.description}
-                      </AppText>
-                    </View>
-                  ) : note.checklist ? (
+                  {checklist.length > 0 ? (
                     <View style={styles.cardChecklistBlock}>
-                      {note.checklist.map((item, index) => {
-                        const isChecked =
-                          checkedItems[note.id]?.[index] ?? false;
-
+                      {checklist.map((item, index) => {
+                        const isChecked = checkedItems[note.id]?.[index] ?? false;
                         return (
-                          <View
-                            style={styles.checkRow}
-                            key={index.toString()}
-                          >
+                          <View style={styles.checkRow} key={index.toString()}>
                             <Checkbox
                               style={styles.checkbox}
                               value={isChecked}
-                              onValueChange={() =>
-                                handleToggleItem(note.id, index)
-                              }
+                              onValueChange={() => handleToggleItem(note.id, index)}
                               color={isChecked ? '#6A3EA1' : undefined}
                             />
                             <AppText style={styles.checkText}>{item}</AppText>
@@ -163,19 +158,14 @@ const Index = () => {
                     </View>
                   ) : (
                     <AppText style={styles.cardBody} numberOfLines={4}>
-                      {note.description}
+                      {note.content}
                     </AppText>
                   )}
 
-                  {/* Footer: inside the card, flush bottom */}
+                  {/* Footer */}
                   <View style={styles.cardFooterRow}>
-                    <View
-                      style={[
-                        styles.cardFooterTag,
-                        { backgroundColor: note.footerColor },
-                      ]}
-                    >
-                      <AppText style={styles.cardFooterText}>{note.type}</AppText>
+                    <View style={[styles.cardFooterTag, { backgroundColor: '#F0F0F0' }]}>
+                      <AppText style={styles.cardFooterText}>{note.tag || 'Note'}</AppText>
                     </View>
                   </View>
                 </TouchableOpacity>

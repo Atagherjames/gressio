@@ -7,7 +7,7 @@ export const TAB_SCREENS = [
     { name: 'index', title: 'HOME', icon: HomeIcon },
     { name: 'space', title: 'MY SPACE', icon: MySpaceIcon },
     { name: 'material', title: 'STUDY', isCenter: true },
-    { name: 'explore', title: 'COMMUNITY', icon: CommunityIcon },
+    { name: 'community', title: 'COMMUNITY', icon: CommunityIcon },
     { name: 'profile', title: 'PROFILE', icon: ProfileIcon },
 ];
 
@@ -18,7 +18,12 @@ export const SHARED_SCREENS = [
     'news/index',
     'edit-profile',
     '(marketplace)',
-    'studyai'
+    'studyai',
+    'downloads',
+    'courses',
+    'answer-pq',
+    'add-course',
+    'course-outline'
 ];
 
 export const PAGES_TO_HIDE_TAB_BAR = [
@@ -28,4 +33,7 @@ export const PAGES_TO_HIDE_TAB_BAR = [
     'videocall',
     'incoming',
     'paid-details',
+    'create-trend',
+    'clips',
+    'post',
 ];

@@ -46,9 +46,23 @@ const videos = [
   },
 ];
 
+import { useTabStore } from '@/store/tabStore';
+import { Ionicons } from '@expo/vector-icons';
+
 const Index = () => {
   const [activeTab, setActiveTab] = useState<DownloadsTab>('PDFs');
   const [isGrid, setIsGrid] = useState(true);
+  const { activeTab: currentTab } = useTabStore();
+
+  const handleBack = () => {
+    if (currentTab === 'index') {
+      router.navigate('/');
+    } else if (currentTab) {
+      router.navigate(`/(tabs)/${currentTab}` as any);
+    } else {
+      router.back();
+    }
+  };
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
@@ -56,6 +70,11 @@ const Index = () => {
         title="Downloads"
         backgroundColor={COLORS.milky}
         titleColor={'#312E3F'}
+        left={
+          <TouchableOpacity onPress={handleBack}>
+            <Ionicons name="arrow-back" size={22} color="#312E3F" />
+          </TouchableOpacity>
+        }
         right={
           <TouchableOpacity onPress={() => router.push('/space/settings')}>
             <ProfileSettingIcon width={24} height={24} color="#312E3F" />

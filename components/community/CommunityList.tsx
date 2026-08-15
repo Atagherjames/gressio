@@ -1,124 +1,126 @@
 // components/community/CommunityList.tsx
-import { Community, TopTab } from '@/types/screen';
-import Send from '@/assets/images/icons/send.svg';
 import COLORS from '@/constants/colors';
-import { profileData } from '@/constants/data';
 import { FONTS } from '@/constants/font';
+import { useTrendsFeed } from '@/hooks/usePost';
+import { CommunityListProps } from '@/types/screen';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import { useRouter } from 'expo-router';
+import React from 'react';
 import {
-  Image,
-  ScrollView,
+  ActivityIndicator,
+  FlatList,
   StyleSheet,
   TextInput,
-  TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import ProfilePosts from '../ProfilePost';
-import CustomInput from '../ui/CustomInput';
 import CommunityCard from './CommunityCard';
+import TrendPostCard from './TrendPostCard';
 
-
-type Props = {
-  activeTab: TopTab;
-  data: Community[];
-  tabBarHeight: number;
-  onOpenCommunity: (id: string) => void;
-};
-
-const CommunityList: React.FC<Props> = ({
+const CommunityList: React.FC<CommunityListProps> = ({
   activeTab,
   data,
   tabBarHeight,
   onOpenCommunity,
+  onJoinCommunity,
+  searchQuery,
+  onSearchChange,
 }) => {
-  const [postText, setPostText] = useState('');
+  const router = useRouter();
 
-  const handleSendPost = () => {
-    if (!postText.trim()) return;
-    // do something with postText here
-    setPostText('');
-  };
+  // ─── Trends feed ───────────────────────────────────────────────────────────
+  const {
+    data: trendsPages,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: trendsLoading,
+  } = useTrendsFeed();
 
+  const trendPosts = trendsPages?.pages.flatMap((p) => p.data || []) ?? [];
+
+  // ─── Render ────────────────────────────────────────────────────────────────
+
+  if (activeTab === 'trends') {
+    return (
+      <FlatList
+        data={trendPosts}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{ paddingBottom: tabBarHeight + 20 }}
+        showsVerticalScrollIndicator={false}
+        onEndReached={() => hasNextPage && fetchNextPage()}
+        onEndReachedThreshold={0.3}
+        ListEmptyComponent={
+          trendsLoading ? (
+            <View style={styles.center}>
+              <ActivityIndicator color={COLORS.primary} />
+            </View>
+          ) : (
+            <View style={styles.center} />
+          )
+        }
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <ActivityIndicator color={COLORS.primary} style={{ marginVertical: 16 }} />
+          ) : null
+        }
+        renderItem={({ item }) => (
+          <TrendPostCard
+            id={item.id}
+            username={
+              item.author
+                ? `${item.author.firstName ?? ''} ${item.author.lastName ?? ''}`.trim() || item.author.username
+                : 'User'
+            }
+            handle={item.author?.username || 'user'}
+            profileImg={
+              item.author?.profileImage
+                ? { uri: item.author.profileImage }
+                : require('@/assets/images/Avatar.png')
+            }
+            text={item.description || item.title || ''}
+            mediaUrls={item.mediaUrls ?? []}
+            likeCount={item.likeCount ?? 0}
+            commentCount={item.commentCount ?? 0}
+            shareCount={item.shareCount ?? 0}
+            isLiked={item.isLiked ?? false}
+          />
+        )}
+      />
+    );
+  }
+
+  // ─── Community / Channels list ─────────────────────────────────────────────
   return (
-    <ScrollView
-      style={{ backgroundColor: COLORS.milky }}
+    <FlatList
+      data={data}
+      keyExtractor={(item) => item.id}
       contentContainerStyle={{
         paddingBottom: tabBarHeight + 20,
         paddingTop: 16,
         paddingHorizontal: 16,
       }}
       showsVerticalScrollIndicator={false}
-    >
-      {activeTab !== 'trends' && (
+      ListHeaderComponent={
         <View style={styles.searchWrapper}>
           <TextInput
-            placeholder={
-              activeTab === 'channels'
-                ? 'Search Channels'
-                : 'Search Community'
-            }
-            placeholderTextColor="#9CA3AF"
+            placeholder={activeTab === 'channels' ? 'Search Channels' : 'Search Community'}
+            placeholderTextColor={COLORS.greyDark}
             style={styles.searchInput}
+            value={searchQuery}
+            onChangeText={onSearchChange}
           />
-          <Ionicons
-            name="search-outline"
-            size={16}
-            color={COLORS.primary}
-            style={styles.searchIcon}
-          />
+          <Ionicons name="search-outline" size={16} color={COLORS.primary} style={styles.searchIcon} />
         </View>
+      }
+      ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+      renderItem={({ item }) => (
+        <CommunityCard
+          community={item}
+          onPress={() => onOpenCommunity(item.id)}
+          onJoin={() => onJoinCommunity?.(item.id)}
+        />
       )}
-
-      {activeTab === 'trends' ? (
-        <View style={styles.trendsWrapper}>
-          {/* Top make-a-post area */}
-          <View style={styles.composeBar}>
-            <Image source={profileData.profilePic} style={{ width: 40, height: 40, borderRadius: 16, marginRight: 8, marginBottom: 10 }} />   
-
-            <View style={{ flex: 1 }}>
-              <CustomInput
-                placeholder="Make a Public Post"
-                value={postText}
-                onChangeText={setPostText}
-                keyboardType="default"
-                secureTextEntry={false}
-                style={{
-                  marginBottom: 0,
-                  borderRadius: 10,
-                  paddingVertical: 10,
-                  paddingHorizontal: 14,
-                  backgroundColor: COLORS.white,
-                  borderWidth: 2,
-                  borderColor: COLORS.blue,
-                  overflow: 'hidden',
-                }}
-                icon={
-                  <TouchableOpacity onPress={handleSendPost}>
-                    <Send width={20} height={20} />
-                  </TouchableOpacity>
-                }
-              />
-            </View>
-          </View>
-
-          {/* Feed posts */}
-          <View style={{ marginHorizontal: -16 }}>
-          <ProfilePosts posts={profileData.posts} />
-          </View>
-        </View>
-      ) : (
-        <View style={styles.listWrapper}>
-          {data.map(item => (
-            <CommunityCard
-              key={item.id}
-              community={item}
-              onPress={() => onOpenCommunity(item.id)}
-            />
-          ))}
-        </View>
-      )}
-    </ScrollView>
+    />
   );
 };
 
@@ -127,7 +129,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.white,
     borderRadius: 30,
     borderWidth: 2,
     borderColor: COLORS.primary,
@@ -136,23 +138,16 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 13,
-    color: '#111827',
+    color: COLORS.primary,
     fontFamily: FONTS.opensan,
   },
   searchIcon: {
     marginLeft: 8,
   },
-  trendsWrapper: {
-    marginTop: 24,
-    width: '100%',
-  },
-  listWrapper: {
-    gap: 12,
-  },
-  composeBar: {
-    flexDirection: 'row',
+  center: {
+    flex: 1,
     alignItems: 'center',
-    marginBottom: 8,
+    paddingTop: 60,
   },
 });
 

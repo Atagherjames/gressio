@@ -77,7 +77,7 @@ export function UploadFileCard({
     } else if (pickerType === 'camera') {
       file = await takePhoto();
     } else {
-      file = await pickDocument();
+      file = await pickDocument(pickerType === 'document' ? 'application/pdf' : '*/*');
     }
 
     if (file) {
