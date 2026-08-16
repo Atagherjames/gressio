@@ -1,13 +1,14 @@
-// app/space/notes/summary.tsx
+// app/space/category/[category].tsx
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
-import { finishedNotes } from '@/constants/data';
 import { FONTS } from '@/constants/font';
+import { useNotes, useUpdateNote } from '@/hooks/useSpace';
 import { Ionicons } from '@expo/vector-icons';
 import Checkbox from 'expo-checkbox';
-import { router } from 'expo-router';
-import React, { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import React from 'react';
 import {
   Image,
   ScrollView,
@@ -15,52 +16,80 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
-import { useNotes } from '@/hooks/useSpace';
 import Spinner from 'react-native-loading-spinner-overlay';
+import NoteCard from '@/components/notes/NoteCard';
 
 const TAB_BAR_HEIGHT = 90;
 
-const Index = () => {
-  // Track checked state per note id and per item index
-  const [checkedItems, setCheckedItems] = useState<Record<string, boolean[]>>({});
+const CategoryNotes = () => {
+  const { category } = useLocalSearchParams();
+  const categoryStr = Array.isArray(category) ? category[0] : category;
+  const decodedCategory = categoryStr ? decodeURIComponent(categoryStr) : 'Notes';
 
   const { data: notes, isLoading } = useNotes();
-  const finishedNotesList = notes || [];
+  const { mutate: updateNote } = useUpdateNote();
+  const notesList = notes || [];
+
+  // Filter notes based on category
+  const filteredNotes = notesList.filter((n: any) => n.type === decodedCategory);
 
   const handleToggleItem = (noteId: string, itemIndex: number) => {
-    setCheckedItems(prev => {
-      const current = prev[noteId] ?? [];
-      const next = [...current];
-      next[itemIndex] = !next[itemIndex];
-      return { ...prev, [noteId]: next };
-    });
+    const noteToUpdate = filteredNotes.find((n: any) => n.id === noteId);
+    if (!noteToUpdate) return;
+
+    let parsedContent = noteToUpdate.content;
+    if (typeof parsedContent === 'string') {
+      try { parsedContent = JSON.parse(parsedContent); } catch (e) {}
+    }
+
+    if (parsedContent?.isChecklist && Array.isArray(parsedContent.checklist)) {
+      const newChecklist = [...parsedContent.checklist];
+      const item = newChecklist[itemIndex];
+      const isChecked = typeof item === 'string' ? false : !!item.checked;
+      
+      newChecklist[itemIndex] = {
+        text: typeof item === 'string' ? item : (item.text || ''),
+        checked: !isChecked
+      };
+
+      const payload = {
+        content: {
+          ...parsedContent,
+          checklist: newChecklist
+        }
+      };
+
+      updateNote({ id: noteId, payload });
+    }
   };
 
   const handleOpenNote = (id: string) => {
-    router.push(`/space/[id]`);
+    router.push(`/space/${id}`);
   };
 
   const handleCreateQuick = () => {
-    // router.push('/space/notes/create');
+    router.push({
+      pathname: '/space/notes/create',
+      params: { category: decodedCategory },
+    });
   };
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <AppHeader
-        backgroundColor={'#6A3EA1'}
+        backgroundColor={COLORS.purpleDark}
         left={
           <TouchableOpacity
             style={{ flexDirection: 'row', alignItems: 'center' }}
             onPress={() => router.back()}
           >
-            <Ionicons name="chevron-back" size={20} color="#FFFFFF" />
+            <Ionicons name="chevron-back" size={20} color={COLORS.white} />
             <AppText
               style={{
                 marginLeft: 2,
                 fontSize: 14,
                 fontWeight: '600',
-                color: '#FFFFFF',
+                color: COLORS.white,
                 fontFamily: FONTS.opensan,
               }}
             >
@@ -81,9 +110,9 @@ const Index = () => {
         {/* Top purple summary section */}
         <View style={styles.heroWrapper}>
           <View style={styles.heroTextBlock}>
-            <AppText style={styles.heroTitle}>Amazing Journey!</AppText>
+            <AppText style={styles.heroTitle}>{decodedCategory}</AppText>
             <AppText style={styles.heroSubtitle}>
-              You have successfully finished 5 notes
+              You have successfully finished {filteredNotes.length} {filteredNotes.length === 1 ? 'note' : 'notes'}
             </AppText>
           </View>
 
@@ -99,78 +128,24 @@ const Index = () => {
         {/* Notes grid */}
         <View style={styles.sectionWrapper}>
           <View style={styles.notesGrid}>
-            <Spinner visible={isLoading} color="#6A3EA1" />
-            {finishedNotesList.map((note: any) => {
-              const isBuyList = note.type === 'Monthly Buy List';
-              
-              // We assume note.content might be stringified checklist or just description
-              let checklist: string[] = [];
-              try {
-                const parsed = JSON.parse(note.content);
-                if (Array.isArray(parsed)) {
-                  checklist = parsed.map(p => typeof p === 'string' ? p : p.text || '');
-                }
-              } catch (e) {
-                // not a checklist or JSON
-              }
-
-              return (
-                <TouchableOpacity
+            <Spinner visible={isLoading} color={COLORS.purpleDark} />
+            {!isLoading && filteredNotes.length === 0 ? (
+              <View style={{ alignItems: 'center', width: '100%', paddingVertical: 40 }}>
+                <Ionicons name="document-text-outline" size={60} color={COLORS.greyBorder} />
+                <AppText style={{ color: COLORS.greyDark, marginTop: 12, fontFamily: FONTS.opensan }}>
+                  No notes in this category yet.
+                </AppText>
+              </View>
+            ) : (
+              filteredNotes.map((note: any) => (
+                <NoteCard
                   key={note.id}
-                  style={[
-                    styles.noteCard,
-                    { backgroundColor: note.color || '#FFFFFF' },
-                  ]}
-                  activeOpacity={0.9}
-                  onPress={() => handleOpenNote(note.id)}
-                >
-                  {/* Header: icon + title */}
-                  <View style={styles.cardHeaderRow}>
-                    <View style={styles.cardIconCircle}>
-                      <Ionicons
-                        name={isBuyList ? 'cart-outline' : 'bulb-outline'}
-                        size={16}
-                        color={isBuyList ? '#0F172A' : '#FACC15'}
-                      />
-                    </View>
-                    <AppText style={styles.cardTitle} numberOfLines={2}>
-                      {note.title}
-                    </AppText>
-                  </View>
-
-                  {/* Body */}
-                  {checklist.length > 0 ? (
-                    <View style={styles.cardChecklistBlock}>
-                      {checklist.map((item, index) => {
-                        const isChecked = checkedItems[note.id]?.[index] ?? false;
-                        return (
-                          <View style={styles.checkRow} key={index.toString()}>
-                            <Checkbox
-                              style={styles.checkbox}
-                              value={isChecked}
-                              onValueChange={() => handleToggleItem(note.id, index)}
-                              color={isChecked ? '#6A3EA1' : undefined}
-                            />
-                            <AppText style={styles.checkText}>{item}</AppText>
-                          </View>
-                        );
-                      })}
-                    </View>
-                  ) : (
-                    <AppText style={styles.cardBody} numberOfLines={4}>
-                      {note.content}
-                    </AppText>
-                  )}
-
-                  {/* Footer */}
-                  <View style={styles.cardFooterRow}>
-                    <View style={[styles.cardFooterTag, { backgroundColor: '#F0F0F0' }]}>
-                      <AppText style={styles.cardFooterText}>{note.tag || 'Note'}</AppText>
-                    </View>
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
+                  note={note}
+                  onToggleItem={handleToggleItem}
+                  onOpenNote={handleOpenNote}
+                />
+              ))
+            )}
           </View>
         </View>
       </ScrollView>
@@ -189,7 +164,7 @@ const Index = () => {
 
 const styles = StyleSheet.create({
   heroWrapper: {
-    backgroundColor: '#6A3EA1',
+    backgroundColor: COLORS.purpleDark,
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 24,
@@ -202,13 +177,13 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: COLORS.white,
     marginBottom: 4,
     fontFamily: FONTS.opensan,
   },
   heroSubtitle: {
     fontSize: 13,
-    color: '#E9D9FF',
+    color: COLORS.blueLighter,
     fontFamily: FONTS.opensan,
   },
   heroIllustration: {
@@ -328,20 +303,19 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#BFC3FF',
+    backgroundColor: COLORS.blueLighter,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 6,
-    shadowColor: '#000',
+    shadowColor: COLORS.pureBlack,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
     shadowRadius: 5,
   },
   fabPlus: {
     fontSize: 30,
-    color: '#0D0D0D',
+    color: COLORS.textDarkAlt,
     fontWeight: '700',
   },
 });
-
-export default Index;
+export default CategoryNotes;

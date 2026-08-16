@@ -1,6 +1,6 @@
-import { CustomInputProps } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
+import { CustomInputProps } from '@/types/screen';
 import React, { useState } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 

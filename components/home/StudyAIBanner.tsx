@@ -1,12 +1,13 @@
+import { router } from 'expo-router';
 import React from 'react';
-import { StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity } from 'react-native';
 
 export default function StudyAIBanner() {
   return (
     <TouchableOpacity 
       style={styles.container} 
       activeOpacity={0.8}
-      onPress={() => console.log('Navigate to Study AI screen')}
+      onPress={() => router.push('/(tabs)/studyai')}
     >
       <Image 
         source={require('@/assets/images/study_AI.png')} 

@@ -49,3 +49,26 @@ export const deleteTimetableEvent = async (id: string) => {
   const { data } = await apiClient.delete(`/space/timetable/${id}`);
   return data;
 };
+
+// Daily Tasks
+
+export const getDailyTasks = async (date?: string) => {
+  const params = date ? { date } : {};
+  const { data } = await apiClient.get('/space/daily-tasks', { params });
+  return data;
+};
+
+export const createDailyTask = async (payload: any) => {
+  const { data } = await apiClient.post('/space/daily-tasks', payload);
+  return data;
+};
+
+export const updateDailyTask = async (id: string, payload: any) => {
+  const { data } = await apiClient.patch(`/space/daily-tasks/${id}`, payload);
+  return data;
+};
+
+export const deleteDailyTask = async (id: string) => {
+  const { data } = await apiClient.delete(`/space/daily-tasks/${id}`);
+  return data;
+};

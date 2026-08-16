@@ -4,6 +4,7 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useSocket, useSocketEvent } from '@/hooks/useSocket';
 import { useAuthStore } from '@/store/auth';
+import { getDisplayName } from '@/utils/user';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -27,14 +28,14 @@ export default function HomeHeader() {
   const rawCount = unreadData?.data?.count ?? unreadData?.count ?? unreadData ?? 0;
   const notificationCount = typeof rawCount === 'number' ? rawCount : 0;
 
-  const displayName = user?.username || user?.identifier?.split('@')[0] || 'Student';
+  const displayName = getDisplayName(user);
 
   return (
     <View style={styles.container}>
       <TouchableOpacity
         style={styles.leftSection}
         activeOpacity={0.8}
-        onPress={() => router.push('/space/settings')}
+        onPress={() => router.push('/(tabs)/space/settings')}
       >
         {user?.profileImage ? (
           <Image source={{ uri: user.profileImage }} style={styles.avatarPlaceholder} />

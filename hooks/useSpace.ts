@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as spaceApi from '../api/routes/space';
-import * as Burnt from 'burnt';
+import * as Burnt from '@/utils/toast';
 
 export const useNotes = () => {
   return useQuery({
@@ -25,6 +25,8 @@ export const useCreateNote = () => {
       queryClient.invalidateQueries({ queryKey: ['notes'] });
     },
     onError: (error: any) => {
+      console.log('--- CREATE NOTE ERROR ---');
+      console.log(JSON.stringify(error?.response?.data || error?.message, null, 2));
       Burnt.toast({
         title: 'Error',
         message: error?.response?.data?.message || 'Failed to create note',
@@ -38,7 +40,12 @@ export const useUpdateNote = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: any }) => spaceApi.updateNote(id, payload),
-    onSuccess: (_, variables) => {
+    onSuccess: (updatedNote, variables) => {
+      queryClient.setQueryData(['notes'], (old: any) => {
+        if (!old) return old;
+        return old.map((n: any) => n.id === variables.id ? updatedNote : n);
+      });
+      queryClient.setQueryData(['note', variables.id], updatedNote);
       queryClient.invalidateQueries({ queryKey: ['notes'] });
       queryClient.invalidateQueries({ queryKey: ['note', variables.id] });
     },
@@ -123,6 +130,68 @@ export const useDeleteTimetableEvent = () => {
       Burnt.toast({
         title: 'Error',
         message: error?.response?.data?.message || 'Failed to delete event',
+        preset: 'error',
+      });
+    },
+  });
+};
+
+// ================= DAILY TASKS =================
+
+export const useDailyTasks = (date?: string) => {
+  return useQuery({
+    queryKey: ['dailyTasks', date],
+    queryFn: () => spaceApi.getDailyTasks(date),
+  });
+};
+
+export const useCreateDailyTask = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: spaceApi.createDailyTask,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dailyTasks'] });
+    },
+    onError: (error: any) => {
+      console.log('--- CREATE DAILY TASK ERROR ---');
+      console.log(JSON.stringify(error?.response?.data || error?.message, null, 2));
+      Burnt.toast({
+        title: 'Error',
+        message: error?.response?.data?.message || 'Failed to create task',
+        preset: 'error',
+      });
+    },
+  });
+};
+
+export const useUpdateDailyTask = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: any }) => spaceApi.updateDailyTask(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dailyTasks'] });
+    },
+    onError: (error: any) => {
+      Burnt.toast({
+        title: 'Error',
+        message: error?.response?.data?.message || 'Failed to update task',
+        preset: 'error',
+      });
+    },
+  });
+};
+
+export const useDeleteDailyTask = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: spaceApi.deleteDailyTask,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dailyTasks'] });
+    },
+    onError: (error: any) => {
+      Burnt.toast({
+        title: 'Error',
+        message: error?.response?.data?.message || 'Failed to delete task',
         preset: 'error',
       });
     },

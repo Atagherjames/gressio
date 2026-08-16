@@ -36,4 +36,5 @@ export const PAGES_TO_HIDE_TAB_BAR = [
     'create-trend',
     'clips',
     'post',
+    'create',
 ];

@@ -16,7 +16,16 @@ const cards = [
 const MySpaceBarSection = () => (
   <View style={styles.container}>
     {cards.map((card, idx) => (
-      <TouchableOpacity key={card.label} style={styles.bar} activeOpacity={0.85} onPress={()=> idx === 0 && router.push('/space/notes')}>
+      <TouchableOpacity 
+        key={card.label} 
+        style={styles.bar} 
+        activeOpacity={0.85} 
+        onPress={() => {
+          if (idx === 0) router.push('/space/notes');
+          if (idx === 1) router.push('/space/add-event');
+          if (idx === 2) router.push('/space/timetable');
+        }}
+      >
         <View style={[styles.iconContainer, { backgroundColor: card.color }]}>
           <Folder width={22} height={22} />
         </View>

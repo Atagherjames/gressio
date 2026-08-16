@@ -13,8 +13,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  KeyboardAvoidingView,
 } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -47,96 +47,96 @@ const ClipCommentsSheet: React.FC<ClipCommentsSheetProps> = ({ postId, onClose }
   };
 
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
-      style={StyleSheet.absoluteFill} 
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={StyleSheet.absoluteFill}
       pointerEvents="box-none"
     >
       <Animated.View
         entering={SlideInDown.springify()}
         exiting={SlideOutDown.springify()}
-        style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]}
+        style={[styles.sheet, { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom, 12) : 12 }]}
       >
-      {/* Handle bar */}
-      <View style={styles.handleBar} />
+        {/* Handle bar */}
+        <View style={styles.handleBar} />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <AppText style={styles.headerTitle}>Comments</AppText>
-        <TouchableOpacity onPress={onClose}>
-          <Ionicons name="close" size={22} color={COLORS.primary} />
-        </TouchableOpacity>
-      </View>
+        {/* Header */}
+        <View style={styles.header}>
+          <AppText style={styles.headerTitle}>Comments</AppText>
+          <TouchableOpacity onPress={onClose}>
+            <Ionicons name="close" size={22} color={COLORS.primary} />
+          </TouchableOpacity>
+        </View>
 
-      {/* Comments list */}
-      {isLoading ? (
-        <ActivityIndicator color={COLORS.primary} style={{ marginTop: 24 }} />
-      ) : (
-        <FlatList
-          data={comments}
-          keyExtractor={(item: any, index: number) => item.id ? String(item.id) : String(index)}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          onEndReached={() => hasNextPage && fetchNextPage()}
-          onEndReachedThreshold={0.3}
-          ListFooterComponent={
-            isFetchingNextPage ? <ActivityIndicator color={COLORS.primary} /> : null
-          }
-          ListEmptyComponent={
-            <AppText style={styles.empty}>No comments</AppText>
-          }
-          renderItem={({ item }: { item: any }) => (
-            <View style={styles.commentRow}>
-              <Image
-                source={
-                  item.author?.profileImage
-                    ? { uri: item.author.profileImage }
-                    : require('@/assets/images/Avatar.png')
-                }
-                style={styles.avatar}
-              />
-              <View style={styles.commentContent}>
-                <AppText style={styles.commentAuthor}>{item.author?.username ?? 'User'}</AppText>
-                <AppText style={styles.commentText}>{item.content}</AppText>
+        {/* Comments list */}
+        {isLoading ? (
+          <ActivityIndicator color={COLORS.primary} style={{ marginTop: 24 }} />
+        ) : (
+          <FlatList
+            data={comments}
+            keyExtractor={(item: any, index: number) => item.id ? String(item.id) : String(index)}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+            onEndReached={() => hasNextPage && fetchNextPage()}
+            onEndReachedThreshold={0.3}
+            ListFooterComponent={
+              isFetchingNextPage ? <ActivityIndicator color={COLORS.primary} /> : null
+            }
+            ListEmptyComponent={
+              <AppText style={styles.empty}>No comments</AppText>
+            }
+            renderItem={({ item }: { item: any }) => (
+              <View style={styles.commentRow}>
+                <Image
+                  source={
+                    item.author?.profileImage
+                      ? { uri: item.author.profileImage }
+                      : require('@/assets/images/Avatar.png')
+                  }
+                  style={styles.avatar}
+                />
+                <View style={styles.commentContent}>
+                  <AppText style={styles.commentAuthor}>{item.author?.username ?? 'User'}</AppText>
+                  <AppText style={styles.commentText}>{item.content}</AppText>
+                </View>
               </View>
-            </View>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
 
-      {/* Input bar */}
-      <View style={[styles.floatingInputWrapper, { marginBottom: Math.max(insets.bottom, 12) }]}>
-        <Image
-          source={
-            user?.profileImage
-              ? { uri: user.profileImage }
-              : require('@/assets/images/Avatar.png')
-          }
-          style={styles.inputAvatar}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Write your message"
-          placeholderTextColor={COLORS.greyMedium}
-          value={commentText}
-          onChangeText={setCommentText}
-          returnKeyType="send"
-          onSubmitEditing={handleSend}
-        />
-        <TouchableOpacity
-          style={[styles.sendBtn, (!commentText.trim() || isSubmitting) && styles.sendBtnDisabled]}
-          onPress={handleSend}
-          disabled={!commentText.trim() || isSubmitting}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator size="small" color="#A3A1F7" />
-          ) : (
-            <Ionicons name="send" size={24} color="#A3A1F7" />
-          )}
-        </TouchableOpacity>
-      </View>
-    </Animated.View>
-  </KeyboardAvoidingView>
+        {/* Input bar */}
+        <View style={styles.floatingInputWrapper}>
+          <Image
+            source={
+              user?.profileImage
+                ? { uri: user.profileImage }
+                : require('@/assets/images/Avatar.png')
+            }
+            style={styles.inputAvatar}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Write your message"
+            placeholderTextColor={COLORS.greyMedium}
+            value={commentText}
+            onChangeText={setCommentText}
+            returnKeyType="send"
+            onSubmitEditing={handleSend}
+          />
+          <TouchableOpacity
+            style={[styles.sendBtn, (!commentText.trim() || isSubmitting) && styles.sendBtnDisabled]}
+            onPress={handleSend}
+            disabled={!commentText.trim() || isSubmitting}
+          >
+            {isSubmitting ? (
+              <ActivityIndicator size="small" color="#A3A1F7" />
+            ) : (
+              <Ionicons name="send" size={24} color="#A3A1F7" />
+            )}
+          </TouchableOpacity>
+        </View>
+      </Animated.View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -217,7 +217,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: COLORS.white,
     marginHorizontal: 16,
-    marginBottom: 4,
     padding: 8,
     borderRadius: 50,
     shadowColor: '#000',

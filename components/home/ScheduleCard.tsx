@@ -1,11 +1,13 @@
+import { router } from 'expo-router';
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import AppText from '@/components/ui/AppText';
-import COLORS from '@/constants/colors';
-import CalendarIcon from '@/components/icons/Calendar';
-import { FONTS } from '@/constants/font';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
+
+import CalendarIcon from '@/components/icons/Calendar';
+import AppText from '@/components/ui/AppText';
 import SharedGradient from '@/components/ui/SharedGradient';
+import COLORS from '@/constants/colors';
+import { FONTS } from '@/constants/font';
 
 export default function ScheduleCard() {
   return (
@@ -30,7 +32,7 @@ export default function ScheduleCard() {
         
         <AppText style={styles.subtitle}>You have no scheduled today</AppText>
         
-        <TouchableOpacity activeOpacity={0.8}>
+        <TouchableOpacity activeOpacity={0.8} onPress={() => router.push('/(tabs)/space/add-event')}>
           <AppText style={styles.actionText}>+ CREATE SCHEDULE</AppText>
         </TouchableOpacity>
       </View>

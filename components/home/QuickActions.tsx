@@ -1,7 +1,7 @@
 import AdvertIcon from '@/components/icons/Advert';
-import ChatIcon from '@/components/icons/Chat';
-import ExploreIcon from '@/components/icons/Explore';
-import OpportunityIcon from '@/components/icons/Opportunity';
+// import ChatIcon from '@/components/icons/Chat';
+// import ExploreIcon from '@/components/icons/Explore';
+// import OpportunityIcon from '@/components/icons/Opportunity';
 import StudyAIIcon from '@/components/icons/StudyAI';
 import TaskEventIcon from '@/components/icons/TaskEvent';
 import GradientText from '@/components/ui/GradientText';
@@ -12,13 +12,13 @@ import React from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const QUICK_ACTIONS = [
-  { id: 'opportunity', title: 'Opportunity', icon: OpportunityIcon, route: null },
-  { id: 'studyai', title: 'Study AI', icon: StudyAIIcon, route: null },
-  { id: 'chat', title: 'Chat', icon: ChatIcon, route: null },
+  // { id: 'opportunity', title: 'Opportunity', icon: OpportunityIcon, route: '' },
+  { id: 'studyai', title: 'Study AI', icon: StudyAIIcon, route: '/(tabs)/studyai' },
+  // { id: 'chat', title: 'Chat', icon: ChatIcon, route: '/(tabs)/space/chats' },
   { id: 'advertize', title: 'Advertize', icon: AdvertIcon, route: '/(tabs)/(advert)/main' },
-  { id: 'task', title: 'Task', icon: TaskEventIcon, route: null },
-  { id: 'event', title: 'Event', icon: TaskEventIcon, route: null },
-  { id: 'explore', title: 'Explore', icon: ExploreIcon, route: null },
+  { id: 'task', title: 'Task', icon: TaskEventIcon, route: '/(tabs)/space/timetable' },
+  { id: 'event', title: 'Event', icon: TaskEventIcon, route: '/(tabs)/space/add-event' },
+  // { id: 'explore', title: 'Explore', icon: ExploreIcon, route: '/(tabs)/community' },
 ];
 
 export default function QuickActions() {

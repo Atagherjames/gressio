@@ -1,282 +1,328 @@
-// app/space/notes/detail/[id].tsx (example route)
+// app/space/[id].tsx
+import EditableChecklist from '@/components/notes/EditableChecklist';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
+import { useNote, useUpdateNote } from '@/hooks/useSpace';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import React from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   ScrollView,
   StyleSheet,
+  TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
+import Spinner from 'react-native-loading-spinner-overlay';
 
-const Index = () => {
+const PRESET_CATEGORIES = [
+  'General',
+  'Monthly Buy List',
+  'Goals',
+  'Guide',
+  'Routine'
+];
+
+const NoteDetail = () => {
+  const { id } = useLocalSearchParams();
+  const noteId = Array.isArray(id) ? id[0] : id;
+
+  const { data: note, isLoading } = useNote(noteId);
+  const { mutate: updateNote, isPending } = useUpdateNote();
+
+  const [title, setTitle] = useState('');
+  const [isChecklist, setIsChecklist] = useState(false);
+  const [textBody, setTextBody] = useState('');
+  const [checklist, setChecklist] = useState<{ text: string; checked: boolean }[]>([]);
+  const [tags, setTags] = useState('');
+  const [showTitleModal, setShowTitleModal] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    if (note) {
+      setTitle(note.title);
+      setTags((note.tags || []).join(', '));
+
+      let parsedChecklist: { text: string; checked: boolean }[] = [];
+      let isJsonChecklist = false;
+      let parsedTextBody = '';
+
+      const parseItem = (p: any) => typeof p === 'string' ? { text: p, checked: false } : { text: p.text || '', checked: !!p.checked };
+
+      if (typeof note.content === 'object' && note.content !== null) {
+        if (note.content.isChecklist && Array.isArray(note.content.checklist)) {
+          parsedChecklist = note.content.checklist.map(parseItem);
+          isJsonChecklist = true;
+        } else {
+          parsedTextBody = note.content.textBody || '';
+        }
+      } else if (typeof note.content === 'string') {
+        try {
+          const parsed = JSON.parse(note.content);
+          if (Array.isArray(parsed)) {
+            parsedChecklist = parsed.map(parseItem);
+            isJsonChecklist = true;
+          } else if (parsed && typeof parsed === 'object') {
+            if (parsed.isChecklist && Array.isArray(parsed.checklist)) {
+              parsedChecklist = parsed.checklist.map(parseItem);
+              isJsonChecklist = true;
+            } else {
+              parsedTextBody = parsed.textBody || '';
+            }
+          }
+        } catch (e) {
+          parsedTextBody = note.content;
+        }
+      }
+
+      if (isJsonChecklist && parsedChecklist.length > 0) {
+        setIsChecklist(true);
+        setChecklist(parsedChecklist);
+      } else {
+        setIsChecklist(false);
+        setTextBody(parsedTextBody);
+      }
+    }
+  }, [note]);
+
+  const handleSave = () => {
+    if (!title.trim()) return;
+
+    const contentToSave = {
+      isChecklist,
+      textBody: isChecklist ? '' : textBody,
+      checklist: isChecklist ? checklist.filter(item => item.text.trim() !== '') : [],
+    };
+
+    const payload = {
+      title: title.trim(),
+      type: title.trim(),
+      content: contentToSave,
+      tags: tags.split(',').map(t => t.trim()).filter(Boolean),
+    };
+
+    updateNote({ id: noteId, payload }, {
+      onSuccess: () => setIsEditing(false)
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <ScreenWrapper bg={COLORS.milky}>
+        <Spinner visible={true} color={COLORS.purpleDark} />
+      </ScreenWrapper>
+    );
+  }
+
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      {/* 1) Top purple app header: ONLY back */}
-      <AppHeader
-        backgroundColor={COLORS.milky}
-        left={
-          <TouchableOpacity
-            style={styles.backRow}
-            onPress={() => router.back()}
-          >
-            <Ionicons name="chevron-back" size={20} color={COLORS.primary} />
-            <AppText style={styles.backText}>Back</AppText>
-          </TouchableOpacity>
-        }
-      />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* Top Header */}
+        <AppHeader
+          backgroundColor={COLORS.milky}
+          left={
+            <TouchableOpacity style={styles.backRow} onPress={() => router.back()}>
+              <Ionicons name="chevron-back" size={20} color={COLORS.primary} />
+              <AppText style={styles.backText}>Back</AppText>
+            </TouchableOpacity>
+          }
+        />
 
-      {/* 2) Fixed meta + title + icons row (under header) */}
-      <View style={styles.metaBar}>
-        <View style={{ flex: 1 }}>
-          <AppText style={styles.lastEditedText}>Last edited on 19.30</AppText>
-        </View>
-
-        <View style={styles.metaIconsRow}>
-          <Ionicons
-            name="search-outline"
-            size={20}
-            color="#111827"
-            style={styles.metaIcon}
-          />
-          <Ionicons
-            name="bookmark-outline"
-            size={20}
-            color="#111827"
-            style={styles.metaIcon}
-          />
-
-          {/* Blue block taking full height on the right */}
-          <TouchableOpacity style={styles.moreButton}>
-            <Ionicons
-              name="ellipsis-horizontal"
-              size={18}
-              color="#FFFFFF"
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* 3) Scrollable content only */}
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.titleRow}>
-          <Ionicons
-            name="bulb-outline"
-            size={22}
-            color="#FACC15"
-            style={styles.titleIcon}
-          />
-          <AppText style={styles.title}>New Product{'\n'}Ideas</AppText>
-        </View>
-
-        {/* Image card with floating pencil */}
-        <View style={styles.imageCard}>
-          <Image
-            source={require('@/assets/images/courseone.jpg')}
-            style={styles.image}
-            resizeMode="cover"
-          />
-
-          <View style={styles.fabWrapper}>
-            <View style={styles.fabCircle}>
-              <Ionicons name="pencil" size={28} color="#6A3EA1" />
+        {/* Meta Bar */}
+        <View style={styles.metaBar}>
+          <View style={{ flex: 1, paddingRight: 10 }}>
+            <AppText style={styles.lastEditedText} numberOfLines={1}>Last edited on {new Date(note?.updatedAt || Date.now()).toLocaleDateString()}</AppText>
+          </View>
+          {isEditing ? (
+            <TouchableOpacity
+              style={[styles.saveButton, isPending && { opacity: 0.5 }]}
+              onPress={handleSave}
+              disabled={isPending}
+            >
+              <AppText style={styles.saveText}>Save</AppText>
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.metaIconsRow}>
+              {/* <Ionicons name="search-outline" size={20} color={COLORS.textDarkAlt} style={styles.metaIcon} />
+              <Ionicons name="bookmark-outline" size={20} color={COLORS.textDarkAlt} style={styles.metaIcon} />
+              <TouchableOpacity style={styles.moreButton}>
+                <Ionicons name="ellipsis-horizontal" size={18} color={COLORS.white} />
+              </TouchableOpacity> */}
             </View>
-          </View>
+          )}
         </View>
 
-        {/* Body text */}
-        <AppText style={styles.bodyText}>
-          Create a mobile app UI Kit that provide a basic notes functionality
-          but with some improvement.
-        </AppText>
-        <AppText style={styles.bodyText}>
-          There will be a choice to select what kind of notes that user needed,
-          so the experience while taking notes can be unique based on the needs.
-        </AppText>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <Spinner visible={isPending} color={COLORS.purpleDark} />
 
-        {/* Reminder line */}
-        <AppText style={styles.reminderText}>
-          Reminder set on 15/07/2021, 18:30
-        </AppText>
+          {/* Title Row */}
+          <View style={styles.titleRow}>
+            <Ionicons name="bulb-outline" size={22} color={COLORS.yellow} style={styles.titleIcon} />
+            {isEditing ? (
+              <TouchableOpacity
+                style={[styles.titleEdit, { justifyContent: 'center' }]}
+                onPress={() => setShowTitleModal(true)}
+              >
+                <AppText style={{ color: title ? COLORS.textDarkAlt : COLORS.grey }}>
+                  {title || 'Select Category'}
+                </AppText>
+              </TouchableOpacity>
+            ) : (
+              <AppText style={styles.title}>{title}</AppText>
+            )}
+          </View>
 
-        {/* Tags row */}
-        <View style={styles.tagsRow}>
-          <View style={[styles.tag, styles.tagSecondary]}>
-            <AppText style={[styles.tagText, styles.tagSecondaryText]}>
-              Important
-            </AppText>
+          {/* Cover Image */}
+          {note?.coverImage ? (
+            <View style={styles.imageCard}>
+              <Image source={{ uri: note?.coverImage }} style={styles.image} resizeMode="cover" />
+              {!isEditing && (
+                <TouchableOpacity style={styles.fabWrapper} onPress={() => setIsEditing(true)} activeOpacity={0.8}>
+                  <View style={styles.fabCircle}>
+                    <Ionicons name="pencil" size={24} color={COLORS.purpleDark} />
+                  </View>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : null}
+
+          {/* Content Body */}
+          {isEditing && !isChecklist ? (
+            <TextInput
+              style={styles.bodyEdit}
+              value={textBody}
+              onChangeText={setTextBody}
+              multiline
+              textAlignVertical="top"
+            />
+          ) : !isEditing && !isChecklist ? (
+            <AppText style={styles.bodyText}>{textBody}</AppText>
+          ) : null}
+
+          {/* Checklist */}
+          {isChecklist && (
+            <EditableChecklist
+              checklist={checklist}
+              setChecklist={setChecklist}
+              isEditing={isEditing}
+            />
+          )}
+
+          {/* Tags */}
+          <View style={styles.tagsContainer}>
+            {isEditing ? (
+              <TextInput
+                style={styles.tagsEdit}
+                value={tags}
+                onChangeText={setTags}
+                placeholder="Comma separated tags"
+              />
+            ) : tags ? (
+              <View style={styles.tagsRow}>
+                {tags.split(',').map((tag, i) => tag.trim() ? (
+                  <View key={i} style={[styles.tag, styles.tagPrimary]}>
+                    <AppText style={[styles.tagText, styles.tagPrimaryText]}>{tag.trim()}</AppText>
+                  </View>
+                ) : null)}
+              </View>
+            ) : null}
           </View>
-          <View style={[styles.tag, styles.tagPrimary]}>
-            <AppText style={[styles.tagText, styles.tagPrimaryText]}>
-              Top Priority
-            </AppText>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      {/* Global FAB for editing if there is no cover image */}
+      {!note?.coverImage && !isEditing && (
+        <TouchableOpacity style={styles.globalFab} onPress={() => setIsEditing(true)} activeOpacity={0.8}>
+          <View style={styles.fabCircle}>
+            <Ionicons name="pencil" size={24} color={COLORS.purpleDark} />
           </View>
-        </View>
-      </ScrollView>
+        </TouchableOpacity>
+      )}
+
+      <Modal
+        visible={showTitleModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowTitleModal(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowTitleModal(false)}
+        >
+          <View style={styles.modalContent}>
+            <AppText style={styles.modalTitle}>Select Category</AppText>
+            {PRESET_CATEGORIES.map(cat => (
+              <TouchableOpacity
+                key={cat}
+                style={styles.modalOption}
+                onPress={() => {
+                  setTitle(cat);
+                  setShowTitleModal(false);
+                }}
+              >
+                <AppText style={styles.modalOptionText}>{cat}</AppText>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              style={styles.modalCloseBtn}
+              onPress={() => setShowTitleModal(false)}
+            >
+              <AppText style={styles.modalCloseBtnText}>Cancel</AppText>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </ScreenWrapper>
   );
 };
 
 const styles = StyleSheet.create({
-  backRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backText: {
-    marginLeft: 4,
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.primary,
-    fontFamily: FONTS.opensan,
-  },
+  backRow: { flexDirection: 'row', alignItems: 'center' },
+  backText: { marginLeft: 4, fontSize: 14, fontWeight: '800', color: COLORS.primary, fontFamily: FONTS.opensan },
+  saveButton: { backgroundColor: COLORS.purpleDark, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
+  saveText: { color: COLORS.white, fontWeight: '700', fontSize: 14, fontFamily: FONTS.opensan },
+  metaBar: { backgroundColor: COLORS.white, paddingHorizontal: 16, marginTop: 54, paddingTop: 14, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  lastEditedText: { fontSize: 11, color: COLORS.greyDark, fontFamily: FONTS.opensan, marginBottom: 6 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 20 },
+  titleIcon: { marginRight: 8, marginTop: 3 },
+  title: { fontSize: 22, fontWeight: '700', color: COLORS.textDarkAlt, fontFamily: FONTS.opensan, lineHeight: 28, flex: 1 },
+  titleEdit: { fontSize: 22, fontWeight: '700', color: COLORS.textDarkAlt, fontFamily: FONTS.opensan, lineHeight: 28, flex: 1, backgroundColor: COLORS.greyBg, borderRadius: 8, padding: 8 },
+  
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', alignItems: 'center' },
+  modalContent: { backgroundColor: COLORS.white, width: '80%', borderRadius: 12, padding: 20 },
+  modalTitle: { fontSize: 18, fontWeight: '700', color: COLORS.textDarkAlt, marginBottom: 16, textAlign: 'center', fontFamily: FONTS.opensan },
+  modalOption: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: COLORS.greyBg },
+  modalOptionText: { fontSize: 16, color: COLORS.textBody, textAlign: 'center', fontFamily: FONTS.opensan },
+  modalCloseBtn: { marginTop: 16, paddingVertical: 12 },
+  modalCloseBtnText: { color: COLORS.redCancel, textAlign: 'center', fontWeight: '600', fontSize: 16, fontFamily: FONTS.opensan },
 
-  // Fixed bar under AppHeader
-  metaBar: {
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 16,
-    marginTop: 50,
-    paddingTop: 14,
-    paddingBottom: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  lastEditedText: {
-    fontSize: 11,
-    color: '#6B7280',
-    fontFamily: FONTS.opensan,
-    marginBottom: 6,
-  },
-
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom:20
-  },
-  titleIcon: {
-    marginRight: 8,
-    marginTop: 3,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#111827',
-    fontFamily: FONTS.opensan,
-    lineHeight: 28,
-  },
-
-  metaIconsRow: {
-    flexDirection: 'row',
-    alignItems: 'stretch', 
-    marginLeft: 12,
-  },
-  metaIcon: {
-    marginLeft: 12,
-    alignSelf: 'center',
-  },
-  moreButton: {
-    marginLeft: 12,
-
-    // alignSelf: 'stretch',     
-    paddingHorizontal: 14,    
-    backgroundColor: '#2563EB', 
-    justifyContent: 'center',  
-    alignItems: 'center',     
-  },
-
-  // Scroll area
-  scroll: {
-    backgroundColor: COLORS.milky,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 40,
-  },
-
-  imageCard: {
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: '#F3F4F6',
-    marginBottom: 16,
-  },
-  image: {
-    width: '100%',
-    height: 180,
-  },
-  fabWrapper: {
-    position: 'absolute',
-    bottom: 12,
-    right: 12,
-  },
-  fabCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-
-  bodyText: {
-    fontSize: 13,
-    lineHeight: 20,
-    color: '#4B5563',
-    fontFamily: FONTS.opensan,
-    marginBottom: 12,
-  },
-
-  reminderText: {
-    fontSize: 11,
-    color: '#9CA3AF',
-    fontFamily: FONTS.opensan,
-    marginTop: 8,
-    marginBottom: 12,
-  },
-
-  tagsRow: {
-    flexDirection: 'row',
-    marginTop: 4,
-  },
-  tag: {
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    marginRight: 10,
-  },
-  tagText: {
-    fontSize: 11,
-    fontFamily: FONTS.opensan,
-  },
-  tagSecondary: {
-    backgroundColor: '#EFEEF0',
-  },
-  tagSecondaryText: {
-    color: '#827D89',
-    fontWeight: '500',
-  },
-  tagPrimary: {
-    backgroundColor: '#EFEEF0',
-  },
-  tagPrimaryText: {
-    color: '#827D89',
-    fontWeight: '600',
-  },
+  metaIconsRow: { flexDirection: 'row', alignItems: 'center' },
+  metaIcon: { marginLeft: 12, alignSelf: 'center' },
+  moreButton: { marginLeft: 12, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: COLORS.blueSolid, justifyContent: 'center', alignItems: 'center', borderRadius: 6 },
+  scroll: { backgroundColor: COLORS.milky },
+  scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
+  imageCard: { borderRadius: 12, overflow: 'hidden', backgroundColor: COLORS.greyBg, marginBottom: 16 },
+  image: { width: '100%', height: 180 },
+  fabWrapper: { position: 'absolute', bottom: -1, right: -1, padding: 12 },
+  globalFab: { position: 'absolute', bottom: 30, right: 20, zIndex: 10 },
+  fabCircle: { width: 50, height: 50, borderRadius: 25, backgroundColor: COLORS.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 6 },
+  bodyText: { fontSize: 15, lineHeight: 24, color: COLORS.textBody, fontFamily: FONTS.opensan, marginBottom: 12 },
+  bodyEdit: { fontSize: 15, lineHeight: 24, color: COLORS.textDarkAlt, fontFamily: FONTS.opensan, marginBottom: 12, backgroundColor: COLORS.inputBg, borderRadius: 8, padding: 12, minHeight: 150 },
+  tagsContainer: { marginTop: 20 },
+  tagsEdit: { backgroundColor: COLORS.greyBg, borderRadius: 8, padding: 12, fontSize: 14, fontFamily: FONTS.opensan },
+  tagsRow: { flexDirection: 'row', flexWrap: 'wrap' },
+  tag: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6, marginRight: 10, marginBottom: 10 },
+  tagText: { fontSize: 11, fontFamily: FONTS.opensan },
+  tagPrimary: { backgroundColor: COLORS.tagBg },
+  tagPrimaryText: { color: COLORS.tagText, fontWeight: '600' },
 });
 
-export default Index;
+export default NoteDetail;

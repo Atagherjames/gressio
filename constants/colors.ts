@@ -19,6 +19,10 @@ const COLORS = {
   blackE5: "#000000E5",
   darkPurple: "#2A2566",
   deepPurple: "#200A86",
+  timetablePurple: "#7544B9",
+  timelineHighlight: "#A0805B",
+  dateActiveCircle: "#BB9863",
+  dateDayText: "#AE8E5D",
   aiBackground: "#110D1D",
   greyDark: "#6B7280",
   backgroundLight: "#F8F9FE",
@@ -61,6 +65,18 @@ const COLORS = {
   whiteOverlayLight: 'rgba(255,255,255,0.18)',
   whiteOverlayMedium: 'rgba(255,255,255,0.38)',
   whiteBorder: 'rgba(255,255,255,0.55)',
+
+  // Notes Semantic Colors
+  purpleDark: '#6A3EA1',
+  greyBg: '#F3F4F6',
+  inputBg: '#F9FAFB',
+  greyBorder: '#D4D4D8',
+  redCancel: '#EF4444',
+  blueSolid: '#2563EB',
+  tagBg: '#EFEEF0',
+  tagText: '#827D89',
+  textBody: '#4B5563',
+  textDarkAlt: '#111827',
 };
 
 export default COLORS;

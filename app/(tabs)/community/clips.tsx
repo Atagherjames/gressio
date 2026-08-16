@@ -66,11 +66,13 @@ const ClipsScreen = () => {
         onEndReached={() => hasNextPage && fetchNextPage()}
         onEndReachedThreshold={0.5}
         ListEmptyComponent={
-          <View style={[styles.clipContainer, styles.center]}>
-            <AppText style={{ color: COLORS.white, fontSize: 16 }}>
-              No clips yet. Be the first!
-            </AppText>
-          </View>
+          isLoading ? null : (
+            <View style={[styles.clipContainer, styles.center]}>
+              <AppText style={{ color: COLORS.white, fontSize: 16 }}>
+                No clips yet. Be the first!
+              </AppText>
+            </View>
+          )
         }
         ListFooterComponent={
           isFetchingNextPage ? (
@@ -89,9 +91,11 @@ const ClipsScreen = () => {
       />
 
       {/* Global CTA button */}
-      <TouchableOpacity style={styles.ctaButton}>
-        <Ionicons name="add" size={32} color={COLORS.black} />
-      </TouchableOpacity>
+      {!commentPostId && (
+        <TouchableOpacity style={styles.ctaButton}>
+          <Ionicons name="add" size={32} color={COLORS.black} />
+        </TouchableOpacity>
+      )}
 
       {/* Comments bottom sheet */}
       {commentPostId && (

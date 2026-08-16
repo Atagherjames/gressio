@@ -13,10 +13,6 @@ export interface Question {
   correctId: string;
 }
 
-/**
- * SecureValue
- * Any value that can be serialised and stored in expo-secure-store.
- */
 export type SecureValue = string | number | boolean | object | null;
 
 export interface ButtonConfig {
@@ -197,5 +193,11 @@ export interface QuizResultsModalProps {
   totalQuizzesThisMonth: number;
   questionsAttempted: number;
   progress: number;
+}
+
+
+export interface ClipCommentsSheetProps {
+  postId: string;
+  onClose: () => void;
 }
 
