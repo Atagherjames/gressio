@@ -9,17 +9,24 @@ import { useCommunities, useJoinCommunity } from '@/hooks/useCommunity';
 import useSideMenu from '@/hooks/useSideMenu';
 import { TopTab } from '@/types/screen';
 import * as Burnt from 'burnt';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import Spinner from 'react-native-loading-spinner-overlay';
-import { useRouter } from 'expo-router';
 
 const TAB_BAR_HEIGHT = 90;
 
 const Index = () => {
   const router = useRouter();
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
   const [activeTab, setActiveTab] = useState<TopTab>('community');
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+
+  useEffect(() => {
+    if (tab === 'trends' || tab === 'community') {
+      setActiveTab(tab as TopTab);
+    }
+  }, [tab]);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -29,27 +36,27 @@ const Index = () => {
   }, [searchQuery]);
 
   const { data: communities = [], isLoading: isCommunitiesLoading, error: communitiesError } = useCommunities(false, debouncedQuery);
-  const { data: channels = [], isLoading: isChannelsLoading, error: channelsError } = useCommunities(true, debouncedQuery);
   const { mutate: joinCommunity, isPending: isJoining } = useJoinCommunity();
 
-  const isLoading = isCommunitiesLoading || isChannelsLoading || isJoining;
-  const isError = communitiesError || channelsError;
+  const isLoading = isCommunitiesLoading || isJoining;
+  const isError = communitiesError;
 
   useEffect(() => {
     if (isError) {
-      const err = (communitiesError as any) || (channelsError as any);
+      const err = communitiesError as any;
       const message = err?.response?.data?.message || err?.message || 'Failed to load communities data';
       Burnt.toast({ title: 'Error', message, preset: 'error', duration: 3 });
     }
   }, [isError]);
 
   const getListData = () => {
-    const list = activeTab === 'channels' ? channels : communities;
+    const list = communities;
     return list.map((c: any) => ({
       id: c.id,
       name: c.name,
       members: c.memberCount,
       avatar: c.avatarUrl ? { uri: c.avatarUrl } : require('@/assets/images/Avatar.png'),
+      coverImage: c.coverImage ? { uri: c.coverImage } : null,
       isJoined: c.isJoined,
     }));
   };
@@ -57,7 +64,6 @@ const Index = () => {
   const {
     isMenuOpen,
     menuAnim,
-
     openMenu,
     closeMenu,
     handleMenuItemPress,
@@ -82,7 +88,7 @@ const Index = () => {
     if (activeTab === 'trends') {
       router.push('/community/create-trend');
     } else {
-      // router.push('/community/create');
+      router.push('/community/create');
     }
   };
 

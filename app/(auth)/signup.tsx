@@ -7,10 +7,13 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useAuth, useGlobalAuthActions } from '@/hooks/ctx';
 import { useRegister } from '@/hooks/useAuth';
+import { signupSchema, SignupSchema } from '@/utils/schemas';
 import * as Burnt from '@/utils/toast';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import {
   Dimensions,
   Modal,
@@ -23,15 +26,11 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 import Svg, { Defs, Rect } from 'react-native-svg';
 import Google from '../../assets/images/icons/google.svg';
-import Icon2 from '../../assets/images/icons/icon2.svg';
 import { ROUTES } from '../../constants/routes';
 
 const { width } = Dimensions.get('window');
 
-export default function SignUp() {
-  const [username, setUsername] = useState('');
-  const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState('');
+export default function Index() {
   const [showPassword, setShowPassword] = useState(false);
   const [legalVisible, setLegalVisible] = useState(false);
 
@@ -39,23 +38,27 @@ export default function SignUp() {
   const { signInWithGoogle, isGoogleLoading } = useGlobalAuthActions();
   const { mutate: register, isPending: isRegisterPending } = useRegister();
 
-  const handleSignup = async () => {
-    if (!username.trim() || !identifier.trim() || !password) {
-      Burnt.toast({
-        title: 'Validation Error',
-        message: 'Please fill in all fields (Username, Email/ID, Password).',
-        preset: 'error',
-        duration: 3,
-      });
-      return;
-    }
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isValid },
+  } = useForm<SignupSchema>({
+    mode: 'onChange',
+    resolver: zodResolver(signupSchema),
+    defaultValues: {
+      username: '',
+      identifier: '',
+      password: '',
+    },
+  });
+
+  const onSubmit = (data: SignupSchema) => {
     if (setAuthError) setAuthError(null);
 
-    // Call backend register mutation (onError is handled centrally inside useRegister hook)
     register({
-      username: username.trim(),
-      identifier: identifier.trim(),
-      password,
+      username: data.username.trim(),
+      identifier: data.identifier.trim(),
+      password: data.password,
     });
   };
 
@@ -83,33 +86,63 @@ export default function SignUp() {
         </View>
 
         <View style={styles.form}>
-          <CustomInput
-            placeholder="USERNAME"
-            value={username}
-            onChangeText={setUsername}
-            icon={<MaterialIcons name="person" size={22} color={COLORS.grey} />}
-          />
-          <CustomInput
-            placeholder="EMAIL/MAT. NO/PHONE NO"
-            value={identifier}
-            onChangeText={setIdentifier}
-          />
-          <CustomInput
-            placeholder="PASSWORD"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry={!showPassword}
-            icon={
-              <MaterialIcons
-                name={showPassword ? 'visibility-off' : 'visibility'}
-                size={22}
-                color={COLORS.grey}
+          <Controller
+            control={control}
+            name="username"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <CustomInput
+                placeholder="USERNAME"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                icon={<MaterialIcons name="person" size={22} color={COLORS.grey} />}
+                error={errors.username?.message}
               />
-            }
-            onIconPress={() => setShowPassword(show => !show)}
+            )}
           />
 
-          <TouchableOpacity style={styles.button} onPress={handleSignup}>
+          <Controller
+            control={control}
+            name="identifier"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <CustomInput
+                placeholder="EMAIL/PHONE NO"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                error={errors.identifier?.message}
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="password"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <CustomInput
+                placeholder="PASSWORD"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                secureTextEntry={!showPassword}
+                error={errors.password?.message}
+                icon={
+                  <MaterialIcons
+                    name={showPassword ? 'visibility-off' : 'visibility'}
+                    size={22}
+                    color={COLORS.grey}
+                  />
+                }
+                onIconPress={() => setShowPassword(show => !show)}
+              />
+            )}
+          />
+
+          <TouchableOpacity 
+            style={[styles.button, !isValid && { opacity: 0.5 }]} 
+            onPress={handleSubmit(onSubmit)}
+            disabled={!isValid}
+          >
             <AppText style={styles.buttonText}>SIGN UP</AppText>
           </TouchableOpacity>
 
@@ -136,13 +169,13 @@ export default function SignUp() {
                 <Google width={36} height={20} />
               </TouchableOpacity>
 
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 style={styles.socialPillRight}
                 activeOpacity={0.8}
                 onPress={() => { }}
               >
                 <Icon2 width={36} height={20} />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </View>
 
             <AppText style={styles.legalText}>
@@ -264,7 +297,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   slogan: {
-    color: '#fff',
+    color: COLORS.white,
     fontSize: 12,
     fontFamily: FONTS.italic,
     marginTop: 8,
@@ -282,7 +315,7 @@ const styles = StyleSheet.create({
   welcome: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#fff',
+    color: COLORS.white,
     marginTop: 10,
     transform: [{ translateY: 15 }],
     fontFamily: FONTS.italic,
@@ -299,7 +332,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   buttonText: {
-    color: '#fff',
+    color: COLORS.white,
     fontWeight: 'bold',
     fontSize: 16,
     fontFamily: FONTS.opensan,
@@ -307,12 +340,12 @@ const styles = StyleSheet.create({
   prompt: {
     textAlign: 'center',
     marginTop: 8,
-    color: '#333',
+    color: COLORS.textDark,
     fontSize: 14,
     fontFamily: FONTS.opensan,
   },
   link: {
-    color: '#E8083E',
+    color: COLORS.red,
     fontWeight: 'bold',
     fontFamily: FONTS.opensan,
   },
@@ -339,11 +372,13 @@ const styles = StyleSheet.create({
   socialPillLeft: {
     width: 57,
     height: 19,
-    backgroundColor: '#BFC3FF',
+    backgroundColor: COLORS.blueLighter,
     borderTopLeftRadius: 8,
     borderBottomLeftRadius: 8,
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
+    // borderTopRightRadius: 0,
+    // borderBottomRightRadius: 0,
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
     opacity: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -351,7 +386,7 @@ const styles = StyleSheet.create({
   socialPillRight: {
     width: 57,
     height: 19,
-    backgroundColor: '#BFC3FF',
+    backgroundColor: COLORS.blueLighter,
     borderTopRightRadius: 8,
     borderBottomRightRadius: 8,
     borderTopLeftRadius: 0,
@@ -364,18 +399,18 @@ const styles = StyleSheet.create({
   legalText: {
     marginTop: 10,
     fontSize: 12,
-    color: '#000',
+    color: COLORS.pureBlack,
     fontFamily: FONTS.italic,
     textAlign: 'center',
   },
   legalLink: {
-    color: '#E8083E',
+    color: COLORS.red,
     fontFamily: FONTS.italic,
   },
 
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: COLORS.modalOverlay,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -401,7 +436,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     fontFamily: FONTS.opensan,
-    color: '#000',
+    color: COLORS.pureBlack,
     marginTop: 8,
     marginBottom: 2,
   },
@@ -411,7 +446,7 @@ const styles = StyleSheet.create({
   },
   modalText: {
     fontSize: 12,
-    color: '#333',
+    color: COLORS.textDark,
     fontFamily: FONTS.opensan,
     lineHeight: 18,
   },
@@ -421,10 +456,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: '#563CF9',
+    backgroundColor: COLORS.blue,
   },
   modalPrimaryText: {
-    color: '#fff',
+    color: COLORS.white,
     fontFamily: FONTS.opensan,
     fontWeight: '700',
     fontSize: 13,

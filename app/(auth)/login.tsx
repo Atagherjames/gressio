@@ -7,10 +7,12 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useAuth, useGlobalAuthActions } from '@/hooks/ctx';
 import { useLogin } from '@/hooks/useAuth';
-import * as Burnt from '@/utils/toast';
+import { loginSchema, LoginSchema } from '@/utils/schemas';
 import { MaterialIcons } from '@expo/vector-icons';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import {
   Dimensions,
   StyleSheet,
@@ -21,34 +23,33 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 import Svg, { Defs, Rect } from 'react-native-svg';
 import Google from '../../assets/images/icons/google.svg';
-import Icon2 from '../../assets/images/icons/icon2.svg';
 import { ROUTES } from "../../constants/routes";
 
 const { width } = Dimensions.get('window');
 
-export default function Login() {
-  const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState('');
+export default function Index() {
   const [showPassword, setShowPassword] = useState(false);
 
   const { setIsLoggedIn, isGoogleLoginInProgress, authError, setAuthError } = useAuth();
   const { signInWithGoogle, isGoogleLoading } = useGlobalAuthActions();
   const { mutate: login, isPending: isLoginPending } = useLogin();
 
-  const handleLogin = async () => {
-    const emailInput = identifier.trim();
-    if (!emailInput || !password) {
-      Burnt.toast({
-        title: 'Validation Error',
-        message: 'Please enter both identifier/email and password.',
-        preset: 'error',
-        duration: 3,
-      });
-      return;
-    }
-    if (setAuthError) setAuthError(null);
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isValid },
+  } = useForm<LoginSchema>({
+    mode: 'onChange',
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      identifier: '',
+      password: '',
+    },
+  });
 
-    login({ identifier: emailInput, password });
+  const onSubmit = (data: LoginSchema) => {
+    if (setAuthError) setAuthError(null);
+    login({ identifier: data.identifier.trim(), password: data.password });
   };
 
   return (
@@ -75,25 +76,42 @@ export default function Login() {
         </View>
 
         <View style={styles.form}>
-          <CustomInput
-            placeholder="EMAIL/MAT.NO/PHONE NO."
-            value={identifier}
-            onChangeText={setIdentifier}
-            icon={<MaterialIcons name="person" size={22} color={COLORS.grey} />}
-          />
-          <CustomInput
-            placeholder="PASSWORD"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry={!showPassword}
-            icon={
-              <MaterialIcons
-                name={showPassword ? 'visibility-off' : 'visibility'}
-                size={22}
-                color={COLORS.grey}
+          <Controller
+            control={control}
+            name="identifier"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <CustomInput
+                placeholder="EMAIL/PHONE NO."
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                icon={<MaterialIcons name="person" size={22} color={COLORS.grey} />}
+                error={errors.identifier?.message}
               />
-            }
-            onIconPress={() => setShowPassword(show => !show)}
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="password"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <CustomInput
+                placeholder="PASSWORD"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                secureTextEntry={!showPassword}
+                error={errors.password?.message}
+                icon={
+                  <MaterialIcons
+                    name={showPassword ? 'visibility-off' : 'visibility'}
+                    size={22}
+                    color={COLORS.grey}
+                  />
+                }
+                onIconPress={() => setShowPassword(show => !show)}
+              />
+            )}
           />
 
           {/* Forgot password */}
@@ -104,7 +122,11 @@ export default function Login() {
             <AppText style={styles.forgotPassword}>Forgot Password?</AppText>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.button} onPress={handleLogin}>
+          <TouchableOpacity
+            style={[styles.button, !isValid && { opacity: 0.5 }]}
+            onPress={handleSubmit(onSubmit)}
+            disabled={!isValid}
+          >
             <AppText style={styles.buttonText}>LOGIN</AppText>
           </TouchableOpacity>
 
@@ -121,9 +143,8 @@ export default function Login() {
           <View style={styles.separator} />
 
           <View style={styles.socialContainer}>
-            <AppText style={styles.orText}>or sign up using</AppText>
+            <AppText style={styles.orText}>or sign in using</AppText>
             <View style={styles.socialIcons}>
-              {/* LEFT button: outer left rounded, inner (right) flat */}
               <TouchableOpacity
                 style={styles.socialPillLeft}
                 activeOpacity={0.8}
@@ -133,7 +154,7 @@ export default function Login() {
               </TouchableOpacity>
 
               {/* RIGHT button: inner (left) flat, outer right rounded */}
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 style={styles.socialPillRight}
                 activeOpacity={0.8}
                 onPress={() => {
@@ -141,7 +162,7 @@ export default function Login() {
                 }}
               >
                 <Icon2 width={36} height={20} />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </View>
           </View>
         </View>
@@ -151,7 +172,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#EEF0FF' },
+  container: { flex: 1, backgroundColor: COLORS.milky },
   header: {
     paddingTop: 60,
     paddingBottom: 80,
@@ -161,7 +182,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   slogan: {
-    color: '#fff',
+    color: COLORS.white,
     fontSize: 12,
     fontFamily: FONTS.italic,
     marginTop: 8,
@@ -169,7 +190,7 @@ const styles = StyleSheet.create({
   welcome: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#fff',
+    color: COLORS.white,
     marginTop: 10,
     fontFamily: FONTS.opensan,
   },
@@ -185,7 +206,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     marginBottom: 14,
     alignSelf: 'flex-start',
-    color: '#E8083E',
+    color: COLORS.red,
     fontFamily: FONTS.italic,
     fontSize: 13,
     fontWeight: '600',
@@ -199,7 +220,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   buttonText: {
-    color: '#fff',
+    color: COLORS.white,
     fontWeight: 'bold',
     fontSize: 16,
     fontFamily: FONTS.opensan,
@@ -207,18 +228,18 @@ const styles = StyleSheet.create({
   prompt: {
     textAlign: 'center',
     marginTop: 8,
-    color: '#333',
+    color: COLORS.textDark,
     fontSize: 14,
     fontFamily: FONTS.opensan,
   },
   link: {
-    color: '#E8083E',
+    color: COLORS.red,
     fontWeight: 'bold',
     fontFamily: FONTS.opensan,
   },
   separator: {
     borderBottomWidth: 5,
-    borderColor: '#000000',
+    borderColor: COLORS.pureBlack,
     marginVertical: 12,
     marginHorizontal: 10,
   },
@@ -235,29 +256,28 @@ const styles = StyleSheet.create({
     gap: 2,
   },
 
-  // LEFT button (Google): rounded only on the outside (left)
   socialPillLeft: {
     width: 57,
     height: 19,
-    backgroundColor: '#BFC3FF',
+    backgroundColor: COLORS.blueLighter,
     borderTopLeftRadius: 8,
     borderBottomLeftRadius: 8,
-    borderTopRightRadius: 0,     // inner side flat
-    borderBottomRightRadius: 0,  // inner side flat
+    // borderTopRightRadius: 0,    
+    // borderBottomRightRadius: 0, 
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
     opacity: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-
-  // RIGHT button (Sheer ID): rounded only on the outside (right)
   socialPillRight: {
     width: 57,
     height: 19,
-    backgroundColor: '#BFC3FF',
+    backgroundColor: COLORS.blueLighter,
     borderTopRightRadius: 8,
     borderBottomRightRadius: 8,
-    borderTopLeftRadius: 0,      // inner side flat
-    borderBottomLeftRadius: 0,   // inner side flat
+    borderTopLeftRadius: 0,
+    borderBottomLeftRadius: 0,
     opacity: 1,
     alignItems: 'center',
     justifyContent: 'center',

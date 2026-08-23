@@ -1,3 +1,4 @@
+import { UserRole } from '@/store/auth';
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
@@ -32,13 +33,14 @@ export interface OnboardingPageProps {
   description: string;
 }
 
-export type TopTab = 'trends' | 'channels' | 'community';
+export type TopTab = 'trends' | 'community';
 
 export interface Community {
   id: string;
   name: string;
   members: number;
   avatar: any;
+  coverImage?: any;
   isJoined?: boolean;
 }
 
@@ -57,6 +59,23 @@ export interface CommunityListProps {
   searchQuery?: string;
   onSearchChange?: (text: string) => void;
 }
+
+export interface TrendPostCardProps {
+  id: string;
+  authorId?: string;
+  name: string;
+  username: string;
+  profileImg: any;
+  text: string;
+  mediaUrls?: string[];
+  likeCount: number;
+  commentCount: number;
+  shareCount?: number;
+  isLiked?: boolean;
+  disableNavigation?: boolean;
+  communityId?: string;
+}
+
 export interface ScreenWrapperProps {
   children?: ReactNode;
   statusBarStyle?: 'light' | 'dark' | 'auto';
@@ -87,6 +106,8 @@ export interface CustomInputProps {
   maxLength?: number;
   multiline?: boolean;
   editable?: boolean;
+  error?: string;
+  onBlur?: () => void;
 }
 
 export interface AppHeaderProps {
@@ -184,7 +205,6 @@ export interface NoteType {
   screen?: string;
 }
 
-
 export interface QuizResultsModalProps {
   visible: boolean;
   onClose: () => void;
@@ -195,9 +215,13 @@ export interface QuizResultsModalProps {
   progress: number;
 }
 
-
 export interface ClipCommentsSheetProps {
   postId: string;
   onClose: () => void;
 }
 
+export interface AuthContextType {
+  signInWithGoogle: (accountType?: UserRole) => Promise<void>;
+  signOut: () => Promise<void>;
+  isGoogleLoading: boolean;
+}

@@ -4,24 +4,42 @@ import ScreenWrapper from '@/components/ScreenWrapper';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { useAuth } from '@/hooks/ctx';
-import { useAddComment, usePost, usePostComments } from '@/hooks/usePost';
+import { useFileUpload } from '@/hooks/useFileUpload';
+import { useAddComment, useDeleteComment, usePost, usePostComments } from '@/hooks/usePost';
 import { TopTab } from '@/types/screen';
 import * as Burnt from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 
 const PostDetailScreen = () => {
-  const { id } = useLocalSearchParams();
+  const { id, communityId } = useLocalSearchParams();
   const router = useRouter();
   const { user } = useAuth();
   const [commentText, setCommentText] = useState('');
-  const [activeTab, setActiveTab] = useState<TopTab>('trends');
+  const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+  
+  const { pickImage, uploadFile, isUploading } = useFileUpload({ showSuccessToast: false });
 
-  const { data: post, isLoading: postLoading } = usePost(id as string);
+  const { data: post, isLoading: postLoading, error: postError } = usePost(id as string);
+  
+  React.useEffect(() => {
+    console.log("=== POST DEBUG ===");
+    console.log("Post ID:", id);
+    console.log("Post data:", JSON.stringify(post, null, 2));
+    if (postError) console.log("Post Error:", postError);
+  }, [post, postError, id]);
+  const [activeTab, setActiveTab] = useState<TopTab>(communityId ? 'community' : 'trends');
+  
+  React.useEffect(() => {
+    if (post?.communityId || communityId) {
+      setActiveTab('community');
+    }
+  }, [post?.communityId, communityId]);
+
   const {
     data: commentsPages,
     isLoading: commentsLoading,
@@ -29,14 +47,38 @@ const PostDetailScreen = () => {
     hasNextPage,
     isFetchingNextPage
   } = usePostComments(id as string);
-  const comments = commentsPages?.pages?.flatMap(p => p.data || []) || [];
+  const comments = commentsPages?.pages?.flatMap((p: any) => p?.data || p || []) || [];
   const addCommentMutation = useAddComment();
+  const deleteCommentMutation = useDeleteComment();
 
   const handleSend = () => {
-    if (!commentText.trim()) return;
-    addCommentMutation.mutate({ postId: id as string, content: commentText }, {
-      onSuccess: () => setCommentText('')
+    if (!commentText.trim() && !selectedImageUrl) return;
+    addCommentMutation.mutate({ postId: id as string, content: commentText, mediaUrl: selectedImageUrl || undefined }, {
+      onSuccess: () => {
+        setCommentText('');
+        setSelectedImageUrl(null);
+      }
     });
+  };
+
+  const handleCommentDelete = (commentId: string) => {
+    Alert.alert('Delete Comment', 'Are you sure you want to delete this comment?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          deleteCommentMutation.mutate({ postId: id as string, commentId });
+        },
+      },
+    ]);
+  };
+
+  const handlePickImage = async () => {
+    const file = await pickImage([4, 3], false);
+    if (!file) return;
+    const url = await uploadFile(file.fileUri, file.fileName, file.fileExt, file.mimeType);
+    if (url) setSelectedImageUrl(url);
   };
 
   React.useEffect(() => {
@@ -56,9 +98,8 @@ const PostDetailScreen = () => {
     <ScreenWrapper bg={COLORS.milky}>
 
       <CommunityNavbar
-        activeTab={activeTab}
-        setActiveTab={handleTabChange}
-        onOpenMenu={() => router.back()}
+        isNested={true}
+        title="Post"
       />
       {postLoading ? (
         <Spinner visible={true} color={COLORS.primary} />
@@ -87,8 +128,12 @@ const PostDetailScreen = () => {
           >
             <TrendPostCard
               id={post.id}
-              username={post.author?.username || 'User'}
-              handle={post.author?.university || 'User'}
+              name={
+              post.author
+                ? `${post.author.firstName ?? ''} ${post.author.lastName ?? ''}`.trim() || post.author.username
+                : 'User'
+            }
+              username={post.author?.username || 'user'}
               profileImg={post.author?.profileImage ? { uri: post.author.profileImage } : require('@/assets/images/Avatar.png')}
               text={post.description || post.title}
               mediaUrls={post.mediaUrls || []}
@@ -117,9 +162,16 @@ const PostDetailScreen = () => {
                             <AppText style={styles.commentHandle}>@{comment.author?.university || 'User'}</AppText>
                           </View>
                         </View>
-                        <Ionicons name="ellipsis-horizontal" size={16} color={COLORS.greyDark} />
+                        {user?.id === comment.author?.id && (
+                          <TouchableOpacity onPress={() => handleCommentDelete(comment.id || comment._id)}>
+                            <Ionicons name="ellipsis-horizontal" size={16} color={COLORS.greyDark} />
+                          </TouchableOpacity>
+                        )}
                       </View>
                       <AppText style={styles.commentText}>{comment.content}</AppText>
+                      {comment.mediaUrl ? (
+                        <Image source={{ uri: comment.mediaUrl }} style={styles.commentImage} resizeMode="cover" />
+                      ) : null}
                     </View>
                   </View>
                 ))
@@ -130,27 +182,43 @@ const PostDetailScreen = () => {
               )}
 
               {/* Add comment input bubble */}
-              <View style={[styles.commentRow, { marginBottom: 0, alignItems: 'center' }]}>
+              <View style={[styles.commentRow, { marginBottom: 0, alignItems: 'flex-start' }]}>
                 <View style={styles.endCircle} />
-                <View style={[styles.commentDot, { marginTop: 0, width: 20 }]} />
-                <View style={styles.commentInputBubble}>
-                  <Image source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')} style={styles.commentAvatar} />
-                  <TextInput
-                    style={styles.textInput}
-                    placeholder="Add your comment"
-                    placeholderTextColor={COLORS.greyDark}
-                    value={commentText}
-                    onChangeText={setCommentText}
-                    onSubmitEditing={handleSend}
-                    returnKeyType="send"
-                  />
-                  <TouchableOpacity onPress={handleSend}>
-                    {commentText.trim().length > 0 ? (
-                      <Ionicons name="send" size={20} color={COLORS.primary} />
+                <View style={[styles.commentDot, { marginTop: 14, width: 20 }]} />
+                <View style={[styles.commentInputBubble, selectedImageUrl ? { flexDirection: 'column', alignItems: 'stretch' } : {}]}>
+                  {selectedImageUrl && (
+                    <View style={styles.previewImageContainer}>
+                      <Image source={{ uri: selectedImageUrl }} style={styles.previewImage} />
+                      <TouchableOpacity style={styles.removeImageBtn} onPress={() => setSelectedImageUrl(null)}>
+                        <Ionicons name="close-circle" size={24} color={COLORS.red} />
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Image source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')} style={styles.commentAvatar} />
+                    <TextInput
+                      style={styles.textInput}
+                      placeholder="Add your comment"
+                      placeholderTextColor={COLORS.greyDark}
+                      value={commentText}
+                      onChangeText={setCommentText}
+                      onSubmitEditing={handleSend}
+                      returnKeyType="send"
+                    />
+                    {isUploading ? (
+                      <ActivityIndicator size="small" color={COLORS.primary} style={{ marginLeft: 8 }} />
                     ) : (
-                      <Ionicons name="ellipsis-horizontal" size={16} color={COLORS.greyDark} />
+                      (commentText.trim().length > 0 || selectedImageUrl) ? (
+                        <TouchableOpacity onPress={handleSend}>
+                          <Ionicons name="send" size={20} color={COLORS.primary} />
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity onPress={handlePickImage}>
+                          <Ionicons name="ellipsis-horizontal" size={16} color={COLORS.greyDark} />
+                        </TouchableOpacity>
+                      )
                     )}
-                  </TouchableOpacity>
+                  </View>
                 </View>
               </View>
             </View>
@@ -277,6 +345,31 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     borderWidth: 2,
     borderColor: COLORS.primary,
+  },
+  commentImage: {
+    width: '100%',
+    height: 150,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  previewImageContainer: {
+    width: '100%',
+    height: 120,
+    borderRadius: 8,
+    marginBottom: 8,
+    position: 'relative',
+  },
+  previewImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 8,
+  },
+  removeImageBtn: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    backgroundColor: '#fff',
+    borderRadius: 12,
   },
 });
 

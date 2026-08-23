@@ -1,11 +1,20 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getCommunities, getCommunityTrends, joinCommunity } from '../api/routes/community';
+import { getCommunities, getCommunityTrends, joinCommunity, createCommunityRequest, getCommunityRequest } from '../api/routes/community';
+
+export const useCommunityDetails = (id: string) => {
+  return useQuery({
+    queryKey: ['community', id],
+    queryFn: () => getCommunityRequest(id),
+    enabled: !!id,
+  });
+};
 
 export interface CommunityData {
   id: string;
   name: string;
   description?: string;
   avatarUrl?: string;
+  coverImage?: string;
   isChannel: boolean;
   memberCount: number;
 }
@@ -37,6 +46,20 @@ export const useJoinCommunity = () => {
       return await joinCommunity(communityId);
     },
     onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['communities'] });
+      queryClient.invalidateQueries({ queryKey: ['community', variables] });
+    },
+  });
+};
+
+export const useCreateCommunity = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: { name: string; description?: string; avatarUrl?: string; coverImage?: string; isChannel?: boolean }) => {
+      return await createCommunityRequest(payload);
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['communities'] });
     },
   });

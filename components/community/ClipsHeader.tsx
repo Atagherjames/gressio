@@ -21,20 +21,26 @@ const ClipsHeader = () => {
         <Rect width="100%" height="100%" fill="url(#headerGrad)" opacity={0.9} />
       </Svg>
 
-      <TouchableOpacity style={[styles.topTab, styles.topTabActive]}>
+      <TouchableOpacity 
+        style={[styles.topTab, styles.topTabActive]} 
+        onPress={() => router.push('/(tabs)')}
+      >
         <AppText style={styles.topTabTextActive}>For you</AppText>
         <Ionicons name="home" size={14} color={COLORS.black} style={styles.tabIcon} />
       </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.topTab, styles.topTabInactive]}>
+      <TouchableOpacity 
+        style={[styles.topTab, styles.topTabInactive]}
+        onPress={() => router.push('/(tabs)/notification?tab=message')}
+      >
         <AppText style={styles.topTabTextInactive}>Inbox</AppText>
         <Ionicons name="bookmark" size={14} color={COLORS.black} style={styles.tabIcon} />
       </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.topTab, styles.topTabInactive]}>
+      {/* <TouchableOpacity style={[styles.topTab, styles.topTabInactive]}>
         <AppText style={styles.topTabTextInactive}>Explore</AppText>
         <Ionicons name="grid" size={14} color={COLORS.black} style={styles.tabIcon} />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
       <TouchableOpacity
         style={styles.createBtn}

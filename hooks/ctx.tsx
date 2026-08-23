@@ -1,13 +1,13 @@
 import apiClient from '@/api/interceptor';
 import { getCurrentUserRequest } from '@/api/routes/auth';
 import { Splash } from '@/app/splash';
-import InternetModal from '@/components/ui/InternetModal';
 import { LAST_ACTIVITY_KEY, ONBOARDING_KEY } from '@/constants/url';
 import { useSocket } from '@/hooks/useSocket';
 import { useAuthStore, UserRole } from '@/store/auth';
 import { useMarketplaceStore } from '@/store/marketplaceStore';
-import NetInfo, { NetInfoState } from '@react-native-community/netinfo';
+import { AuthContextType } from '@/types/screen';
 import * as Burnt from '@/utils/toast';
+import NetInfo, { NetInfoState } from '@react-native-community/netinfo';
 import { useFonts } from 'expo-font';
 import { router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,8 +17,6 @@ import { INACTIVITY_TIMEOUT } from '../constants/data';
 import { getSecureItem, saveSecureItem } from './function';
 import { useGoogleLogin } from './useAuth';
 import { useGoogleAuth } from './useGoogleAuth';
-
-// ─── useAuth (public hook used by screens) ────────────────────────────────
 
 export function useAuth() {
   const {
@@ -58,12 +56,6 @@ export function useAuth() {
 
 // ─── AuthContext (global actions: signInWithGoogle, signOut) ───────────────
 
-interface AuthContextType {
-  signInWithGoogle: (accountType?: UserRole) => Promise<void>;
-  signOut: () => Promise<void>;
-  isGoogleLoading: boolean;
-}
-
 const AuthContext = React.createContext<AuthContextType | undefined>(undefined);
 
 export const useGlobalAuthActions = () => {
@@ -72,15 +64,8 @@ export const useGlobalAuthActions = () => {
   return context;
 };
 
-// ─── SocketBridge (mounts socket after auth is loaded) ────────────────────
-
-/**
- * Mounts the socket connection inside the provider tree so it has
- * access to the Zustand store's token. Keeps the socket alive for the
- * entire authenticated session — disconnects automatically on logout.
- */
 function SocketBridge() {
-  useSocket(); // Purely a side-effect hook — no UI
+  useSocket();
   return null;
 }
 
@@ -179,7 +164,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (googleAuthError && googleAuthError !== 'Cancelled') {
-      console.error('[AuthContext] Native Google sign-in failed:', googleAuthError);
       useAuthStore.getState().setAuthError(`Google Sign-In Error: ${googleAuthError}`);
       Burnt.toast({ title: 'Google Sign-In Error', message: googleAuthError, preset: 'error', duration: 3 });
       setIsGoogleLoginInProgress(false);
@@ -311,7 +295,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const interceptor = apiClient.interceptors.response.use(
       (response) => response,
       async (error) => {
-        if (error.response?.status === 401) {
+        const originalRequestUrl = error.config?.url || '';
+        const isAuthRoute = originalRequestUrl.includes('/auth/login') || originalRequestUrl.includes('/auth/register');
+
+        if (error.response?.status === 401 && !isAuthRoute) {
           Burnt.toast({
             title: 'Session Expired',
             message: 'Your session has ended, please login.',
@@ -352,10 +339,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       >
         {children}
       </View>
-      <InternetModal
-        isVisible={!isConnected}
-        handleRetry={handleRetry}
-      />
     </AuthContext.Provider>
   );
 };

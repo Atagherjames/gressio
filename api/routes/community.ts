@@ -12,7 +12,17 @@ export const getCommunityTrends = async () => {
   return data;
 };
 
+export const getCommunityRequest = async (id: string) => {
+  const { data } = await apiClient.get(`/community/${id}`);
+  return data;
+};
+
 export const joinCommunity = async (communityId: string) => {
   const { data } = await apiClient.post(`/community/${communityId}/join`);
+  return data;
+};
+
+export const createCommunityRequest = async (payload: { name: string; description?: string; avatarUrl?: string; coverImage?: string; isChannel?: boolean }) => {
+  const { data } = await apiClient.post('/community', payload);
   return data;
 };

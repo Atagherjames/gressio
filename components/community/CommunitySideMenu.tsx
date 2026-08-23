@@ -1,9 +1,10 @@
-// components/community/CommunitySideMenu.tsx
-import ChatBubble from "@/assets/images/icons/chatbubble.svg";
+import Chat from "@/assets/images/icons/chatbubble.svg";
 import Home from "@/assets/images/icons/home.svg";
-import Profilesetting from "@/assets/images/icons/prosetting.svg";
+import Profile from "@/assets/images/icons/profile.svg";
 import Setting from "@/assets/images/icons/setting.svg";
 import Story from "@/assets/images/icons/story.svg";
+import AppText from '@/components/ui/AppText';
+import SharedGradient from '@/components/ui/SharedGradient';
 import { FONTS } from "@/constants/font";
 import React from "react";
 import {
@@ -13,7 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import AppText from '@/components/ui/AppText';
+import Svg, { Defs, Rect } from 'react-native-svg';
 
 const { width } = Dimensions.get("window");
 const MENU_WIDTH = width * 0.7;
@@ -26,12 +27,11 @@ type Props = {
 };
 
 const MENU_ITEMS = [
-  { label: "Home", route: "/community", Icon: Home },
-  { label: "Discover", route: "/community/discover", Icon: Profilesetting },
+  { label: "Discover", route: "/(tabs)", Icon: Home },
   { label: "Story", route: "/community/story", Icon: Story },
-  { label: "Profile", route: "/community/profile", Icon: Setting },
-  { label: "Chats", route: "/community/chats", Icon: ChatBubble },
-  { label: "Settings", route: "/community/settings", Icon: Setting },
+  { label: "Profile", route: "/(tabs)/profile", Icon: Profile },
+  { label: "Chats", route: "/community/chats", Icon: Chat },
+  { label: "Settings", route: "/(tabs)/space/settings", Icon: Setting },
 ];
 
 const CommunitySideMenu: React.FC<Props> = ({
@@ -51,6 +51,15 @@ const CommunitySideMenu: React.FC<Props> = ({
       )}
 
       <Animated.View style={[styles.sideMenu, { left: menuAnim }]}>
+        <View style={StyleSheet.absoluteFill}>
+          <Svg width="100%" height="100%" preserveAspectRatio="none">
+            <Defs>
+              <SharedGradient id="sideMenuGrad" />
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#sideMenuGrad)" />
+          </Svg>
+        </View>
+
         <View style={styles.sideMenuHeader} />
 
         <View style={styles.itemsContainer}>
@@ -60,10 +69,11 @@ const CommunitySideMenu: React.FC<Props> = ({
               <TouchableOpacity
                 key={item.route}
                 style={styles.sideMenuItem}
+                activeOpacity={0.8}
                 onPress={() => onNavigate(item.route)}
               >
                 <AppText style={styles.sideMenuText}>{item.label}</AppText>
-                <Icon width={20} height={20} />
+                <Icon width={24} height={24} fill="#000" />
               </TouchableOpacity>
             );
           })}
@@ -91,27 +101,34 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: MENU_WIDTH,
-    backgroundColor: "#C7C5FF",
+    backgroundColor: "#111827",
+    overflow: "hidden",
   },
   sideMenuHeader: {
     height: 80,
   },
   itemsContainer: {
+    paddingHorizontal: H_PADDING,
     paddingTop: 8,
   },
   sideMenuItem: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: H_PADDING, 
-    height: 48,
-    borderRadius: 0,             
-    backgroundColor: "#00000066",
-    marginBottom: 8,              
+    paddingHorizontal: 20,
+    height: 52,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    marginBottom: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   sideMenuText: {
-    fontSize: 14,
-    color: "#312E3F",
+    fontSize: 16,
+    color: "#000000",
     fontFamily: FONTS.opensan,
   },
   sideMenuFooter: {

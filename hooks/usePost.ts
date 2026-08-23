@@ -2,6 +2,8 @@ import * as Burnt from '@/utils/toast';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addPostCommentRequest,
+  deletePostCommentRequest,
+  deletePostRequest,
   createPostRequest,
   getClipsFeedRequest,
   getPostCommentsRequest,
@@ -10,9 +12,23 @@ import {
   getUserFeedRequest,
   likePostRequest,
   savePostRequest,
+  getCommunityPostsRequest,
 } from '../api/routes/posts';
 
 const PAGE_SIZE = 10;
+
+// ─── Community posts (infinite) ───────────────────────────────────────────────
+
+export const useCommunityPosts = (communityId: string) => {
+  return useInfiniteQuery({
+    queryKey: ['communityPosts', communityId],
+    queryFn: ({ pageParam = 1 }) => getCommunityPostsRequest(communityId, pageParam as number),
+    getNextPageParam: (lastPage: any) =>
+      lastPage?.meta?.hasNextPage ? lastPage.meta.page + 1 : undefined,
+    initialPageParam: 1,
+    enabled: !!communityId,
+  });
+};
 
 // ─── Trends feed (infinite) ───────────────────────────────────────────────────
 
@@ -21,7 +37,7 @@ export const useTrendsFeed = () => {
     queryKey: ['trendsFeed'],
     queryFn: ({ pageParam = 1 }) => getTrendsFeedRequest(pageParam as number),
     getNextPageParam: (lastPage: any, allPages) =>
-      lastPage?.data?.length === PAGE_SIZE ? allPages.length + 1 : undefined,
+      lastPage?.length === PAGE_SIZE ? allPages.length + 1 : undefined,
     initialPageParam: 1,
   });
 };
@@ -33,7 +49,7 @@ export const useClipsFeed = () => {
     queryKey: ['clipsFeed'],
     queryFn: ({ pageParam = 1 }) => getClipsFeedRequest(pageParam as number),
     getNextPageParam: (lastPage: any, allPages) =>
-      lastPage?.data?.length === PAGE_SIZE ? allPages.length + 1 : undefined,
+      lastPage?.length === PAGE_SIZE ? allPages.length + 1 : undefined,
     initialPageParam: 1,
   });
 };
@@ -45,8 +61,8 @@ export const useUserFeed = (username: string, tab: string = 'ALL') => {
     queryKey: ['userFeed', username, tab],
     queryFn: ({ pageParam = 1 }) =>
       getUserFeedRequest(username, tab, pageParam as number),
-    getNextPageParam: (lastPage: any, allPages) =>
-      lastPage?.data?.length === PAGE_SIZE ? allPages.length + 1 : undefined,
+    getNextPageParam: (lastPage: any) =>
+      lastPage?.meta?.hasNextPage ? lastPage.meta.page + 1 : undefined,
     initialPageParam: 1,
     enabled: !!username,
   });
@@ -70,7 +86,7 @@ export const usePostComments = (postId: string) => {
     queryFn: ({ pageParam = 1 }) =>
       getPostCommentsRequest(postId, pageParam as number),
     getNextPageParam: (lastPage: any, allPages) =>
-      lastPage?.data?.length === PAGE_SIZE ? allPages.length + 1 : undefined,
+      lastPage?.length === PAGE_SIZE ? allPages.length + 1 : undefined,
     initialPageParam: 1,
     enabled: !!postId,
   });
@@ -81,17 +97,39 @@ export const usePostComments = (postId: string) => {
 export const useAddComment = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ postId, content }: { postId: string; content: string }) =>
-      addPostCommentRequest(postId, content),
+    mutationFn: ({ postId, content, mediaUrl }: { postId: string; content: string; mediaUrl?: string }) =>
+      addPostCommentRequest(postId, content, mediaUrl),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['post', variables.postId, 'comments'] });
       queryClient.invalidateQueries({ queryKey: ['post', variables.postId] });
       queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
       queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
       queryClient.invalidateQueries({ queryKey: ['userFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
     },
     onError: (error: any) => {
       Burnt.toast({ title: 'Error', message: error?.message || 'Failed to add comment', preset: 'error', duration: 3 });
+    },
+  });
+};
+
+// ─── Delete comment ───────────────────────────────────────────────────────────
+
+export const useDeleteComment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ postId, commentId }: { postId: string; commentId: string }) =>
+      deletePostCommentRequest(postId, commentId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['post', variables.postId, 'comments'] });
+      queryClient.invalidateQueries({ queryKey: ['post', variables.postId] });
+      queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['userFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
+    },
+    onError: (error: any) => {
+      Burnt.toast({ title: 'Error', message: error?.message || 'Failed to delete comment', preset: 'error', duration: 3 });
     },
   });
 };
@@ -108,14 +146,35 @@ export const useCreatePost = () => {
       mediaUrl?: string;
       thumbnailUrl?: string;
       mediaUrls?: string[];
+      communityId?: string;
     }) => createPostRequest(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
       queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
       queryClient.invalidateQueries({ queryKey: ['userFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
     },
     onError: (error: any) => {
       Burnt.toast({ title: 'Error', message: error?.message || 'Failed to create post', preset: 'error', duration: 3 });
+    },
+  });
+};
+
+// ─── Delete post ──────────────────────────────────────────────────────────────
+
+export const useDeletePost = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (postId: string) => deletePostRequest(postId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['userFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
+      Burnt.toast({ title: 'Success', message: 'Post deleted successfully', preset: 'done', duration: 2 });
+    },
+    onError: (error: any) => {
+      Burnt.toast({ title: 'Error', message: error?.message || 'Failed to delete post', preset: 'error', duration: 3 });
     },
   });
 };
@@ -131,6 +190,7 @@ export const useLikePost = () => {
       queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
       queryClient.invalidateQueries({ queryKey: ['userFeed'] });
       queryClient.invalidateQueries({ queryKey: ['post', postId] });
+      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
     },
     onError: (error: any) => {
       Burnt.toast({ title: 'Error', message: error?.message || 'Failed', preset: 'error', duration: 3 });
@@ -147,6 +207,7 @@ export const useSavePost = () => {
     onSuccess: (_, postId) => {
       queryClient.invalidateQueries({ queryKey: ['userFeed'] });
       queryClient.invalidateQueries({ queryKey: ['post', postId] });
+      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
     },
     onError: (error: any) => {
       Burnt.toast({ title: 'Error', message: error?.message || 'Failed', preset: 'error', duration: 3 });

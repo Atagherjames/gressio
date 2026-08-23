@@ -1,24 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { View, Image, TouchableOpacity, StyleSheet, Share } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
+import { useDeletePost, useLikePost } from '@/hooks/usePost';
+import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useLikePost } from '@/hooks/usePost';
+import React, { useEffect, useState } from 'react';
+import { Alert, Image, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-export interface TrendPostCardProps {
-  id: string;
-  username: string;
-  handle: string;
-  profileImg: any;
-  text: string;
-  mediaUrls?: string[];
-  likeCount: number;
-  commentCount: number;
-  shareCount?: number;
-  isLiked?: boolean;
-  disableNavigation?: boolean;
-}
+import { TrendPostCardProps } from '@/types/screen';
 
 // ─── Image Grid ───────────────────────────────────────────────────────────────
 
@@ -72,8 +61,9 @@ const ImageGrid: React.FC<{ images: string[] }> = ({ images }) => {
 
 const TrendPostCard: React.FC<TrendPostCardProps> = ({
   id,
+  authorId,
+  name,
   username,
-  handle,
   profileImg,
   text,
   mediaUrls = [],
@@ -82,9 +72,12 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
   shareCount = 0,
   isLiked = false,
   disableNavigation = false,
+  communityId,
 }) => {
   const router = useRouter();
+  const { user } = useAuthStore();
   const { mutate: likePost } = useLikePost();
+  const deletePostMutation = useDeletePost();
   const [liked, setLiked] = useState(isLiked);
   const [localLikeCount, setLocalLikeCount] = useState(likeCount);
 
@@ -110,6 +103,17 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
     }
   };
 
+  const handleDelete = () => {
+    Alert.alert('Delete Post', 'Are you sure you want to delete this post?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => deletePostMutation.mutate(id),
+      },
+    ]);
+  };
+
   return (
     <View style={styles.cardContainer}>
       {/* Header */}
@@ -117,21 +121,23 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
         <View style={styles.userInfo}>
           <Image source={typeof profileImg === 'string' ? { uri: profileImg } : profileImg} style={styles.avatar} />
           <View>
-            <AppText style={styles.username}>{username}</AppText>
+            <AppText style={styles.name}>{name}</AppText>
             <View style={styles.handleRow}>
-              <AppText style={styles.handle}>@{handle}</AppText>
-              <Ionicons name="gift-outline" size={14} color={COLORS.greyDark} style={{ marginLeft: 4 }} />
+              <AppText style={styles.username}>@{username}</AppText>
+              {/* <Ionicons name="gift-outline" size={14} color={COLORS.greyDark} style={{ marginLeft: 4 }} /> */}
             </View>
           </View>
         </View>
-        <TouchableOpacity>
-          <Ionicons name="ellipsis-vertical" size={20} color={COLORS.primary} />
-        </TouchableOpacity>
+        {user?.id === authorId && (
+          <TouchableOpacity onPress={handleDelete}>
+            <Ionicons name="ellipsis-vertical" size={20} color={COLORS.primary} />
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Content */}
-      <TouchableOpacity 
-        onPress={() => !disableNavigation && router.push(`/community/post/${id}` as any)} 
+      <TouchableOpacity
+        onPress={() => !disableNavigation && router.push(`/(tabs)/community/post/${id}${communityId ? `?communityId=${communityId}` : ''}` as any)}
         activeOpacity={disableNavigation ? 1 : 0.8}
       >
         <AppText style={styles.postText}>{text}</AppText>
@@ -146,14 +152,14 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
           <Ionicons
             name={liked ? 'heart' : 'heart-outline'}
             size={18}
-            color={liked ? '#e2295b' : COLORS.white}
+            color={liked ? COLORS.red : COLORS.white}
           />
           <AppText style={styles.actionText}>{localLikeCount > 0 ? localLikeCount : 'Like'}</AppText>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.actionBtn}
-          onPress={() => !disableNavigation && router.push(`/community/post/${id}` as any)}
+          onPress={() => !disableNavigation && router.push(`/(tabs)/community/post/${id}${communityId ? `?communityId=${communityId}` : ''}` as any)}
           activeOpacity={disableNavigation ? 1 : 0.2}
         >
           <Ionicons name="chatbubble-ellipses" size={18} color={COLORS.white} />
@@ -192,7 +198,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginRight: 12,
   },
-  username: {
+  name: {
     fontFamily: 'Inter-Bold',
     fontSize: 14,
     color: COLORS.primary,
@@ -201,7 +207,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  handle: {
+  username: {
     fontSize: 12,
     color: COLORS.greyDark,
   },
@@ -209,7 +215,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.primary,
     lineHeight: 20,
-    paddingHorizontal: 16,
+    paddingLeft: 68,
+    paddingRight: 16,
     paddingBottom: 12,
   },
   imageContainer: {

@@ -4,6 +4,7 @@ import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
@@ -12,51 +13,64 @@ import { TopTab } from '@/types/screen';
 import { useUnreadMessagesCount } from '@/hooks/useMessages';
 
 type Props = {
-  activeTab: TopTab;
-  setActiveTab: (tab: TopTab) => void;
-  onOpenMenu: () => void;
+  activeTab?: TopTab;
+  setActiveTab?: (tab: TopTab) => void;
+  onOpenMenu?: () => void;
+  isNested?: boolean;
+  title?: string;
 };
 
 const CommunityNavbar: React.FC<Props> = ({
   activeTab,
   setActiveTab,
   onOpenMenu,
+  isNested,
+  title,
 }) => {
+  const router = useRouter();
   const { data: unreadCount = 0 } = useUnreadMessagesCount();
   return (
     <View style={styles.navbar}>
       <TouchableOpacity
         style={styles.navIconButton}
-        onPress={onOpenMenu}
+        onPress={isNested ? () => router.back() : onOpenMenu}
         activeOpacity={0.7}
       >
-        <HamburgerIcon />
+        {isNested ? (
+          <Ionicons name="arrow-back" size={24} color={COLORS.white} />
+        ) : (
+          <HamburgerIcon />
+        )}
       </TouchableOpacity>
 
       <View style={styles.navTabsRow}>
-        {(['trends', 'channels', 'community'] as TopTab[]).map(tab => {
-          const isActive = activeTab === tab;
-          const label = tab.toUpperCase();
-          return (
-            <React.Fragment key={tab}>
-              <TouchableOpacity
-                style={[styles.navTabBase, isActive && styles.navTabActive]}
-                onPress={() => setActiveTab(tab)}
-              >
-                <AppText
-                  style={isActive ? styles.navTabTextActive : styles.navTabTextInactive}
+        {isNested ? (
+          <AppText style={styles.nestedTitle}>{title}</AppText>
+        ) : (
+          (['trends', 'community'] as TopTab[]).map(tab => {
+            const isActive = activeTab === tab;
+            const label = tab.toUpperCase();
+            return (
+              <React.Fragment key={tab}>
+                <TouchableOpacity
+                  style={[styles.navTabBase, isActive && styles.navTabActive]}
+                  onPress={() => setActiveTab?.(tab)}
                 >
-                  {label}
-                </AppText>
-              </TouchableOpacity>
-              {tab !== 'community' && <View style={styles.navDivider} />}
-            </React.Fragment>
-          );
-        })}
+                  <AppText
+                    style={isActive ? styles.navTabTextActive : styles.navTabTextInactive}
+                  >
+                    {label}
+                  </AppText>
+                </TouchableOpacity>
+                {tab !== 'community' && <View style={styles.navDivider} />}
+              </React.Fragment>
+            );
+          })
+        )}
       </View>
 
       <View style={styles.rightIconsRow}>
-        <View>
+        {/* <View>
           <TouchableOpacity style={styles.navIconButton} activeOpacity={0.7}>
             <Ionicons name="mail" size={18} color="#FFFFFF" />
           </TouchableOpacity>
@@ -67,7 +81,7 @@ const CommunityNavbar: React.FC<Props> = ({
               </AppText>
             </View>
           )}
-        </View>
+        </View> */}
 
       </View>
     </View>
@@ -141,6 +155,12 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
     fontFamily: FONTS.opensan,
+  },
+  nestedTitle: {
+    color: COLORS.white,
+    fontSize: 16,
+    fontFamily: FONTS.opensan,
+    fontWeight: 'bold',
   },
 });
 

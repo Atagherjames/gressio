@@ -1,6 +1,7 @@
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { CustomInputProps } from '@/types/screen';
+import AppText from '@/components/ui/AppText';
 import React, { useState } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -17,54 +18,80 @@ export default function CustomInput({
   maxLength,
   multiline,
   editable,
+  error,
+  onBlur,
 }: CustomInputProps) {
   const [isFocused, setIsFocused] = useState(false);
 
   return (
-    <View style={styles.inputWrapper}>
-      <TextInput
-        placeholder={placeholder}
-        placeholderTextColor={COLORS.grey}
-        value={value}
-        onChangeText={onChangeText}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-        style={[styles.input, isFocused && styles.inputFocused, style]}
-        secureTextEntry={secureTextEntry}
-        keyboardType={keyboardType}
-        maxLength={maxLength}
-        multiline={multiline}
-        editable={editable}
-      />
-      {icon && (
-        <TouchableOpacity onPress={onIconPress} style={styles.iconContainer}>
-          {icon}
-        </TouchableOpacity>
-      )}
+    <View style={styles.container}>
+      <View style={styles.inputWrapper}>
+        <TextInput
+          placeholder={placeholder}
+          placeholderTextColor={COLORS.grey}
+          value={value}
+          onChangeText={onChangeText}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => {
+            setIsFocused(false);
+            if (onBlur) onBlur();
+          }}
+          style={[styles.input, isFocused && styles.inputFocused, error ? styles.inputError : null, style]}
+          secureTextEntry={secureTextEntry}
+          keyboardType={keyboardType}
+          maxLength={maxLength}
+          multiline={multiline}
+          editable={editable}
+        />
+        {icon && (
+          <TouchableOpacity onPress={onIconPress} style={styles.iconContainer}>
+            {icon}
+          </TouchableOpacity>
+        )}
+      </View>
+      {error ? <AppText style={styles.errorText}>{error}</AppText> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  inputWrapper: {
+  container: {
     width: '100%',
     marginBottom: 16,
+  },
+  inputWrapper: {
     position: 'relative',
+    width: '100%',
   },
   input: {
-    backgroundColor: COLORS.white,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: COLORS.grey,
-    paddingLeft: 14,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 7,
+    paddingTop: 10,
     paddingRight: 44,
-    paddingVertical: 14,
+    paddingBottom: 10,
+    paddingLeft: 15,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
     fontSize: 15,
     color: COLORS.primary,
     fontFamily: FONTS.opensan,
   },
   inputFocused: {
-    borderColor: COLORS.blue,
+    // Optionally add a subtle border or different shadow on focus
+  },
+  inputError: {
+    borderWidth: 1,
+    borderColor: COLORS.red,
+  },
+  errorText: {
+    color: COLORS.red,
+    fontSize: 12,
+    fontFamily: FONTS.opensan,
+    marginTop: 4,
+    marginLeft: 4,
   },
   iconContainer: {
     position: 'absolute',

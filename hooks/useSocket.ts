@@ -4,9 +4,7 @@ import { UseSocketReturn } from '@/types/socket';
 import { useEffect, useState } from 'react';
 import { Socket, io } from 'socket.io-client';
 
-// Singleton socket instance across the entire app session
 let globalSocket: Socket | null = null;
-
 export const useSocket = (): UseSocketReturn => {
   const token = useAuthStore((state) => state.token);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);

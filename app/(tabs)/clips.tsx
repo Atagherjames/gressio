@@ -40,7 +40,6 @@ const ClipsScreen = () => {
 
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
 
-  // Memoize the handler to prevent ClipItem re-renders
   const handleCommentPress = useCallback((id: string) => {
     setCommentPostId(id);
   }, []);

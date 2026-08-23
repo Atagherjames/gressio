@@ -1,7 +1,9 @@
 // components/community/CommunityCard.tsx
-import { CommunityCardProps } from '@/types/screen';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
+import { CommunityCardProps } from '@/types/screen';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import {
   Image,
@@ -9,14 +11,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import AppText from '@/components/ui/AppText';
 
 const CommunityCard: React.FC<CommunityCardProps> = ({ community, onPress, onJoin }) => {
+  const router = useRouter();
+
   return (
     <TouchableOpacity
       style={styles.communityCard}
       activeOpacity={0.9}
-      onPress={onPress}
+      onPress={() => router.push(`/community/${community.id}` as any)}
     >
       {/* Avatar + flag */}
       <View style={styles.avatarOuter}>
@@ -29,7 +32,7 @@ const CommunityCard: React.FC<CommunityCardProps> = ({ community, onPress, onJoi
         </View>
 
         <Image
-          source={require('@/assets/images/Flag.png')}
+          source={community.coverImage || require('@/assets/images/Flag.png')}
           style={styles.flag}
           resizeMode="cover"
         />
@@ -40,7 +43,7 @@ const CommunityCard: React.FC<CommunityCardProps> = ({ community, onPress, onJoi
           {community.name}
         </AppText>
         <AppText style={styles.communityMeta}>
-          {community.members} members
+          {community.members} {community.members === 1 ? 'member' : 'members'}
         </AppText>
       </View>
 

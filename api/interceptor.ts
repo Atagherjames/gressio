@@ -29,7 +29,6 @@ apiClient.interceptors.request.use(
             let token = "";
 
             if (authData) {
-                // Handle both object {token: '...'} and raw string formats
                 token = typeof authData === 'object' ? authData.token : authData;
             }
 
@@ -37,10 +36,10 @@ apiClient.interceptors.request.use(
                 const cleanToken = token.trim();
                 const authHeader = cleanToken.startsWith('Bearer ') ? cleanToken : `Bearer ${cleanToken}`;
 
-                // Ensure headers object exists
+
                 config.headers = config.headers || {};
 
-                // Set Authorization header using standard casing
+
                 if (typeof config.headers.set === 'function') {
                     config.headers.set('Authorization', authHeader);
                 } else {

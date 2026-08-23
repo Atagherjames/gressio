@@ -78,3 +78,26 @@ export const resetPasswordRequest = async (payload: ResetPasswordPayload) => {
   const { data } = await apiClient.post(url, formatted);
   return data;
 };
+
+export const verifyAccountRequest = async (payload: { identifier: string; otp: string }) => {
+  const { data } = await apiClient.post('/auth/verify-account', payload);
+  return data;
+};
+
+export const requestVerificationOtpRequest = async (payload: { identifier: string }) => {
+  const { data } = await apiClient.post('/auth/request-verification-otp', payload);
+  return data;
+};
+
+export const verifyResetOtpRequest = async (payload: { identifier: string; otp: string }) => {
+  const { data } = await apiClient.post('/auth/verify-reset-otp', {
+    identifier: payload.identifier,
+    token: payload.otp,
+  });
+  return data;
+};
+
+// export const sheerIdRequest = async (payload: { verificationId: string; university?: string }) => {
+//   const { data } = await apiClient.post('/auth/sheerid', payload);
+//   return data;
+// };

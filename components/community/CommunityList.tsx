@@ -36,7 +36,7 @@ const CommunityList: React.FC<CommunityListProps> = ({
     isLoading: trendsLoading,
   } = useTrendsFeed();
 
-  const trendPosts = trendsPages?.pages.flatMap((p) => p.data || []) ?? [];
+  const trendPosts = trendsPages?.pages.flatMap((p: any) => p?.data || p || []) ?? [];
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
@@ -66,12 +66,13 @@ const CommunityList: React.FC<CommunityListProps> = ({
         renderItem={({ item }) => (
           <TrendPostCard
             id={item.id}
-            username={
+            authorId={item.author?.id}
+            name={
               item.author
                 ? `${item.author.firstName ?? ''} ${item.author.lastName ?? ''}`.trim() || item.author.username
                 : 'User'
             }
-            handle={item.author?.username || 'user'}
+            username={item.author?.username || 'user'}
             profileImg={
               item.author?.profileImage
                 ? { uri: item.author.profileImage }
@@ -103,7 +104,7 @@ const CommunityList: React.FC<CommunityListProps> = ({
       ListHeaderComponent={
         <View style={styles.searchWrapper}>
           <TextInput
-            placeholder={activeTab === 'channels' ? 'Search Channels' : 'Search Community'}
+            placeholder={'Search Community'}
             placeholderTextColor={COLORS.greyDark}
             style={styles.searchInput}
             value={searchQuery}

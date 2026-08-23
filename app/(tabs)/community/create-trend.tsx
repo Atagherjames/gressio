@@ -7,11 +7,11 @@ import { useAuthStore } from '@/store/auth';
 import { TopTab } from '@/types/screen';
 import * as Burnt from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 import CommunityNavbar from '@/components/community/CommunityNavBar';
-import { DraftCard, DraftPost } from '@/components/community/DraftCard';
 import {
   ActivityIndicator,
   Image,
@@ -30,10 +30,11 @@ import Spinner from 'react-native-loading-spinner-overlay';
 const CreateTrendScreen = () => {
   const router = useRouter();
   const { user } = useAuthStore();
+  const { communityId } = useLocalSearchParams<{ communityId?: string }>();
 
   const [bottomInput, setBottomInput] = useState('');
   const [pendingImageUrls, setPendingImageUrls] = useState<string[]>([]);
-  const [activeTab, setActiveTab] = useState<TopTab>('trends');
+  const [activeTab, setActiveTab] = useState<TopTab>(communityId ? 'community' : 'trends');
   const handleTabChange = (tab: TopTab) => {
     setActiveTab(tab);
     if (tab !== 'trends') {
@@ -42,6 +43,7 @@ const CreateTrendScreen = () => {
   };
 
   const { mutate: createPost, isPending: isCreating } = useCreatePost();
+  const queryClient = useQueryClient();
   const { pickImage, takePhoto, uploadFile, isUploading } = useFileUpload({
     folderPath: 'POSTS',
     showSuccessToast: false,
@@ -85,10 +87,12 @@ const CreateTrendScreen = () => {
     }
 
     createPost(
-      { type: 'POST', description: allText, mediaUrls: allImages },
+      { type: 'POST', description: allText, mediaUrls: allImages, communityId },
       {
         onSuccess: () => {
           Burnt.toast({ title: 'Posted!', message: 'Your post is now public', preset: 'done', duration: 3 });
+          queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
+          if (communityId) queryClient.invalidateQueries({ queryKey: ['communityPosts', communityId] });
           router.back();
         },
       }
@@ -161,7 +165,7 @@ const CreateTrendScreen = () => {
           <TouchableOpacity style={styles.iconBtn} onPress={handleTakePhoto}>
             <Ionicons name="camera-outline" size={24} color={COLORS.primary} />
           </TouchableOpacity>
-          
+
           <TouchableOpacity style={styles.iconBtn} onPress={handlePublish} disabled={isLoading}>
             {isLoading ? (
               <ActivityIndicator size="small" color={COLORS.blue} />
