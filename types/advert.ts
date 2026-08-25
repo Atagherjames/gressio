@@ -64,16 +64,6 @@ export interface NewsArticle {
   updatedAt: string;
 }
 
-export interface CreateNewsPayload {
-  title: string;
-  summary?: string;
-  content: string;
-  coverImageUrl?: string;
-  category?: string;
-  isSponsored?: boolean;
-  targetUniversities?: string[];
-  targetFaculties?: string[];
-}
 
 export type AdvertType = '24h' | 'campaign';
 export type PlacementLevel = 'School' | 'Faculty' | 'Dept.' | 'Level';

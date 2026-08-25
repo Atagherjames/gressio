@@ -1,50 +1,56 @@
-import { getCampusNewsRequest } from '@/api/routes/news';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { NewsArticle } from '@/types/advert';
 import { Ionicons } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Spinner from 'react-native-loading-spinner-overlay';
 
-export default function NewsGistScreen() {
+import { useCampusNews } from '@/hooks/useCampusNews';
+import { useToastStore } from '@/store/toastStore';
+
+export default function Index() {
   const router = useRouter();
 
-  const { data: news = [], isLoading } = useQuery({
-    queryKey: ['campusNews'],
-    queryFn: () => getCampusNewsRequest(),
-  });
+  const { data: news = [], isLoading, error } = useCampusNews();
+
+  useEffect(() => {
+    if (error) {
+      useToastStore.getState().showToast({
+        title: 'Error',
+        message: 'Failed to load news feed.',
+        preset: 'error',
+      });
+    }
+  }, [error]);
 
   const topArticle = news[0];
   const sideArticles = news.slice(1, 3);
   const listArticles = news.slice(3);
 
   return (
-    <ScreenWrapper bg={COLORS.milky} statusBarBg="#111321">
+    <ScreenWrapper bg={COLORS.milky} statusBarBg={COLORS.primary}>
+      <Spinner visible={isLoading} color={COLORS.primary} />
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.headerIcon}>
-          <Ionicons name="arrow-back" size={26} color="#fff" />
+          <Ionicons name="arrow-back" size={26} color={COLORS.white} />
         </TouchableOpacity>
         <AppText style={styles.headerTitle}>NEWS GIST</AppText>
         <TouchableOpacity style={styles.headerIcon}>
-          <Ionicons name="menu" size={30} color="#fff" />
+          <Ionicons name="menu" size={30} color={COLORS.white} />
         </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {isLoading ? (
-          <View style={{ marginTop: 40 }}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
-          </View>
-        ) : (
+        {!isLoading && (
           <>
             {/* Top Featured Article */}
             {topArticle && (
-              <TouchableOpacity activeOpacity={0.9} style={styles.heroCard}>
+              <TouchableOpacity onPress={() => router.push(`/news/${topArticle.id}` as any)} activeOpacity={0.9} style={styles.heroCard}>
                 <Image source={{ uri: topArticle.coverImageUrl }} style={styles.heroImage} />
                 <View style={styles.heroOverlay}>
                   <AppText style={styles.heroTitle} numberOfLines={2}>
@@ -58,15 +64,15 @@ export default function NewsGistScreen() {
             {sideArticles.length > 0 && (
               <View style={styles.rowFeatured}>
                 {sideArticles.map((article: NewsArticle) => (
-                  <TouchableOpacity activeOpacity={0.9} key={article.id} style={styles.squareCard}>
+                  <TouchableOpacity onPress={() => router.push(`/news/${article.id}` as any)} activeOpacity={0.9} key={article.id} style={styles.squareCard}>
                     <Image source={{ uri: article.coverImageUrl }} style={styles.squareImage} />
                     <View style={styles.squareOverlay}>
                       <AppText style={styles.squareTitle} numberOfLines={2}>
                         {article.title.toUpperCase()}
                       </AppText>
-                      <View style={styles.readMoreBtn}>
+                      <TouchableOpacity onPress={() => router.push(`/news/${article.id}` as any)} style={styles.readMoreBtn}>
                         <AppText style={styles.readMoreText}>READ MORE.</AppText>
-                      </View>
+                      </TouchableOpacity>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -76,7 +82,7 @@ export default function NewsGistScreen() {
             {/* List Articles */}
             <View style={styles.listContainer}>
               {listArticles.map((article: NewsArticle) => (
-                <TouchableOpacity activeOpacity={0.9} key={article.id} style={styles.listCard}>
+                <TouchableOpacity onPress={() => router.push(`/news/${article.id}` as any)} activeOpacity={0.9} key={article.id} style={styles.listCard}>
                   <Image source={{ uri: article.coverImageUrl }} style={styles.listImage} />
                   <View style={styles.listContent}>
                     <AppText style={styles.listTitle} numberOfLines={1}>
@@ -85,9 +91,9 @@ export default function NewsGistScreen() {
                     <AppText style={styles.listSummary} numberOfLines={2}>
                       {article.summary || 'Click to read more about this update on campus.'}
                     </AppText>
-                    <View style={[styles.readMoreBtn, { alignSelf: 'flex-start', marginTop: 6 }]}>
+                    <TouchableOpacity onPress={() => router.push(`/news/${article.id}` as any)} style={[styles.readMoreBtn, { alignSelf: 'flex-start', marginTop: 6 }]}>
                       <AppText style={styles.readMoreText}>READ MORE.</AppText>
-                    </View>
+                    </TouchableOpacity>
                   </View>
                 </TouchableOpacity>
               ))}
@@ -101,7 +107,7 @@ export default function NewsGistScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: '#111321', // Dark blue/black background for header
+    backgroundColor: COLORS.primary, // Dark blue/black background for header
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -112,7 +118,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   headerTitle: {
-    color: '#fff',
+    color: COLORS.white,
     fontSize: 18,
     fontWeight: 'bold',
     fontFamily: FONTS.opensan,
@@ -129,7 +135,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 220,
     marginBottom: 20,
-    backgroundColor: '#ddd',
+    backgroundColor: COLORS.greyBg,
   },
   heroImage: {
     width: '100%',
@@ -141,12 +147,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(0,0,0,0.5)', // Dark transparent overlay
+    backgroundColor: COLORS.modalOverlay, // Dark transparent overlay
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
   heroTitle: {
-    color: '#fff',
+    color: COLORS.white,
     fontSize: 18,
     fontWeight: 'bold',
     fontFamily: FONTS.opensan,
@@ -163,7 +169,7 @@ const styles = StyleSheet.create({
   squareCard: {
     width: '48%',
     aspectRatio: 1,
-    backgroundColor: '#ddd',
+    backgroundColor: COLORS.greyBg,
   },
   squareImage: {
     width: '100%',
@@ -175,13 +181,13 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(128, 140, 200, 0.7)', // Purple-ish tint from screenshot
+    backgroundColor: COLORS.overlayMedium, // Tint from screenshot
     paddingVertical: 8,
     paddingHorizontal: 8,
     alignItems: 'center',
   },
   squareTitle: {
-    color: '#fff',
+    color: COLORS.white,
     fontSize: 11,
     fontWeight: '600',
     textAlign: 'center',
@@ -191,13 +197,13 @@ const styles = StyleSheet.create({
 
   // Common Read More button
   readMoreBtn: {
-    backgroundColor: '#E60023', // Red color from mockup
+    backgroundColor: COLORS.red, // Red color from mockup
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: 2,
   },
   readMoreText: {
-    color: '#fff',
+    color: COLORS.white,
     fontSize: 9,
     fontWeight: 'bold',
     fontFamily: FONTS.opensan,
@@ -209,7 +215,7 @@ const styles = StyleSheet.create({
   },
   listCard: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.white,
     marginBottom: 12,
     padding: 0,
   },
@@ -226,13 +232,13 @@ const styles = StyleSheet.create({
   listTitle: {
     fontSize: 13,
     fontWeight: 'bold',
-    color: '#111321',
+    color: COLORS.textDarkAlt,
     fontFamily: FONTS.opensan,
     marginBottom: 4,
   },
   listSummary: {
     fontSize: 10,
-    color: '#666',
+    color: COLORS.textMediumDark,
     fontFamily: FONTS.opensan,
     lineHeight: 14,
   },
