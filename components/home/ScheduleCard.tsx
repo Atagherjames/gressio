@@ -20,18 +20,18 @@ export default function ScheduleCard() {
           <Rect x="0" y="0" width="100%" height="100%" fill="url(#scheduleCardGrad)" />
         </Svg>
       </View>
-      
+
       <View style={styles.content}>
         <AppText style={styles.title}>Set your Daily Reminder/Schedule</AppText>
-        
+
         <View style={styles.iconWrapper}>
           <View style={styles.iconCircle}>
             <CalendarIcon />
           </View>
         </View>
-        
+
         <AppText style={styles.subtitle}>You have no scheduled today</AppText>
-        
+
         <TouchableOpacity activeOpacity={0.8} onPress={() => router.push('/(tabs)/space/add-event')}>
           <AppText style={styles.actionText}>+ CREATE SCHEDULE</AppText>
         </TouchableOpacity>

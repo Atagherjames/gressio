@@ -45,7 +45,7 @@ const Index: React.FC = () => {
 
   useEffect(() => {
     if (user) {
-      setFirstName(prev => prev || user.firstName || user.username || '');
+      setFirstName(prev => prev || user.firstName || '');
       setLastName(prev => prev || user.lastName || '');
       setBio(prev => prev || user.bio || '');
       setPhoneNumber(prev => prev || user.phoneNumber || '');

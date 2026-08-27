@@ -36,7 +36,7 @@ const CustomTabButton: React.FC<CustomTabButtonProps> = (props) => {
           width={ICON_SIZE}
           height={ICON_SIZE}
         />
-        <AppText style={[styles.label, { color }]} numberOfLines={1} adjustsFontSizeToFit>
+        <AppText style={[styles.label, { color }]}>
           {title}
         </AppText>
       </View>
@@ -58,9 +58,9 @@ const styles = StyleSheet.create({
     gap: 4, 
   },
   label: {
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '700',
-    letterSpacing: 0.6,
+    letterSpacing: 0,
     textAlign: 'center',
     fontFamily: FONTS.opensan,
   },

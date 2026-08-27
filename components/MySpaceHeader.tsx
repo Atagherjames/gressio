@@ -7,6 +7,7 @@ import COLORS from '@/constants/colors';
 import { FONTS } from "@/constants/font";
 import { formatStat } from '@/hooks/function';
 import { ProfileHeaderProps } from "@/types/screen";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React from 'react';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -33,7 +34,7 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
             <Rect x="0" y="0" width="100%" height="100%" fill="url(#profileHeaderGrad)" />
           </Svg>
         </View>
-        <Image source={profilePic} style={styles.avatar} />
+        {profilePic ? (<Image source={profilePic} style={styles.avatar} />) : (<Ionicons name="person-circle" size={74} color={COLORS.white} style={styles.avatar} />)}
         <AppText style={styles.username}>{username}</AppText>
 
         <View style={styles.bioRow}>

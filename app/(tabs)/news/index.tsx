@@ -107,7 +107,7 @@ export default function Index() {
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: COLORS.primary, // Dark blue/black background for header
+    backgroundColor: COLORS.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: COLORS.modalOverlay, // Dark transparent overlay
+    backgroundColor: COLORS.modalOverlay,
     paddingVertical: 12,
     paddingHorizontal: 16,
   },

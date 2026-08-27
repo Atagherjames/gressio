@@ -38,9 +38,12 @@ export default function HomeHeader() {
         onPress={() => router.push('/(tabs)/space/settings')}
       >
         {user?.profileImage ? (
-          <Image source={{ uri: user.profileImage }} style={styles.avatarPlaceholder} />
+          <Image
+            source={{ uri: user.profileImage }}
+            style={styles.avatarPlaceholder}
+          />
         ) : (
-          <View style={styles.avatarPlaceholder} />
+          <Ionicons name="person-circle" size={44} color={COLORS.primary} />
         )}
         <AppText style={styles.greeting}>HI! {displayName}</AppText>
       </TouchableOpacity>

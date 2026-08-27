@@ -3,8 +3,8 @@ import { useAuthStore } from '@/store/auth';
 import type { GoogleLoginPayload, LoginCredentials, RegisterPayload } from '@/types/auth';
 import * as Burnt from '@/utils/toast';
 import { useMutation } from '@tanstack/react-query';
-import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 
 // ─── Standard Login ────────────────────────────────────────────────────────
 
@@ -49,7 +49,7 @@ export const useRegister = () => {
         router.replace('/(tabs)');
       } else {
         Burnt.toast({ title: 'Success', message: 'Registration successful! Please verify your account.', preset: 'done', duration: 3 });
-        router.push({ pathname: '/(auth)/verify-otp' as any, params: { identifier: variables.identifier || variables.email } });
+        router.push({ pathname: '/(auth)/verify-otp' as any, params: { identifier: variables.identifier || variables.email, autoRequest: 'false' } });
       }
     },
     onError: (error: any) => {

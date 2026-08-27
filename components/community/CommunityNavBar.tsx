@@ -9,8 +9,8 @@ import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 
-import { TopTab } from '@/types/screen';
 import { useUnreadMessagesCount } from '@/hooks/useMessages';
+import { TopTab } from '@/types/screen';
 
 type Props = {
   activeTab?: TopTab;

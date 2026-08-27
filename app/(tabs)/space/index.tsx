@@ -8,18 +8,18 @@ import { useAuthStore } from '@/store/auth';
 import React from 'react';
 import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-const TAB_BAR_HEIGHT = 40;
+const TAB_BAR_HEIGHT = 80;
 
 const Index = () => {
   const { user } = useAuthStore();
 
   const displayName = user?.firstName && user?.lastName
     ? `${user.firstName.toUpperCase()} ${user.lastName.toUpperCase()}`
-    : (user?.username || 'STUDENT').toUpperCase();
+    : (user?.username || '').toUpperCase();
 
   const profilePicSource = user?.profileImage
     ? { uri: user.profileImage }
-    : require('@/assets/images/profile.png');
+    : null;
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
