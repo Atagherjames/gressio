@@ -36,7 +36,6 @@ export const PAGES_TO_HIDE_TAB_BAR = [
     'incoming',
     'paid-details',
     'create-trend',
-    'clips',
     'post',
     'create',
     'news',

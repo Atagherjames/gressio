@@ -13,6 +13,7 @@
   "dependencies": {
     "@craftzdog/react-native-buffer": "^6.1.2",
     "@expo/vector-icons": "^15.0.3",
+    "@gorhom/bottom-sheet": "^5.2.14",
     "@hookform/resolvers": "^5.9.1",
     "@jsamr/counter-style": "^2.0.2",
     "@native-html/render": "^1.0.3",

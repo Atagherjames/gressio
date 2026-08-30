@@ -117,7 +117,7 @@ export const useFileUpload = (options: UseFileUploadOptions = {}) => {
 
             if (!result.canceled) {
                 const asset = result.assets[0];
-                
+
                 if (asset.size && asset.size > 100 * 1024 * 1024) {
                     Burnt.toast({ title: "File too large", message: "File size cannot exceed 100MB", preset: "error", duration: 3 });
                     return null;
@@ -136,12 +136,44 @@ export const useFileUpload = (options: UseFileUploadOptions = {}) => {
         return null;
     };
 
+    const pickVideo = async (allowsEditing: boolean = true) => {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== "granted") {
+            Burnt.toast({ title: "Permission Denied", message: "Permission to access gallery is required", preset: "error", duration: 3 });
+            return null;
+        }
+
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['videos'],
+            allowsEditing,
+            quality: 0.7,
+        });
+
+        if (!result.canceled) {
+            const asset = result.assets[0];
+
+            if (asset.fileSize && asset.fileSize > 100 * 1024 * 1024) {
+                Burnt.toast({ title: "File too large", message: "Video size cannot exceed 100MB", preset: "error", duration: 3 });
+                return null;
+            }
+
+            const fileUri = asset.uri;
+            const fileExt = fileUri.split(".").pop() || "mp4";
+            const fileName = `VID_${Date.now()}.${fileExt}`;
+            const mimeType = asset.mimeType || `video/${fileExt}`;
+
+            return { fileUri, fileName, fileExt, mimeType };
+        }
+        return null;
+    };
+
     return {
         isUploading,
         progress,
         fileUrl,
         uploadFile,
         pickImage,
+        pickVideo,
         takePhoto,
         pickDocument,
     };

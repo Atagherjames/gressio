@@ -8,12 +8,14 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Rect } from 'react-native-svg';
 
-const ClipsHeader = () => {
+import { ClipsHeaderProps } from '@/types/clips';
+
+const ClipsHeader = ({ onCreatePress }: ClipsHeaderProps = {}) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.topNav, { paddingTop: 8, paddingBottom: 12 }]} pointerEvents="box-none">
+    <View style={[styles.topNav, { paddingTop: 16, paddingBottom: 12 }]} pointerEvents="box-none">
       <Svg style={StyleSheet.absoluteFill}>
         <Defs>
           <SharedGradient id="headerGrad" />
@@ -44,7 +46,7 @@ const ClipsHeader = () => {
 
       <TouchableOpacity
         style={styles.createBtn}
-      // onPress={() => router.push('/community/create-trend' as any)}
+        onPress={onCreatePress}
       >
         <AppText style={styles.createText}>Create</AppText>
         <Ionicons name="add" size={16} color={COLORS.white} />
@@ -55,11 +57,6 @@ const ClipsHeader = () => {
 
 const styles = StyleSheet.create({
   topNav: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 10,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,

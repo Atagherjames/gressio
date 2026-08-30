@@ -1,10 +1,12 @@
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { useLikePost } from '@/hooks/usePost';
+import { useFollowUser } from '@/hooks/useUser';
+import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Dimensions,
@@ -15,19 +17,27 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { WebView } from 'react-native-webview';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-interface ClipItemProps {
-  item: any;
-  isActive: boolean;
-  onCommentPress: (id: string) => void;
-}
+import { ClipItemProps } from '@/types/clips';
+import { useRouter } from 'expo-router';
 
-const ClipItem = React.memo(({ item, isActive, onCommentPress }: ClipItemProps) => {
+const ClipItem = React.memo(({ item, isActive, onCommentPress, height, bottomPadding = 0 }: ClipItemProps) => {
+  const router = useRouter();
+  const { user } = useAuthStore();
   const { mutate: likePost } = useLikePost();
+  const { mutate: followUser } = useFollowUser();
   const [liked, setLiked] = useState(item.isLiked ?? false);
   const [localLikeCount, setLocalLikeCount] = useState(item.likeCount ?? 0);
+  const [isFollowing, setIsFollowing] = useState(false);
+
+  useEffect(() => {
+    setLiked(item.isLiked ?? false);
+    setLocalLikeCount(item.likeCount ?? 0);
+    setIsFollowing(item.author?.isFollowing ?? item.isFollowing ?? false);
+  }, [item.id]);
 
   const player = useVideoPlayer(item.mediaUrl ?? '', (p) => {
     p.loop = true;
@@ -70,22 +80,43 @@ const ClipItem = React.memo(({ item, isActive, onCommentPress }: ClipItemProps) 
     }
   };
 
+  const getYoutubeId = (url: string) => {
+    if (!url) return null;
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
+  };
+
+  const ytId = getYoutubeId(item.mediaUrl);
+
   return (
-    <View style={styles.clipContainer}>
+    <View style={[styles.clipContainer, height ? { height } : {}]}>
       {/* Video background */}
       {item.mediaUrl ? (
-        <VideoView
-          player={player}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          nativeControls={false}
-        />
+        ytId ? (
+          <View style={StyleSheet.absoluteFill} pointerEvents={isActive ? "auto" : "none"}>
+            <WebView
+              style={StyleSheet.absoluteFill}
+              source={{ uri: `https://www.youtube.com/embed/${ytId}?autoplay=${isActive ? 1 : 0}&controls=1&loop=1&playlist=${ytId}&playsinline=1` }}
+              allowsInlineMediaPlayback
+              mediaPlaybackRequiresUserAction={false}
+              containerStyle={{ backgroundColor: COLORS.pureBlack }}
+            />
+          </View>
+        ) : (
+          <VideoView
+            player={player}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            nativeControls={false}
+          />
+        )
       ) : (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.primary }]} />
       )}
 
-      {/* Invisible overlay for tap-to-pause */}
-      <Pressable style={StyleSheet.absoluteFill} onPress={togglePlayPause} />
+      {/* Invisible overlay for tap-to-pause (only for raw videos) */}
+      {!ytId && <Pressable style={StyleSheet.absoluteFill} onPress={togglePlayPause} />}
 
       {/* Loading overlay */}
       {status === 'loading' && (
@@ -102,7 +133,7 @@ const ClipItem = React.memo(({ item, isActive, onCommentPress }: ClipItemProps) 
       )}
 
       {/* Right sidebar */}
-      <View style={styles.rightSidebar}>
+      <View style={[styles.rightSidebar, { bottom: 120 + bottomPadding }]}>
         <TouchableOpacity style={styles.sideAction} onPress={handleLike}>
           <Ionicons
             name={liked ? 'heart' : 'heart-outline'}
@@ -130,31 +161,52 @@ const ClipItem = React.memo(({ item, isActive, onCommentPress }: ClipItemProps) 
       </View>
 
       {/* Bottom info */}
-      <View style={styles.bottomInfo}>
+      <View style={[styles.bottomInfo, { bottom: 20 + bottomPadding }]}>
         <View style={styles.authorRow}>
-          <Image
-            source={
-              item.author?.profileImage
-                ? { uri: item.author.profileImage }
-                : require('@/assets/images/Avatar.png')
-            }
-            style={styles.authorAvatar}
-          />
+
+
+          {item.author?.profileImage ? (
+            <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
+              <Image
+                source={{ uri: item.author?.profileImage }}
+                style={styles.authorAvatar}
+              />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
+              <Ionicons name="person-circle" size={50} color={COLORS.white} />
+            </TouchableOpacity>
+          )}
           <View style={{ flex: 1 }}>
-            <AppText style={styles.authorName}>
-              {item.author?.username?.toUpperCase() ?? 'USER'}
-            </AppText>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
+              <AppText style={styles.authorName}>
+                {item.author?.username?.toUpperCase() ?? 'USER'}
+              </AppText>
+            </TouchableOpacity>
             {item.description ? (
               <AppText style={styles.caption} numberOfLines={2}>
                 {item.description}
               </AppText>
             ) : null}
           </View>
-          <TouchableOpacity style={styles.followBtn}>
-            <AppText style={styles.followText}>FOLLOW</AppText>
-          </TouchableOpacity>
+          {user?.id !== item.author?.id && (
+            <TouchableOpacity
+              style={[styles.followBtn, isFollowing && { borderColor: COLORS.grey, backgroundColor: COLORS.grey }]}
+              onPress={() => {
+                if (!item.author?.username) return;
+                const previousState = isFollowing;
+                setIsFollowing(!previousState);
+                followUser(item.author.username, {
+                  onError: () => setIsFollowing(previousState)
+                });
+              }}
+            >
+              <AppText style={styles.followText}>{isFollowing ? 'FOLLOWING' : 'FOLLOW'}</AppText>
+            </TouchableOpacity>
+          )}
         </View>
 
+        {/* 
         {item.title ? (
           <View style={styles.audioRow}>
             <Ionicons name="musical-notes" size={14} color={COLORS.white} />
@@ -163,6 +215,7 @@ const ClipItem = React.memo(({ item, isActive, onCommentPress }: ClipItemProps) 
             </AppText>
           </View>
         ) : null}
+        */}
       </View>
     </View>
   );

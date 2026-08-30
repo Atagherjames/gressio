@@ -1,6 +1,5 @@
-import Hamburger from "@/assets/images/icons/hamburger.svg";
-import ProfileSettingIcon from "../icons/ProfileSetting";
 
+import ProfileSettingIcon from '@/components/icons/ProfileSetting';
 import SharedGradient from '@/components/ui/SharedGradient';
 import { useNavigation } from "@react-navigation/native";
 import { router, useSegments } from "expo-router";
@@ -9,9 +8,14 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Svg, { Defs, Rect } from 'react-native-svg';
 import ProfileSideMenu from '../ProfileSideMenu';
 
+import COLORS from '@/constants/colors';
+import { useTabStore } from '@/store/tabStore';
+import { Ionicons } from '@expo/vector-icons';
+
 const ProfileHeaderRow: React.FC = () => {
   const navigation = useNavigation();
   const segments = useSegments();
+  const { activeTab: storeActiveTab } = useTabStore();
   const isTabsSpaceScreen =
     segments.length === 2 &&
     segments[0] === "(tabs)" &&
@@ -34,6 +38,14 @@ const ProfileHeaderRow: React.FC = () => {
           <Rect x="0" y="0" width="100%" height="100%" fill="url(#profileHeaderGrad)" />
         </Svg>
       </View>
+
+      {!isTabsSpaceScreen && (
+        <TouchableOpacity onPress={() => {
+          router.navigate(`/(tabs)/${storeActiveTab}` as any);
+        }}>
+          <Ionicons name="arrow-back" size={24} color={COLORS.white} />
+        </TouchableOpacity>
+      )}
       <View style={{ flex: 1 }} />
       <View style={{ position: 'relative' }}>
         <TouchableOpacity onPress={() => {
@@ -45,7 +57,7 @@ const ProfileHeaderRow: React.FC = () => {
         }}>
           {isTabsSpaceScreen
             ? <ProfileSettingIcon width={24} height={24} />
-            : <Hamburger width={24} height={24} />
+            : ""
           }
         </TouchableOpacity>
 

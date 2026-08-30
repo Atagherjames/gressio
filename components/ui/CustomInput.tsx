@@ -20,13 +20,14 @@ export default function CustomInput({
   editable,
   error,
   onBlur,
+  InputComponent = TextInput,
 }: CustomInputProps) {
   const [isFocused, setIsFocused] = useState(false);
 
   return (
     <View style={styles.container}>
       <View style={styles.inputWrapper}>
-        <TextInput
+        <InputComponent
           placeholder={placeholder}
           placeholderTextColor={COLORS.grey}
           value={value}

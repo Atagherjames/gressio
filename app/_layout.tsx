@@ -1,5 +1,6 @@
 import { Toaster } from '@/components/ui/Toaster';
 import { AuthProvider } from '@/hooks/ctx';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import NetInfo from '@react-native-community/netinfo';
 import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
@@ -7,6 +8,7 @@ import React, { useEffect } from 'react';
 import { AppState, AppStateStatus, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 // Configure online status manager for mobile network connectivity
 onlineManager.setEventListener((setOnline) => {
@@ -21,7 +23,6 @@ function onAppStateChange(status: AppStateStatus) {
   }
 }
 
-// Create a client with optimal mobile defaults
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -38,16 +39,20 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <KeyboardProvider>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <ProtectedStack />
-            <Toaster position="top-center" />
-          </AuthProvider>
-        </QueryClientProvider>
-      </KeyboardProvider>
-    </GestureHandlerRootView>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardProvider>
+          <BottomSheetModalProvider>
+            <QueryClientProvider client={queryClient}>
+              <AuthProvider>
+                <ProtectedStack />
+                <Toaster position="top-center" />
+              </AuthProvider>
+            </QueryClientProvider>
+          </BottomSheetModalProvider>
+        </KeyboardProvider>
+      </GestureHandlerRootView>
+    </SafeAreaProvider>
   );
 }
 

@@ -3,19 +3,15 @@ import COLORS from '@/constants/colors';
 import { useAuth } from '@/hooks/ctx';
 import { useAddComment, usePostComments } from '@/hooks/usePost';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import { BottomSheetBackdrop, BottomSheetFlatList, BottomSheetModal, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   Image,
-  Platform,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface ClipCommentsSheetProps {
@@ -27,6 +23,11 @@ const ClipCommentsSheet: React.FC<ClipCommentsSheetProps> = ({ postId, onClose }
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [commentText, setCommentText] = useState('');
+  const bottomSheetRef = useRef<BottomSheetModal>(null);
+
+  useEffect(() => {
+    bottomSheetRef.current?.present();
+  }, []);
 
   const {
     data: commentsPages,
@@ -47,74 +48,84 @@ const ClipCommentsSheet: React.FC<ClipCommentsSheetProps> = ({ postId, onClose }
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={StyleSheet.absoluteFill}
-      pointerEvents="box-none"
+    <BottomSheetModal
+      ref={bottomSheetRef}
+      index={0}
+      snapPoints={['75%']}
+      enableDynamicSizing={false}
+      enablePanDownToClose
+      onDismiss={onClose}
+      keyboardBehavior="extend"
+      keyboardBlurBehavior="restore"
+      backdropComponent={(props) => (
+        <BottomSheetBackdrop {...props} opacity={0.5} disappearsOnIndex={-1} appearsOnIndex={0} pressBehavior="close" />
+      )}
+      handleIndicatorStyle={styles.handleBar}
+      backgroundStyle={styles.background}
     >
-      <Animated.View
-        entering={SlideInDown.springify()}
-        exiting={SlideOutDown.springify()}
-        style={[styles.sheet, { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom, 12) : 12 }]}
-      >
-        {/* Handle bar */}
-        <View style={styles.handleBar} />
-
+      <View style={styles.sheetContent}>
         {/* Header */}
         <View style={styles.header}>
           <AppText style={styles.headerTitle}>Comments</AppText>
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity onPress={() => bottomSheetRef.current?.close()}>
             <Ionicons name="close" size={22} color={COLORS.primary} />
           </TouchableOpacity>
         </View>
 
         {/* Comments list */}
-        {isLoading ? (
-          <ActivityIndicator color={COLORS.primary} style={{ marginTop: 24 }} />
-        ) : (
-          <FlatList
-            data={comments}
-            keyExtractor={(item: any, index: number) => item.id ? String(item.id) : String(index)}
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-            onEndReached={() => hasNextPage && fetchNextPage()}
-            onEndReachedThreshold={0.3}
-            ListFooterComponent={
-              isFetchingNextPage ? <ActivityIndicator color={COLORS.primary} /> : null
-            }
-            ListEmptyComponent={
-              <AppText style={styles.empty}>No comments</AppText>
-            }
-            renderItem={({ item }: { item: any }) => (
-              <View style={styles.commentRow}>
-                <Image
-                  source={
-                    item.author?.profileImage
-                      ? { uri: item.author.profileImage }
-                      : require('@/assets/images/Avatar.png')
-                  }
-                  style={styles.avatar}
-                />
-                <View style={styles.commentContent}>
-                  <AppText style={styles.commentAuthor}>{item.author?.username ?? 'User'}</AppText>
-                  <AppText style={styles.commentText}>{item.content}</AppText>
+        <View style={styles.listContainer}>
+          {isLoading ? (
+            <ActivityIndicator color={COLORS.primary} style={{ marginTop: 24 }} />
+          ) : (
+            <BottomSheetFlatList
+              style={{ flex: 1 }}
+              data={comments}
+              keyExtractor={(item: any, index: number) =>
+                item.id ? String(item.id) : String(index)
+              }
+              contentContainerStyle={styles.listContent}
+              showsVerticalScrollIndicator={false}
+              onEndReached={() => hasNextPage && fetchNextPage()}
+              onEndReachedThreshold={0.3}
+              ListFooterComponent={
+                isFetchingNextPage ? <ActivityIndicator color={COLORS.primary} /> : null
+              }
+              ListEmptyComponent={
+                <AppText style={styles.empty}>No comments yet</AppText>
+              }
+              renderItem={({ item }: { item: any }) => (
+                <View style={styles.commentRow}>
+                  {item.author?.profileImage ? (
+                    <Image
+                      source={{ uri: item.author.profileImage }}
+                      style={styles.avatar}
+                    />
+                  ) : (
+                    <Ionicons name="person-circle" size={44} color={COLORS.primary} />
+                  )}
+                  <View style={styles.commentContent}>
+                    <AppText style={styles.commentAuthor}>
+                      {item.author?.username ?? ''}
+                    </AppText>
+                    <AppText style={styles.commentText}>{item.content}</AppText>
+                  </View>
                 </View>
-              </View>
-            )}
-          />
-        )}
+              )}
+            />
+          )}
+        </View>
 
         {/* Input bar */}
-        <View style={styles.floatingInputWrapper}>
-          <Image
-            source={
-              user?.profileImage
-                ? { uri: user.profileImage }
-                : require('@/assets/images/Avatar.png')
-            }
-            style={styles.inputAvatar}
-          />
-          <TextInput
+        <View style={[styles.floatingInputWrapper, { marginBottom: Math.max(insets.bottom, 16) }]}>
+          {user?.profileImage ? (
+            <Image
+              source={{ uri: user.profileImage }}
+              style={styles.inputAvatar}
+            />
+          ) : (
+            <Ionicons name="person-circle" size={44} color={COLORS.primary} />
+          )}
+          <BottomSheetTextInput
             style={styles.input}
             placeholder="Write your message"
             placeholderTextColor={COLORS.greyMedium}
@@ -135,27 +146,23 @@ const ClipCommentsSheet: React.FC<ClipCommentsSheetProps> = ({ postId, onClose }
             )}
           </TouchableOpacity>
         </View>
-      </Animated.View>
-    </KeyboardAvoidingView>
+      </View>
+    </BottomSheetModal>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: COLORS.white,
+  background: {
+    backgroundColor: '#fff',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    maxHeight: '60%',
-    paddingTop: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 20,
+  },
+  sheetContent: {
+    flex: 1,
+    flexDirection: 'column',
+  },
+  listContainer: {
+    flex: 1,
   },
   handleBar: {
     width: 40,
@@ -163,7 +170,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#D1D5DB',
     borderRadius: 2,
     alignSelf: 'center',
-    marginBottom: 12,
+    marginTop: 10,
   },
   header: {
     flexDirection: 'row',
@@ -195,6 +202,7 @@ const styles = StyleSheet.create({
   commentContent: {
     flex: 1,
     paddingTop: 2,
+    marginLeft: 12,
   },
   commentAuthor: {
     fontFamily: 'Inter-Bold',
@@ -215,7 +223,7 @@ const styles = StyleSheet.create({
   floatingInputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: '#fff',
     marginHorizontal: 16,
     padding: 8,
     borderRadius: 50,

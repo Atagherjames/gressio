@@ -17,14 +17,16 @@ const hours = generateAllHours();
 
 const HourlyTimeline: React.FC<HourlyTimelineProps> = ({ date }) => {
   const [inputs, setInputs] = useState<{ [key: string]: string }>({});
+  const [originalInputs, setOriginalInputs] = useState<{ [key: string]: string }>({});
   const [taskIds, setTaskIds] = useState<{ [key: string]: string }>({});
 
   const { mutate: createTask, isPending: isCreating } = useCreateDailyTask();
   const { mutate: updateTask, isPending: isUpdating } = useUpdateDailyTask();
   const { mutate: deleteTask, isPending: isDeleting } = useDeleteDailyTask();
-  const { data: tasksData, isLoading: isLoadingTasks } = useDailyTasks(date.toISOString());
-  console.log(tasksData)
-  // Sync inputs with fetched tasks when data changes
+
+  const normalizedDateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T00:00:00.000Z`;
+  const { data: tasksData, isLoading: isLoadingTasks } = useDailyTasks(normalizedDateStr);
+
   useEffect(() => {
     if (tasksData) {
       const tasksArray = Array.isArray(tasksData) ? tasksData : (tasksData?.data || []);
@@ -43,9 +45,11 @@ const HourlyTimeline: React.FC<HourlyTimelineProps> = ({ date }) => {
         newTaskIds[key] = evt.id;
       });
       setInputs(newInputs);
+      setOriginalInputs(newInputs);
       setTaskIds(newTaskIds);
     } else {
       setInputs({});
+      setOriginalInputs({});
       setTaskIds({});
     }
   }, [tasksData, date]);
@@ -55,8 +59,17 @@ const HourlyTimeline: React.FC<HourlyTimelineProps> = ({ date }) => {
   };
 
   const handleBlur = (hour: string) => {
-    const text = inputs[hour]?.trim();
+    const text = inputs[hour]?.trim() || '';
+    const originalText = originalInputs[hour]?.trim() || '';
     const existingId = taskIds[hour];
+
+    // OPTIMIZATION: Do not hit the backend if the value hasn't changed
+    if (text === originalText) {
+      return;
+    }
+
+    // Optimistically update original value so rapid double-blurs are ignored
+    setOriginalInputs(prev => ({ ...prev, [hour]: text }));
 
     // Auto-Delete if cleared
     if (!text) {
@@ -88,7 +101,7 @@ const HourlyTimeline: React.FC<HourlyTimelineProps> = ({ date }) => {
     } else {
       createTask({
         title: text,
-        date: date.toISOString(),
+        date: normalizedDateStr,
         startTime: startTime.toISOString(),
         endTime: endTime.toISOString(),
         color: COLORS.dateActiveCircle,

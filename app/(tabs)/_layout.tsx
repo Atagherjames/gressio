@@ -114,14 +114,14 @@ export default function TabLayout() {
             {SHARED_SCREENS.map((name) => {
                 const shouldHide = PAGES_TO_HIDE_TAB_BAR.some(p => name.includes(p));
                 return (
-                    <Tabs.Screen 
-                        key={name} 
-                        name={name} 
-                        options={{ 
-                            href: null, 
+                    <Tabs.Screen
+                        key={name}
+                        name={name}
+                        options={{
+                            href: null,
                             headerShown: false,
-                            tabBarStyle: shouldHide ? { display: 'none' } : undefined
-                        }} 
+                            ...(shouldHide ? { tabBarStyle: { display: 'none' } } : {})
+                        }}
                     />
                 );
             })}

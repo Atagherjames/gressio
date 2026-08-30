@@ -1,19 +1,28 @@
-import { getGlobalAnnouncementRequest } from '@/api/routes/notifications';
+import { getGlobalAnnouncementRequest, markNotificationReadRequest } from '@/api/routes/notifications';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useSocket, useSocketEvent } from '@/hooks/useSocket';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, TouchableOpacity } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Spinner from 'react-native-loading-spinner-overlay';
 
 export default function Announcement() {
   const { socket } = useSocket();
+  const queryClient = useQueryClient();
 
   const { data: announcementData, refetch } = useQuery({
     queryKey: ['globalAnnouncementData'],
     queryFn: () => getGlobalAnnouncementRequest(),
+  });
+
+  const { mutate: markAsRead, isPending } = useMutation({
+    mutationFn: markNotificationReadRequest,
+    onSuccess: () => {
+      refetch();
+    },
   });
 
   useSocketEvent(socket, 'newNotification', (newNotif: any) => {
@@ -26,6 +35,12 @@ export default function Announcement() {
   if (!latestAnnouncement || !latestAnnouncement.title) {
     return null;
   }
+
+  const handleDismiss = () => {
+    if (latestAnnouncement?.id) {
+      markAsRead(latestAnnouncement.id);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -41,7 +56,13 @@ export default function Announcement() {
         </Svg>
       </View>
       <View style={styles.content}>
-        <AppText style={styles.title}>Announcement</AppText>
+        <View style={styles.headerRow}>
+          <AppText style={styles.title}>Announcement</AppText>
+          <TouchableOpacity onPress={handleDismiss} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} disabled={isPending}>
+            <AppText style={{ color: COLORS.white, fontSize: 16, fontWeight: 'bold' }}>✕</AppText>
+          </TouchableOpacity>
+        </View>
+        <Spinner visible={isPending} color={COLORS.white} />
         <AppText style={styles.bullet} numberOfLines={1}>
           {latestAnnouncement ? `• ${latestAnnouncement.title}` : '• Welcome to the Gressio community!'}
         </AppText>
@@ -63,16 +84,21 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   content: {
-    padding: 16,
+    paddingHorizontal: 16,
     justifyContent: 'center',
     height: '100%',
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
   },
   title: {
     color: COLORS.white,
     fontFamily: FONTS.opensan,
     fontWeight: 'bold',
     fontSize: 16,
-    marginBottom: 4,
   },
   bullet: {
     color: COLORS.white,

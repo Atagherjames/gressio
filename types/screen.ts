@@ -108,6 +108,7 @@ export interface CustomInputProps {
   editable?: boolean;
   error?: string;
   onBlur?: () => void;
+  InputComponent?: any;
 }
 
 export interface AppHeaderProps {
