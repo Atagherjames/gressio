@@ -8,37 +8,87 @@ import ProfileHeaderRow from '@/components/ui/ProfileHeaderRow';
 import COLORS from '@/constants/colors';
 import { profileData } from '@/constants/data';
 import { useUserFeed } from '@/hooks/usePost';
+import { useFollowUser, useUserProfile } from '@/hooks/useUser';
 import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, View, ActivityIndicator } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const TABS = ['ALL', 'POST', 'CLIP', 'SAVED'];
+const OWN_TABS = ['ALL', 'POST', 'CLIP', 'SAVED'];
+const PUBLIC_TABS = ['ALL', 'POST', 'CLIP'];
 const HEADER_ROW_HEIGHT = 44;
 
 const ProfileScreen: React.FC = () => {
-  const [activeTab, setActiveTab] = useState(TABS[0]);
   const insets = useSafeAreaInsets();
-  const { user } = useAuthStore();
-  
-  const { data: feedPages, isLoading } = useUserFeed(user?.username ?? '', activeTab);
-  const fetchedPosts = feedPages?.pages.flatMap((p) => p.data || []) ?? [];
+  const { user: authUser } = useAuthStore();
+  const { userId, username: paramUsername } = useLocalSearchParams<{ userId?: string; username?: string }>();
+
+  // Determine target identifier (userId takes precedence, then username, fallback to current logged-in user)
+  const targetIdentifier = userId || paramUsername || authUser?.id || authUser?.username || '';
+
+  const { data: profileUser, isLoading: isProfileLoading } = useUserProfile(targetIdentifier);
+
+  const isOwnProfile = Boolean(
+    !targetIdentifier ||
+    (authUser?.id && (targetIdentifier === authUser.id || profileUser?.id === authUser.id)) ||
+    (authUser?.username && targetIdentifier === authUser.username)
+  );
+
+  const availableTabs = isOwnProfile ? OWN_TABS : PUBLIC_TABS;
+  const [activeTab, setActiveTab] = useState(availableTabs[0]);
+
+  const { data: feedPages, isLoading: isFeedLoading } = useUserFeed(targetIdentifier, activeTab);
+  const { mutate: followUser } = useFollowUser();
+
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followersCount, setFollowersCount] = useState<number>(0);
+
+  useEffect(() => {
+    if (!availableTabs.includes(activeTab)) {
+      setActiveTab(availableTabs[0]);
+    }
+  }, [availableTabs, activeTab]);
+
+  useEffect(() => {
+    if (profileUser) {
+      setIsFollowing(profileUser.isFollowing ?? false);
+      setFollowersCount(profileUser.followerCount ?? 0);
+    }
+  }, [profileUser]);
+
+  const handleFollowToggle = () => {
+    if (!targetIdentifier || isOwnProfile) return;
+    const prevFollowing = isFollowing;
+    const nextFollowing = !prevFollowing;
+    setIsFollowing(nextFollowing);
+    setFollowersCount(nextFollowing ? followersCount + 1 : Math.max(0, followersCount - 1));
+
+    followUser(profileUser?.id || targetIdentifier, {
+      onError: () => {
+        setIsFollowing(prevFollowing);
+        setFollowersCount(profileUser?.followerCount ?? 0);
+      },
+    });
+  };
+
+  const fetchedPosts = feedPages?.pages.flatMap((p: any) => Array.isArray(p) ? p : (p?.data || [])) ?? [];
 
   const allClips = fetchedPosts
-    .filter((p: any) => p.type === 'CLIP')
+    .filter((p: any) => p.type === 'CLIP' || activeTab === 'CLIP')
     .map((p: any) => ({
       id: p.id,
       image: p.thumbnailUrl ? { uri: p.thumbnailUrl } : { uri: p.mediaUrl || 'https://via.placeholder.com/150' },
     }));
 
   const allPosts = fetchedPosts
-    .filter((p: any) => p.type === 'POST' || !p.type)
+    .filter((p: any) => (p.type === 'POST' || !p.type) && activeTab !== 'CLIP')
     .map((p: any) => ({
       id: p.id,
-      profileImg: p.author?.profileImage ? { uri: p.author.profileImage } : require('@/assets/images/Avatar.png'),
-      username: p.author?.username ?? 'user',
-      handle: p.author?.username ?? 'user',
+      profileImg: p.author?.profileImage || null,
+      username: p.author?.username ?? profileUser?.username ?? 'user',
+      handle: p.author?.username ?? profileUser?.username ?? 'user',
       text: p.description || p.title || '',
       images: p.mediaUrls?.length > 0 ? p.mediaUrls.map((uri: string) => ({ uri })) : null,
       isLiked: p.isLiked || false,
@@ -47,7 +97,9 @@ const ProfileScreen: React.FC = () => {
       shareCount: p.shareCount || 0,
     }));
 
-  const TAB_BAR_HEIGHT = 20 + (Platform.OS === 'ios' ? 20 : 10) + insets.bottom;
+  const TAB_BAR_HEIGHT = 110 + insets.bottom;
+
+  const isLoading = isProfileLoading || isFeedLoading;
 
   const renderEmptyState = () => (
     isLoading ? (
@@ -64,12 +116,17 @@ const ProfileScreen: React.FC = () => {
     )
   );
 
+  const displayUsername = profileUser?.username || (isOwnProfile ? authUser?.username : '') || profileData.username;
+  const displayBio = profileUser?.bio ?? (isOwnProfile ? authUser?.bio : '') ?? profileData.bio;
+  const displayFollowing = profileUser?.followingCount ?? (isOwnProfile ? authUser?.followingCount : 0) ?? profileData.following;
+  const displayLikes = profileUser?.likeCount ?? (isOwnProfile ? authUser?.likeCount : 0) ?? profileData.likes;
+  const displayAvatar = profileUser?.profileImage || (isOwnProfile && authUser?.profileImage ? authUser.profileImage : null);
+
   return (
     <ScreenWrapper bg={COLORS.milky}>
       <SafeAreaView style={{ flex: 1 }}>
         {/* Fixed header row: back + hamburger */}
-
-        <ProfileHeaderRow />
+        <ProfileHeaderRow isOwnProfile={isOwnProfile} />
 
         {/* Scrollable profile content */}
         <ScrollView
@@ -81,15 +138,19 @@ const ProfileScreen: React.FC = () => {
         >
           {/* The visible ProfileHeader section (avatar, bio, stats, buttons) */}
           <ProfileHeader
-            username={user?.username || profileData.username}
-            bio={user?.bio || profileData.bio}
-            followers={user?.followerCount ?? profileData.followers}
-            following={user?.followingCount ?? profileData.following}
-            likes={user?.likeCount ?? profileData.likes}
-            profilePic={user?.profileImage ? { uri: user.profileImage } : profileData.profilePic}
+            userId={profileUser?.id || targetIdentifier}
+            username={displayUsername}
+            bio={displayBio}
+            followers={followersCount}
+            following={displayFollowing}
+            likes={displayLikes}
+            profilePic={displayAvatar}
+            isFollowing={isFollowing}
+            isOwnProfile={isOwnProfile}
+            onFollowToggle={handleFollowToggle}
           />
 
-          <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} tabs={TABS} />
+          <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} tabs={availableTabs} />
 
           {activeTab === 'ALL' ? (
             fetchedPosts.length > 0 ? (

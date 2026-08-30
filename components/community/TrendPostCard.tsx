@@ -9,6 +9,8 @@ import { Alert, Image, Share, StyleSheet, TouchableOpacity, View } from 'react-n
 
 import { TrendPostCardProps } from '@/types/screen';
 
+import Avatar from '@/components/ui/Avatar';
+
 // ─── Image Grid ───────────────────────────────────────────────────────────────
 
 const ImageGrid: React.FC<{ images: string[] }> = ({ images }) => {
@@ -118,8 +120,12 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
     <View style={styles.cardContainer}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.userInfo}>
-          <Image source={typeof profileImg === 'string' ? { uri: profileImg } : profileImg} style={styles.avatar} />
+        <TouchableOpacity
+          style={styles.userInfo}
+          onPress={() => authorId && router.push({ pathname: '/(tabs)/profile', params: { userId: authorId } })}
+          activeOpacity={0.8}
+        >
+          <Avatar source={profileImg} size={36} style={{ marginRight: 8 }} />
           <View>
             <AppText style={styles.name}>{name}</AppText>
             <View style={styles.handleRow}>
@@ -127,7 +133,7 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
               {/* <Ionicons name="gift-outline" size={14} color={COLORS.greyDark} style={{ marginLeft: 4 }} /> */}
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
         {user?.id === authorId && (
           <TouchableOpacity onPress={handleDelete}>
             <Ionicons name="ellipsis-vertical" size={20} color={COLORS.primary} />

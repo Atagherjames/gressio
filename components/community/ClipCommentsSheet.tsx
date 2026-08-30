@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/ctx';
 import { useAddComment, usePostComments } from '@/hooks/usePost';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomSheetBackdrop, BottomSheetFlatList, BottomSheetModal, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,6 +21,7 @@ interface ClipCommentsSheetProps {
 }
 
 const ClipCommentsSheet: React.FC<ClipCommentsSheetProps> = ({ postId, onClose }) => {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [commentText, setCommentText] = useState('');
@@ -95,18 +97,42 @@ const ClipCommentsSheet: React.FC<ClipCommentsSheetProps> = ({ postId, onClose }
               }
               renderItem={({ item }: { item: any }) => (
                 <View style={styles.commentRow}>
-                  {item.author?.profileImage ? (
-                    <Image
-                      source={{ uri: item.author.profileImage }}
-                      style={styles.avatar}
-                    />
-                  ) : (
-                    <Ionicons name="person-circle" size={44} color={COLORS.primary} />
-                  )}
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (item.author?.id) {
+                        bottomSheetRef.current?.close();
+                        router.push({
+                          pathname: '/(tabs)/profile',
+                          params: { userId: item.author.id },
+                        });
+                      }
+                    }}
+                  >
+                    {item.author?.profileImage ? (
+                      <Image
+                        source={{ uri: item.author.profileImage }}
+                        style={styles.avatar}
+                      />
+                    ) : (
+                      <Ionicons name="person-circle" size={44} color={COLORS.primary} />
+                    )}
+                  </TouchableOpacity>
                   <View style={styles.commentContent}>
-                    <AppText style={styles.commentAuthor}>
-                      {item.author?.username ?? ''}
-                    </AppText>
+                    <TouchableOpacity
+                      onPress={() => {
+                        if (item.author?.id) {
+                          bottomSheetRef.current?.close();
+                          router.push({
+                            pathname: '/(tabs)/profile',
+                            params: { userId: item.author.id },
+                          });
+                        }
+                      }}
+                    >
+                      <AppText style={styles.commentAuthor}>
+                        {item.author?.username ?? ''}
+                      </AppText>
+                    </TouchableOpacity>
                     <AppText style={styles.commentText}>{item.content}</AppText>
                   </View>
                 </View>

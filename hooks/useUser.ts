@@ -1,8 +1,16 @@
-import { followUserRequest, updateStudyProfileRequest } from '@/api/routes/user';
+import { followUserRequest, getProfileRequest, updateStudyProfileRequest } from '@/api/routes/user';
 import { useAuthStore } from '@/store/auth';
 import * as Burnt from '@/utils/toast';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+
+export const useUserProfile = (identifier?: string) => {
+  return useQuery({
+    queryKey: ['userProfile', identifier],
+    queryFn: () => getProfileRequest(identifier!),
+    enabled: Boolean(identifier),
+  });
+};
 
 export const useUpdateStudyProfile = () => {
   const router = useRouter();
@@ -42,11 +50,12 @@ export const useFollowUser = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: (username: string) => followUserRequest(username),
-    onSuccess: () => {
+    mutationFn: (identifier: string) => followUserRequest(identifier),
+    onSuccess: (_data, identifier) => {
       queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
       queryClient.invalidateQueries({ queryKey: ['userFeed'] });
       queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['userProfile', identifier] });
     },
     onError: (error: any) => {
       const message = error?.response?.data?.message ?? error?.message ?? 'Failed to follow user.';

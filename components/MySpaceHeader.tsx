@@ -2,15 +2,15 @@ import Call from "@/assets/images/icons/call.svg";
 import Chat from "@/assets/images/icons/chat.svg";
 import Family from "@/assets/images/icons/family.svg";
 import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
 import SharedGradient from '@/components/ui/SharedGradient';
 import COLORS from '@/constants/colors';
 import { FONTS } from "@/constants/font";
 import { formatStat } from '@/hooks/function';
 import { ProfileHeaderProps } from "@/types/screen";
-import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React from 'react';
-import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
 
 const ICON_SIZE = 45;
@@ -26,15 +26,15 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
   return (
     <View style={styles.outerContainer}>
       <View style={styles.gradientArea}>
-        <View style={StyleSheet.absoluteFill}>
-          <Svg width="100%" height="100%" preserveAspectRatio="none" style={styles.svgBackground}>
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Svg width="100%" height="100%" preserveAspectRatio="none">
             <Defs>
-              <SharedGradient id="profileHeaderGrad" />
+              <SharedGradient id="mySpaceHeaderGrad" />
             </Defs>
-            <Rect x="0" y="0" width="100%" height="100%" fill="url(#profileHeaderGrad)" />
+            <Rect x="0" y="0" width="100%" height="100%" rx="15" ry="15" fill="url(#mySpaceHeaderGrad)" />
           </Svg>
         </View>
-        {profilePic ? (<Image source={profilePic} style={styles.avatar} />) : (<Ionicons name="person-circle" size={74} color={COLORS.white} style={styles.avatar} />)}
+        <Avatar source={profilePic} size={74} style={styles.avatar} />
         <AppText style={styles.username}>{username}</AppText>
 
         <View style={styles.bioRow}>
@@ -100,10 +100,11 @@ const styles = StyleSheet.create({
   },
   gradientArea: {
     width: '100%',
+    backgroundColor: COLORS.primary,
     borderBottomLeftRadius: 15,
     borderBottomRightRadius: 15,
     paddingTop: 50,
-    paddingBottom: 24,
+    paddingBottom: 42,
     alignItems: 'center',
     overflow: 'hidden',
     shadowColor: "#000",
@@ -112,13 +113,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
   },
-  svgBackground: {
-    borderRadius: 15,
-  },
   avatar: {
-    width: 74,
-    height: 74,
-    borderRadius: 37,
     marginBottom: 6,
   },
   username: {
@@ -143,7 +138,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 18,
-    marginTop: 10,
+    marginTop: 8,
+    marginBottom: 6,
   },
   statBox: {
     alignItems: 'center',

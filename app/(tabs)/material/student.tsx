@@ -4,6 +4,7 @@ import ScreenWrapper from '@/components/ScreenWrapper';
 import StatsRow from '@/components/StatsRow';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
 import HeroGradient from '@/components/ui/HeroGradient';
 import COLORS from '@/constants/colors';
 import { useGetCourses } from '@/hooks/useCourses';
@@ -42,10 +43,7 @@ const Index = () => {
         isGradient
         right={
           <View style={styles.avatarContainer}>
-            <Image
-              source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')}
-              style={styles.avatar}
-            />
+            <Avatar uri={user?.profileImage} size={32} />
           </View>
         }
       />

@@ -73,11 +73,7 @@ const CommunityList: React.FC<CommunityListProps> = ({
                 : 'User'
             }
             username={item.author?.username || 'user'}
-            profileImg={
-              item.author?.profileImage
-                ? { uri: item.author.profileImage }
-                : require('@/assets/images/Avatar.png')
-            }
+            profileImg={item.author?.profileImage || null}
             text={item.description || item.title || ''}
             mediaUrls={item.mediaUrls ?? []}
             likeCount={item.likeCount ?? 0}

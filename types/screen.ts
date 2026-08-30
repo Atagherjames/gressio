@@ -140,12 +140,17 @@ export interface Post {
 }
 
 export interface ProfileHeaderProps {
+  userId?: string;
   username: string;
   bio?: string;
   followers?: number | string;
   following?: number | string;
   likes?: number | string;
   profilePic?: any;
+  isFollowing?: boolean;
+  isOwnProfile?: boolean;
+  onFollowToggle?: () => void;
+  onMessagePress?: () => void;
 }
 
 export interface Clip {

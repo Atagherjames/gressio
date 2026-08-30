@@ -120,14 +120,14 @@ export const updateProfileRequest = async (payload: {
   return data;
 };
 
-export const getProfileRequest = async (username: string) => {
-  const { data } = await apiClient.get(`/users/profile/${username}`);
-  return data;
+export const getProfileRequest = async (identifier: string) => {
+  const { data } = await apiClient.get(`/users/profile/${identifier}`);
+  return data.data;
 };
 
-export const followUserRequest = async (username: string) => {
-  const { data } = await apiClient.post(`/users/${username}/follow`);
-  return data;
+export const followUserRequest = async (identifier: string) => {
+  const { data } = await apiClient.post(`/users/${identifier}/follow`);
+  return data.data;
 };
 
 export const updateStudyProfileRequest = async (payload: {

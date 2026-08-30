@@ -7,6 +7,8 @@ import AppText from '@/components/ui/AppText';
 import { useLikePost } from '@/hooks/usePost';
 import { useRouter } from 'expo-router';
 
+import Avatar from '@/components/ui/Avatar';
+
 type Props = { posts: any[]; };
 
 const ProfilePosts: React.FC<Props> = ({ posts }) => {
@@ -52,7 +54,7 @@ const ProfilePosts: React.FC<Props> = ({ posts }) => {
           >
             {/* Top Row */}
             <View style={styles.postTopRow}>
-              <Image source={post.profileImg} style={styles.avatar} />
+              <Avatar source={post.profileImg} size={34} />
               <View style={{ marginLeft: 6 }}>
                 <AppText style={styles.username}>{post.username}</AppText>
                 <AppText style={styles.handle}>{post.handle}</AppText>

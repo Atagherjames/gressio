@@ -2,6 +2,7 @@ import { addLessonRequest, createCourseRequest } from '@/api/routes/courses';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
 import CustomInput from '@/components/ui/CustomInput';
 import UploadFileModal from '@/components/ui/UploadFileModal';
 import COLORS from '@/constants/colors';
@@ -167,10 +168,7 @@ const Index = () => {
         }
         right={
           <View style={styles.avatarContainer}>
-            <Image
-              source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')}
-              style={styles.avatar}
-            />
+            <Avatar uri={user?.profileImage} size={32} />
           </View>
         }
       />

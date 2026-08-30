@@ -3,6 +3,7 @@ import MyCourses from '@/components/material/MyCourses';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
 import COLORS from '@/constants/colors';
 import { useGetCourses } from '@/hooks/useCourses';
 import { useAuthStore } from '@/store/auth';
@@ -49,10 +50,7 @@ const Index = () => {
             <View style={styles.findCourseHeader}>
               <AppText style={styles.findCourseTitle}>FIND A COURSE</AppText>
               <View style={styles.avatarContainer}>
-                <Image
-                  source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')}
-                  style={styles.avatar}
-                />
+                <Avatar uri={user?.profileImage} size={36} />
               </View>
             </View>
             <View style={{ flex: 1 }}>

@@ -1,13 +1,13 @@
-import { ProfileHeaderProps } from "@/types/screen";
-import Bio from "@/assets/images/icons/bio.svg";
+import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
+import SharedGradient from '@/components/ui/SharedGradient';
 import COLORS from '@/constants/colors';
 import { formatStat } from '@/hooks/function';
-import React from 'react';
-import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ProfileHeaderProps } from "@/types/screen";
 import { router } from 'expo-router';
-import AppText from '@/components/ui/AppText';
+import React from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
-import SharedGradient from '@/components/ui/SharedGradient';
 
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   username,
@@ -16,22 +16,25 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   following,
   likes,
   profilePic,
+  isFollowing = false,
+  isOwnProfile = false,
+  onFollowToggle,
+  onMessagePress,
 }) => {
   return (
     <View style={styles.container}>
-      <View style={StyleSheet.absoluteFill}>
-        <Svg width="100%" height="100%" preserveAspectRatio="none" style={styles.svgBackground}>
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Svg width="100%" height="100%" preserveAspectRatio="none">
           <Defs>
             <SharedGradient id="profileHeaderGrad" />
           </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill="url(#profileHeaderGrad)" />
+          <Rect x="0" y="0" width="100%" height="100%" rx="15" ry="15" fill="url(#profileHeaderGrad)" />
         </Svg>
       </View>
-      <Image source={profilePic} style={styles.avatar} />
+      <Avatar source={profilePic} size={74} style={styles.avatar} />
       <AppText style={styles.username}>{username}</AppText>
       <View style={styles.bioRow}>
         <AppText style={styles.bio}>{bio}</AppText>
-        <Bio width={13} height={13} style={styles.bioIcon} />
       </View>
       <View style={styles.stats}>
         <View style={styles.statBox}>
@@ -47,17 +50,22 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           <AppText style={styles.statLabel}>Likes</AppText>
         </View>
       </View>
-      <View style={styles.actions}>
-        <TouchableOpacity 
-          style={styles.messageBtn}
-          onPress={() => router.push({ pathname: '/notification', params: { tab: 'message' } })}
-        >
-          <AppText style={styles.btnMessageText}>MESSAGE</AppText>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.followBtn}>
-          <AppText style={styles.btnText}>FOLLOW</AppText>
-        </TouchableOpacity>
-      </View>
+      {!isOwnProfile && (
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={styles.messageBtn}
+            onPress={onMessagePress || (() => router.push({ pathname: '/notification', params: { tab: 'message' } }))}
+          >
+            <AppText style={styles.btnMessageText}>MESSAGE</AppText>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.followBtn}
+            onPress={onFollowToggle}
+          >
+            <AppText style={styles.btnText}>{isFollowing ? 'FOLLOWING' : 'FOLLOW'}</AppText>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };
@@ -65,7 +73,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.primary,
     borderBottomLeftRadius: 15,
     borderBottomRightRadius: 15,
     paddingTop: 50,
@@ -79,14 +87,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     overflow: 'hidden',
   },
-  svgBackground: {
-    borderRadius: 15,
-  },
-  avatar: { width: 74, height: 74, borderRadius: 37, marginBottom: 6 },
+  avatar: { marginBottom: 6 },
   username: { color: COLORS.white, fontSize: 17, fontWeight: '700' },
   bioRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   bio: { color: COLORS.white, fontSize: 12, marginBottom: 6 },
-  bioIcon: { marginLeft: 5 },
   stats: { flexDirection: 'row', justifyContent: 'center', gap: 18, marginTop: 10 },
   statBox: { alignItems: 'center', width: 90 },
   statNumber: { color: COLORS.white, fontWeight: 'bold', fontSize: 17 },

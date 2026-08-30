@@ -4,6 +4,8 @@ import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { formatNumber } from '@/utils/format';
 
+import Avatar from '@/components/ui/Avatar';
+
 const { width } = Dimensions.get('window');
 
 interface CommunityHeaderProps {
@@ -26,8 +28,9 @@ const CommunityHeader: React.FC<CommunityHeaderProps> = ({ community, isJoining,
       </View>
 
       <View style={styles.infoContainer}>
-        <Image
-          source={community.avatarUrl ? { uri: community.avatarUrl } : require('@/assets/images/Avatar.png')}
+        <Avatar
+          uri={community.avatarUrl}
+          size={80}
           style={styles.avatar}
         />
         <View style={styles.titleRow}>

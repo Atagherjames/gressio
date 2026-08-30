@@ -1,5 +1,6 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
 import COLORS from '@/constants/colors';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { useCreatePost } from '@/hooks/usePost';
@@ -48,10 +49,6 @@ const CreateTrendScreen = () => {
     folderPath: 'POSTS',
     showSuccessToast: false,
   });
-
-  const userAvatar = user?.profileImage
-    ? { uri: user.profileImage }
-    : require('@/assets/images/Avatar.png');
 
   const username = user?.username
     ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.username
@@ -119,8 +116,8 @@ const CreateTrendScreen = () => {
         {/* ─── Preview area ───────────────────────────────────────── */}
         <View style={styles.mainComposeArea}>
           <View style={styles.userInfoRow}>
-            <Image source={userAvatar} style={styles.avatar} />
-            <View style={{ flex: 1 }}>
+            <Avatar uri={user?.profileImage} size={40} />
+            <View style={{ flex: 1, marginLeft: 12 }}>
               <AppText style={styles.username}>{username}</AppText>
               <AppText style={styles.handle}>@{handle}</AppText>
             </View>

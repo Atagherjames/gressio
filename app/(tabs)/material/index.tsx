@@ -5,6 +5,7 @@ import StudentCard from '@/components/icons/StudentCard';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
 import CustomInput from '@/components/ui/CustomInput';
 import DropdownSelector from '@/components/ui/DropdownSelector';
 import COLORS from '@/constants/colors';
@@ -123,10 +124,7 @@ const Index = () => {
         isGradient
         right={
           <View style={styles.avatarContainer}>
-            <Image
-              source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')}
-              style={styles.avatar}
-            />
+            <Avatar uri={user?.profileImage} size={32} />
           </View>
         }
       />

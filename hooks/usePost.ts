@@ -61,8 +61,10 @@ export const useUserFeed = (username: string, tab: string = 'ALL') => {
     queryKey: ['userFeed', username, tab],
     queryFn: ({ pageParam = 1 }) =>
       getUserFeedRequest(username, tab, pageParam as number),
-    getNextPageParam: (lastPage: any) =>
-      lastPage?.meta?.hasNextPage ? lastPage.meta.page + 1 : undefined,
+    getNextPageParam: (lastPage: any, allPages) => {
+      const items = Array.isArray(lastPage) ? lastPage : (lastPage?.data || []);
+      return items.length === PAGE_SIZE ? allPages.length + 1 : undefined;
+    },
     initialPageParam: 1,
     enabled: !!username,
   });

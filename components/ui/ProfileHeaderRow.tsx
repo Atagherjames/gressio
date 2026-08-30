@@ -1,19 +1,21 @@
-
 import ProfileSettingIcon from '@/components/icons/ProfileSetting';
 import SharedGradient from '@/components/ui/SharedGradient';
-import { useNavigation } from "@react-navigation/native";
 import { router, useSegments } from "expo-router";
 import React, { useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Svg, { Defs, Rect } from 'react-native-svg';
 import ProfileSideMenu from '../ProfileSideMenu';
 
+import HamburgerIcon from '@/assets/images/icons/hamburger.svg';
 import COLORS from '@/constants/colors';
 import { useTabStore } from '@/store/tabStore';
 import { Ionicons } from '@expo/vector-icons';
 
-const ProfileHeaderRow: React.FC = () => {
-  const navigation = useNavigation();
+interface ProfileHeaderRowProps {
+  isOwnProfile?: boolean;
+}
+
+const ProfileHeaderRow: React.FC<ProfileHeaderRowProps> = ({ isOwnProfile = true }) => {
   const segments = useSegments();
   const { activeTab: storeActiveTab } = useTabStore();
   const isTabsSpaceScreen =
@@ -23,52 +25,52 @@ const ProfileHeaderRow: React.FC = () => {
 
   const [showDropdown, setShowDropdown] = useState(false);
 
-  const handleEditProfile = () => {
-    setShowDropdown(false);
-    router.push('/(tabs)/edit-profile');
-  };
-
   return (
     <View style={styles.headerRow}>
-      <View style={StyleSheet.absoluteFill}>
-        <Svg width="100%" height="100%" preserveAspectRatio="none">
-          <Defs>
-            <SharedGradient id="profileHeaderGrad" />
-          </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill="url(#profileHeaderGrad)" />
-        </Svg>
-      </View>
+      {isTabsSpaceScreen && (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Svg width="100%" height="100%" preserveAspectRatio="none">
+            <Defs>
+              <SharedGradient id="spaceHeaderGrad" />
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#spaceHeaderGrad)" />
+          </Svg>
+        </View>
+      )}
 
       {!isTabsSpaceScreen && (
         <TouchableOpacity onPress={() => {
-          router.navigate(`/(tabs)/${storeActiveTab}` as any);
+          if (router.canGoBack()) {
+            router.back();
+          } else {
+            router.navigate(`/(tabs)/${storeActiveTab}` as any);
+          }
         }}>
           <Ionicons name="arrow-back" size={24} color={COLORS.white} />
         </TouchableOpacity>
       )}
       <View style={{ flex: 1 }} />
       <View style={{ position: 'relative' }}>
-        <TouchableOpacity onPress={() => {
-          if (!isTabsSpaceScreen) {
-            setShowDropdown(prev => !prev);
-          } else {
-            router.push('/space/settings');
-          }
-        }}>
-          {isTabsSpaceScreen
-            ? <ProfileSettingIcon width={24} height={24} />
-            : ""
-          }
-        </TouchableOpacity>
+        {isTabsSpaceScreen ? (
+          <TouchableOpacity onPress={() => router.push('/space/settings')}>
+            <ProfileSettingIcon width={24} height={24} />
+          </TouchableOpacity>
+        ) : isOwnProfile ? (
+          <TouchableOpacity onPress={() => setShowDropdown(prev => !prev)}>
+            <HamburgerIcon width={24} height={24} />
+          </TouchableOpacity>
+        ) : null}
 
-        <ProfileSideMenu
-          isOpen={showDropdown}
-          onClose={() => setShowDropdown(false)}
-          onNavigate={(routeStr) => {
-            setShowDropdown(false);
-            router.push(routeStr as any);
-          }}
-        />
+        {isOwnProfile && (
+          <ProfileSideMenu
+            isOpen={showDropdown}
+            onClose={() => setShowDropdown(false)}
+            onNavigate={(routeStr) => {
+              setShowDropdown(false);
+              router.push(routeStr as any);
+            }}
+          />
+        )}
       </View>
     </View>
   );

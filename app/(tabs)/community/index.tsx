@@ -55,7 +55,7 @@ const Index = () => {
       id: c.id,
       name: c.name,
       members: c.memberCount,
-      avatar: c.avatarUrl ? { uri: c.avatarUrl } : require('@/assets/images/Avatar.png'),
+      avatar: c.avatarUrl ? { uri: c.avatarUrl } : null,
       coverImage: c.coverImage ? { uri: c.coverImage } : null,
       isJoined: c.isJoined,
     }));

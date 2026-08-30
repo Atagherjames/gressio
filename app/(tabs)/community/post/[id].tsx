@@ -2,6 +2,7 @@ import CommunityNavbar from '@/components/community/CommunityNavBar';
 import TrendPostCard from '@/components/community/TrendPostCard';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
 import COLORS from '@/constants/colors';
 import { useAuth } from '@/hooks/ctx';
 import { useFileUpload } from '@/hooks/useFileUpload';
@@ -134,7 +135,7 @@ const PostDetailScreen = () => {
                 : 'User'
             }
               username={post.author?.username || 'user'}
-              profileImg={post.author?.profileImage ? { uri: post.author.profileImage } : require('@/assets/images/Avatar.png')}
+              profileImg={post.author?.profileImage || null}
               text={post.description || post.title}
               mediaUrls={post.mediaUrls || []}
               likeCount={post.likeCount}
@@ -156,7 +157,7 @@ const PostDetailScreen = () => {
                     <View style={styles.commentBubble}>
                       <View style={styles.commentHeader}>
                         <View style={styles.commentUserInfo}>
-                          <Image source={comment.author?.profileImage ? { uri: comment.author.profileImage } : require('@/assets/images/Avatar.png')} style={styles.commentAvatar} />
+                          <Avatar uri={comment.author?.profileImage} size={32} style={styles.commentAvatar} />
                           <View>
                             <AppText style={styles.commentUsername}>{comment.author?.username || 'User'}</AppText>
                             <AppText style={styles.commentHandle}>@{comment.author?.university || 'User'}</AppText>
@@ -195,7 +196,7 @@ const PostDetailScreen = () => {
                     </View>
                   )}
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Image source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')} style={styles.commentAvatar} />
+                    <Avatar uri={user?.profileImage} size={32} style={styles.commentAvatar} />
                     <TextInput
                       style={styles.textInput}
                       placeholder="Add your comment"

@@ -1,6 +1,7 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
 import COLORS from '@/constants/colors';
 import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
@@ -61,10 +62,7 @@ const Index = () => {
         }
         right={
           <View style={styles.avatarContainer}>
-            <Image
-              source={user?.profileImage ? { uri: user.profileImage } : require('@/assets/images/Avatar.png')}
-              style={styles.avatar}
-            />
+            <Avatar uri={user?.profileImage} size={32} />
           </View>
         }
       />

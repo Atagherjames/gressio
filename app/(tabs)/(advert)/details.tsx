@@ -6,6 +6,7 @@ import PostAdModal from '@/components/advert/PostAdModal';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import Avatar from '@/components/ui/Avatar';
 import CustomInput from '@/components/ui/CustomInput';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
@@ -220,8 +221,9 @@ export default function Index() {
         <View style={styles.innerPadding}>
           <View style={styles.sponsorStrip}>
             <View style={styles.sponsorLeft}>
-              <Image
-                source={ad?.user?.profileImage ? { uri: ad.user.profileImage } : require('@/assets/images/profile.png')}
+              <Avatar
+                uri={ad?.user?.profileImage}
+                size={34}
                 style={styles.sponsorAvatar}
               />
               <View style={styles.sponsorTextCol}>

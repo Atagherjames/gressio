@@ -73,7 +73,7 @@ const Index = () => {
               authorId={item.author?.id}
               name={item.author ? `${item.author.firstName ?? ''} ${item.author.lastName ?? ''}`.trim() || item.author.username : 'User'}
               username={item.author?.username || 'user'}
-              profileImg={item.author?.profileImage ? { uri: item.author.profileImage } : require('@/assets/images/Avatar.png')}
+              profileImg={item.author?.profileImage || null}
               text={item.description || item.title}
               mediaUrls={item.mediaUrls || []}
               likeCount={item.likeCount}

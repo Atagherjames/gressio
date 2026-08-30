@@ -12,6 +12,8 @@ import {
   View,
 } from 'react-native';
 
+import Avatar from '@/components/ui/Avatar';
+
 const CommunityCard: React.FC<CommunityCardProps> = ({ community, onPress, onJoin }) => {
   const router = useRouter();
 
@@ -24,10 +26,9 @@ const CommunityCard: React.FC<CommunityCardProps> = ({ community, onPress, onJoi
       {/* Avatar + flag */}
       <View style={styles.avatarOuter}>
         <View style={styles.avatarWrapper}>
-          <Image
+          <Avatar
             source={community.avatar}
-            style={styles.avatar}
-            resizeMode="cover"
+            size={AVATAR_SIZE}
           />
         </View>
 

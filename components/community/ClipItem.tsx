@@ -37,7 +37,7 @@ const ClipItem = React.memo(({ item, isActive, onCommentPress, height, bottomPad
     setLiked(item.isLiked ?? false);
     setLocalLikeCount(item.likeCount ?? 0);
     setIsFollowing(item.author?.isFollowing ?? item.isFollowing ?? false);
-  }, [item.id]);
+  }, [item.id, item.author?.isFollowing, item.isFollowing, item.isLiked, item.likeCount]);
 
   const player = useVideoPlayer(item.mediaUrl ?? '', (p) => {
     p.loop = true;
@@ -166,19 +166,19 @@ const ClipItem = React.memo(({ item, isActive, onCommentPress, height, bottomPad
 
 
           {item.author?.profileImage ? (
-            <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
+            <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/profile', params: { userId: item.author?.id } })}>
               <Image
                 source={{ uri: item.author?.profileImage }}
                 style={styles.authorAvatar}
               />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
+            <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/profile', params: { userId: item.author?.id } })}>
               <Ionicons name="person-circle" size={50} color={COLORS.white} />
             </TouchableOpacity>
           )}
           <View style={{ flex: 1 }}>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
+            <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/profile', params: { userId: item.author?.id } })}>
               <AppText style={styles.authorName}>
                 {item.author?.username?.toUpperCase() ?? 'USER'}
               </AppText>
@@ -191,7 +191,7 @@ const ClipItem = React.memo(({ item, isActive, onCommentPress, height, bottomPad
           </View>
           {user?.id !== item.author?.id && (
             <TouchableOpacity
-              style={[styles.followBtn, isFollowing && { borderColor: COLORS.grey, backgroundColor: COLORS.grey }]}
+              style={[styles.followBtn]}
               onPress={() => {
                 if (!item.author?.username) return;
                 const previousState = isFollowing;
