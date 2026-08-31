@@ -45,3 +45,10 @@ export const forgotPasswordSchema = z.object({
   identifier: identifierSchema,
 });
 export type ForgotPasswordSchema = z.infer<typeof forgotPasswordSchema>;
+
+export const jambRegSchema = z.string()
+  .min(1, 'JAMB registration number is required')
+  .regex(/^[0-9]{8,12}[a-zA-Z]{2}$/, 'Must be a valid JAMB registration number (e.g. 12345678AB)');
+
+
+

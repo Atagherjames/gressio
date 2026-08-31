@@ -1,27 +1,40 @@
+import ComingSoonModal from '@/components/ComingSoonModal';
 import AdvertIcon from '@/components/icons/Advert';
-// import ChatIcon from '@/components/icons/Chat';
-// import ExploreIcon from '@/components/icons/Explore';
-// import OpportunityIcon from '@/components/icons/Opportunity';
+import ChatIcon from '@/components/icons/Chat';
+import ExploreIcon from '@/components/icons/Explore';
+import OpportunityIcon from '@/components/icons/Opportunity';
 import StudyAIIcon from '@/components/icons/StudyAI';
 import TaskEventIcon from '@/components/icons/TaskEvent';
 import GradientText from '@/components/ui/GradientText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const QUICK_ACTIONS = [
-  // { id: 'opportunity', title: 'Opportunity', icon: OpportunityIcon, route: '' },
-  { id: 'studyai', title: 'Study AI', icon: StudyAIIcon, route: '/(tabs)/studyai' },
-  // { id: 'chat', title: 'Chat', icon: ChatIcon, route: '/(tabs)/space/chats' },
-  { id: 'advertize', title: 'Advertize', icon: AdvertIcon, route: '/(tabs)/(advert)/main' },
-  { id: 'task', title: 'Task', icon: TaskEventIcon, route: '/(tabs)/space/timetable' },
-  { id: 'event', title: 'Event', icon: TaskEventIcon, route: '/(tabs)/space/add-event' },
-  // { id: 'explore', title: 'Explore', icon: ExploreIcon, route: '/(tabs)/community' },
+  { id: 'opportunity', title: 'Opportunity', icon: OpportunityIcon, route: '', comingSoon: true },
+  { id: 'studyai', title: 'Study AI', icon: StudyAIIcon, route: '/(tabs)/studyai', comingSoon: true },
+  { id: 'chat', title: 'Chat', icon: ChatIcon, route: '/(tabs)/space/chats', comingSoon: true },
+  { id: 'advertize', title: 'Advertize', icon: AdvertIcon, route: '/(tabs)/(advert)/main', comingSoon: false },
+  { id: 'task', title: 'Task', icon: TaskEventIcon, route: '/(tabs)/space/timetable', comingSoon: false },
+  { id: 'event', title: 'Event', icon: TaskEventIcon, route: '/(tabs)/space/add-event', comingSoon: false },
+  { id: 'explore', title: 'Explore', icon: ExploreIcon, route: '/(tabs)/community', comingSoon: true },
 ];
 
 export default function QuickActions() {
+  const [comingSoonVisible, setComingSoonVisible] = useState(false);
+  const [selectedFeature, setSelectedFeature] = useState('');
+
+  const handlePress = (item: (typeof QUICK_ACTIONS)[0]) => {
+    if (item.comingSoon || !item.route) {
+      setSelectedFeature(item.title);
+      setComingSoonVisible(true);
+    } else {
+      router.push(item.route as any);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -31,7 +44,11 @@ export default function QuickActions() {
       >
         {QUICK_ACTIONS.map((item, index) => (
           <View key={item.id} style={styles.itemWrapper}>
-            <TouchableOpacity style={styles.item} activeOpacity={0.7} onPress={() => item.route && router.push(item.route as any)}>
+            <TouchableOpacity
+              style={styles.item}
+              activeOpacity={0.7}
+              onPress={() => handlePress(item)}
+            >
               <View style={styles.iconContainer}>
                 <item.icon />
               </View>
@@ -45,6 +62,12 @@ export default function QuickActions() {
           </View>
         ))}
       </ScrollView>
+
+      <ComingSoonModal
+        visible={comingSoonVisible}
+        onClose={() => setComingSoonVisible(false)}
+        title={selectedFeature}
+      />
     </View>
   );
 }

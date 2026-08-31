@@ -2,6 +2,7 @@ import DownloadIcon from "@/assets/images/icons/download-icon.svg";
 import SpaceIcon from "@/assets/images/icons/myspace.svg";
 import StudyAI from "@/assets/images/icons/study-ai.svg";
 import StudyProgress from "@/assets/images/icons/study-progress.svg";
+import ComingSoonModal from '@/components/ComingSoonModal';
 import CourseVideoList from '@/components/CourseVideoList';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import StatsRow from '@/components/StatsRow';
@@ -26,6 +27,8 @@ const Index = () => {
   const { data: courses, isLoading: coursesLoading } = useGetCourses('STUDENT', undefined, 1, 5);
   const { data: realStats, isLoading: statsLoading } = useGetStudentStats();
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
+  const [comingSoonVisible, setComingSoonVisible] = useState(false);
+  const [selectedFeature, setSelectedFeature] = useState('');
   const router = useRouter();
 
   return (
@@ -77,16 +80,19 @@ const Index = () => {
         {/* Action Row */}
         <View style={styles.actionRow}>
           {[
-            { icon: <StudyProgress width={25} height={25} />, label: 'Study progress', route: null },
-            { icon: <SpaceIcon width={25} height={25} />, label: 'My Space', route: '/(tabs)/space' },
-            { icon: <StudyAI width={30} height={22} />, label: 'Study AI', route: '/(tabs)/studyai' },
-            { icon: <DownloadIcon width={21} height={21} />, label: 'Download', route: '/(tabs)/downloads' }
+            { icon: <StudyProgress width={25} height={25} />, label: 'Study progress', route: null, comingSoon: true },
+            { icon: <SpaceIcon width={25} height={25} />, label: 'My Space', route: '/(tabs)/space', comingSoon: false },
+            { icon: <StudyAI width={30} height={22} />, label: 'Study AI', route: '/(tabs)/studyai', comingSoon: true },
+            { icon: <DownloadIcon width={21} height={21} />, label: 'Download', route: '/(tabs)/downloads', comingSoon: false }
           ].map((item, index) => (
             <TouchableOpacity
               key={index}
               style={styles.actionBox}
               onPress={() => {
-                if (item.route) {
+                if (item.comingSoon || !item.route) {
+                  setSelectedFeature(item.label);
+                  setComingSoonVisible(true);
+                } else {
                   router.push(item.route as any);
                 }
               }}
@@ -98,6 +104,12 @@ const Index = () => {
             </TouchableOpacity>
           ))}
         </View>
+
+        <ComingSoonModal
+          visible={comingSoonVisible}
+          onClose={() => setComingSoonVisible(false)}
+          title={selectedFeature}
+        />
 
         {/* Video Section */}
         <View style={styles.allCoursesRow}>

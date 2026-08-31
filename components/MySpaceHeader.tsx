@@ -1,6 +1,7 @@
 import Call from "@/assets/images/icons/call.svg";
 import Chat from "@/assets/images/icons/chat.svg";
 import Family from "@/assets/images/icons/family.svg";
+import ComingSoonModal from '@/components/ComingSoonModal';
 import AppText from '@/components/ui/AppText';
 import Avatar from '@/components/ui/Avatar';
 import SharedGradient from '@/components/ui/SharedGradient';
@@ -8,8 +9,7 @@ import COLORS from '@/constants/colors';
 import { FONTS } from "@/constants/font";
 import { formatStat } from '@/hooks/function';
 import { ProfileHeaderProps } from "@/types/screen";
-import { router } from "expo-router";
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
 
@@ -23,6 +23,14 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
   likes,
   profilePic,
 }) => {
+  const [comingSoonVisible, setComingSoonVisible] = useState(false);
+  const [selectedFeature, setSelectedFeature] = useState('');
+
+  const handleOpenComingSoon = (featureName: string) => {
+    setSelectedFeature(featureName);
+    setComingSoonVisible(true);
+  };
+
   return (
     <View style={styles.outerContainer}>
       <View style={styles.gradientArea}>
@@ -60,35 +68,34 @@ const MySpaceHeader: React.FC<ProfileHeaderProps> = ({
       <View style={styles.floatingIconRow}>
         <TouchableOpacity
           style={styles.iconCircle}
-          onPress={() => router.push("/(tabs)/space/community")}
+          activeOpacity={0.8}
+          onPress={() => handleOpenComingSoon('Community')}
         >
           <Family width={22} height={22} />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.iconCircle}
-          onPress={() =>
-            router.push({
-              pathname: "/(tabs)/space/chats",
-              params: { tab: "chats" },
-            })
-          }
+          activeOpacity={0.8}
+          onPress={() => handleOpenComingSoon('Chat')}
         >
           <Chat width={22} height={22} />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.iconCircle}
-          onPress={() =>
-            router.push({
-              pathname: "/(tabs)/space/chats",
-              params: { tab: "calls" },
-            })
-          }
+          activeOpacity={0.8}
+          onPress={() => handleOpenComingSoon('Calls')}
         >
           <Call width={22} height={22} />
         </TouchableOpacity>
       </View>
+
+      <ComingSoonModal
+        visible={comingSoonVisible}
+        onClose={() => setComingSoonVisible(false)}
+        title={selectedFeature}
+      />
     </View>
   );
 };

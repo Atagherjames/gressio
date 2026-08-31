@@ -40,10 +40,11 @@ const Index = () => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      let promptTopic = 'General Knowledge';
+      let promptTopic = '';
 
-      const enrolledCoursesText = courses
-        ?.filter((c: any) => c.isEnrolled)
+      const coursesList = Array.isArray(courses) ? courses : (courses as any)?.data || [];
+      const enrolledCoursesText = coursesList
+        .filter((c: any) => c.isEnrolled)
         .map((c: any) => c.title)
         .join(', ');
 
@@ -51,9 +52,19 @@ const Index = () => {
         promptTopic = topic;
       } else if (enrolledCoursesText) {
         promptTopic = enrolledCoursesText;
+      } else if (user?.department) {
+        promptTopic = `${user.department}${user.level ? ` (${user.level} level)` : ''}`;
       } else if (user?.courseOfStudy) {
-        promptTopic = user.courseOfStudy;
+        promptTopic = `${user.courseOfStudy}${user.level ? ` (${user.level} level)` : ''}`;
+      } else if (user?.aspirantCourseOfChoice) {
+        promptTopic = user.aspirantCourseOfChoice;
+      } else if (user?.faculty) {
+        promptTopic = user.faculty;
+      } else {
+        promptTopic = 'University General Studies and Sciences';
       }
+
+      console.log('[AnswerPQ] Final AI Prompt Topic Selected:', promptTopic);
 
       const promptText = `Generate 10 practice questions for the topic: ${promptTopic}.`;
 
@@ -102,7 +113,7 @@ const Index = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [topic, user?.courseOfStudy]);
+  }, [topic, courses, user]);
 
   useEffect(() => {
     fetchQuestions();

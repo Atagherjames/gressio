@@ -1,3 +1,4 @@
+import ComingSoonModal from "@/components/ComingSoonModal";
 import AddCourseIcon from "@/assets/images/icons/add-course.svg";
 import AnswerPQ from "@/assets/images/icons/answer-pq.svg";
 import BookIcon from "@/assets/images/icons/book.svg";
@@ -9,35 +10,53 @@ import StudyProgress from "@/assets/images/icons/study-progress.svg";
 import AppText from '@/components/ui/AppText';
 import COLORS from "@/constants/colors";
 import { router } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 const gridCards = [
-  { label: 'Courses', icon: <BookIcon width={25} height={25} color="#fff" />, route: '/(tabs)/courses' },
-  { label: 'Chat', icon: <ChatSolid width={25} height={25} />, route: '/(tabs)/space/chats' },
-  { label: 'Study AI', icon: <StudyAI width={30} height={22} />, route: '/(tabs)/studyai' },
-  { label: 'Answer PQ', icon: <AnswerPQ width={30} height={18} />, route: '/(tabs)/answer-pq' },
-  { label: 'Add a Course', icon: <AddCourseIcon width={25} height={25} color="#fff" />, route: '/(tabs)/add-course' },
-  { label: 'Download', icon: <DownloadIcon width={21} height={21} />, route: '/(tabs)/downloads' },
+  { label: 'Courses', icon: <BookIcon width={25} height={25} color="#fff" />, route: '/(tabs)/courses', comingSoon: false },
+  { label: 'Chat', icon: <ChatSolid width={25} height={25} />, route: '/(tabs)/space/chats', comingSoon: true },
+  { label: 'Study AI', icon: <StudyAI width={30} height={22} />, route: '/(tabs)/studyai', comingSoon: true },
+  { label: 'Answer PQ', icon: <AnswerPQ width={30} height={18} />, route: '/(tabs)/answer-pq', comingSoon: false },
+  { label: 'Add a Course', icon: <AddCourseIcon width={25} height={25} color="#fff" />, route: '/(tabs)/add-course', comingSoon: false },
+  { label: 'Download', icon: <DownloadIcon width={21} height={21} />, route: '/(tabs)/downloads', comingSoon: false },
 ];
 
-const DarkCardGrid = () => (
-  <View style={styles.gridSection}>
-    {gridCards.map((item, idx) => (
-      <TouchableOpacity
-        key={item.label}
-        style={styles.gridCard}
-        activeOpacity={0.8}
-        onPress={() => {
-          if (item.route) router.push(item.route as any);
-        }}
-      >
-        {item.icon}
-        <AppText style={styles.gridLabel}>{item.label}</AppText>
-      </TouchableOpacity>
-    ))}
-  </View>
-);
+const DarkCardGrid = () => {
+  const [comingSoonVisible, setComingSoonVisible] = useState(false);
+  const [selectedFeature, setSelectedFeature] = useState('');
+
+  const handlePress = (item: (typeof gridCards)[0]) => {
+    if (item.comingSoon || !item.route) {
+      setSelectedFeature(item.label);
+      setComingSoonVisible(true);
+    } else {
+      router.push(item.route as any);
+    }
+  };
+
+  return (
+    <View style={styles.gridSection}>
+      {gridCards.map((item) => (
+        <TouchableOpacity
+          key={item.label}
+          style={styles.gridCard}
+          activeOpacity={0.8}
+          onPress={() => handlePress(item)}
+        >
+          {item.icon}
+          <AppText style={styles.gridLabel}>{item.label}</AppText>
+        </TouchableOpacity>
+      ))}
+
+      <ComingSoonModal
+        visible={comingSoonVisible}
+        onClose={() => setComingSoonVisible(false)}
+        title={selectedFeature}
+      />
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   gridSection: {

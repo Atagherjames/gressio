@@ -12,11 +12,12 @@ import COLORS from '@/constants/colors';
 import { OTHERS_EMPLOYMENT_DATA, OTHERS_GOAL_DATA, OTHERS_INTEREST_DATA } from '@/constants/dropdownData';
 import { useUpdateStudyProfile } from '@/hooks/useUser';
 import { useAuthStore } from '@/store/auth';
+import { jambRegSchema } from '@/utils/schemas';
 import * as Burnt from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Dimensions, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Dimensions, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 const { width } = Dimensions.get('window');
@@ -32,6 +33,7 @@ const Index = () => {
   const [aspirantSchool, setAspirantSchool] = useState('');
   const [aspirantCourse, setAspirantCourse] = useState('');
   const [jambReg, setJambReg] = useState('');
+  const [jambError, setJambError] = useState<string | null>(null);
   const [allowCheck, setAllowCheck] = useState(true);
 
   // Student State
@@ -50,6 +52,23 @@ const Index = () => {
 
   const user = useAuthStore((state: any) => state.user);
   const { mutateAsync: updateStudyProfile, isPending: isSubmitting } = useUpdateStudyProfile();
+
+  const handleJambChange = (text: string) => {
+    const formatted = text.toUpperCase().replace(/\s+/g, '');
+    setJambReg(formatted);
+
+    if (!formatted) {
+      setJambError(null);
+      return;
+    }
+
+    const result = jambRegSchema.safeParse(formatted);
+    if (!result.success) {
+      setJambError(result.error.issues[0]?.message || 'Invalid JAMB number');
+    } else {
+      setJambError(null);
+    }
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -75,6 +94,11 @@ const Index = () => {
       if (type === 'aspirant') {
         if (!aspirantSchool || !aspirantCourse || !jambReg) {
           Burnt.toast({ title: 'Missing fields', message: 'Please fill out all required fields to continue.', preset: 'error', duration: 3 });
+          return;
+        }
+        const result = jambRegSchema.safeParse(jambReg);
+        if (!result.success) {
+          setJambError(result.error.issues[0]?.message || 'Invalid JAMB number');
           return;
         }
         payload = {
@@ -115,6 +139,8 @@ const Index = () => {
     } catch (e) {
     }
   };
+
+  const isAspirantValid = Boolean(aspirantSchool && aspirantCourse && jambReg && !jambError);
 
   return (
     <ScreenWrapper bg={COLORS.white}>
@@ -172,7 +198,10 @@ const Index = () => {
                 <CustomInput
                   placeholder="JAMB REG NUMBER"
                   value={jambReg}
-                  onChangeText={setJambReg}
+                  onChangeText={handleJambChange}
+                  autoCapitalize="characters"
+                  maxLength={14}
+                  error={jambError || undefined}
                 />
               </View>
 
@@ -189,8 +218,9 @@ const Index = () => {
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.continueButton}
+                style={[styles.continueButton, !isAspirantValid && { opacity: 0.5 }]}
                 onPress={() => handleContinue('aspirant')}
+                disabled={!isAspirantValid}
               >
                 <AppText style={styles.continueButtonText}>CONTINUE</AppText>
               </TouchableOpacity>

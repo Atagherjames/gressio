@@ -1,9 +1,11 @@
 import CenterTabButton from '@/components/CenterTabButton';
 import CustomTabButton from '@/components/CustomTabButton';
+import StudyReminderModal from '@/components/StudyReminderModal';
 import SharedGradient from '@/components/ui/SharedGradient';
 import COLORS from '@/constants/colors';
 import { PAGES_TO_HIDE_TAB_BAR, SHARED_SCREENS, TAB_SCREENS } from '@/constants/screens';
 import { useAuth } from '@/hooks/ctx';
+import { useStudyReminder } from '@/hooks/useStudyReminder';
 import { useTabStore } from '@/store/tabStore';
 import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import { Redirect, Tabs, router, useSegments } from 'expo-router';
@@ -69,63 +71,80 @@ export default function TabLayout() {
     const hideTabBar = segments.some(segment => PAGES_TO_HIDE_TAB_BAR.includes(segment as string));
     const { setActiveTab } = useTabStore();
     const { isLoggedIn } = useAuth();
+    const {
+        showReminder,
+        minutesAway,
+        resumeStudy,
+        snooze,
+        dismiss,
+    } = useStudyReminder();
 
     if (!isLoggedIn) {
         return <Redirect href="/login" />;
     }
 
     return (
-        <Tabs
-            screenOptions={{
-                tabBarShowLabel: false,
-                tabBarStyle: [
-                    styles.tabBarStyle,
-                    {
-                        bottom: 0,
-                        height: 70 + insets.bottom,
-                        paddingBottom: insets.bottom,
-                        display: hideTabBar ? 'none' : 'flex',
-                    },
-                ],
-                tabBarBackground: () => <CustomTabBarBackground />,
-                headerShown: false,
-            }}
-        >
-            {TAB_SCREENS.map((screen) => (
-                <Tabs.Screen
-                    key={screen.name}
-                    name={screen.name}
-                    options={{
-                        title: screen.title,
-                        tabBarButton: (props: BottomTabBarButtonProps) =>
-                            screen.isCenter ? (
-                                <CenterTabButton tabName={screen.name} {...props} />
-                            ) : (
-                                <CustomTabButton icon={screen.icon!} title={screen.title} tabName={screen.name} {...props} />
-                            ),
-                    }}
-                    listeners={({ navigation, route }) => ({
-                        ...(screen.name !== 'index' ? getTabPressListener({ navigation, route }) : {}),
-                        focus: () => setActiveTab(screen.name),
-                    })}
-                />
-            ))}
-
-            {SHARED_SCREENS.map((name) => {
-                const shouldHide = PAGES_TO_HIDE_TAB_BAR.some(p => name.includes(p));
-                return (
+        <>
+            <Tabs
+                screenOptions={{
+                    tabBarShowLabel: false,
+                    tabBarStyle: [
+                        styles.tabBarStyle,
+                        {
+                            bottom: 0,
+                            height: 70 + insets.bottom,
+                            paddingBottom: insets.bottom,
+                            display: hideTabBar ? 'none' : 'flex',
+                        },
+                    ],
+                    tabBarBackground: () => <CustomTabBarBackground />,
+                    headerShown: false,
+                }}
+            >
+                {TAB_SCREENS.map((screen) => (
                     <Tabs.Screen
-                        key={name}
-                        name={name}
+                        key={screen.name}
+                        name={screen.name}
                         options={{
-                            href: null,
-                            headerShown: false,
-                            ...(shouldHide ? { tabBarStyle: { display: 'none' } } : {})
+                            title: screen.title,
+                            tabBarButton: (props: BottomTabBarButtonProps) =>
+                                screen.isCenter ? (
+                                    <CenterTabButton tabName={screen.name} {...props} />
+                                ) : (
+                                    <CustomTabButton icon={screen.icon!} title={screen.title} tabName={screen.name} {...props} />
+                                ),
                         }}
+                        listeners={({ navigation, route }) => ({
+                            ...(screen.name !== 'index' ? getTabPressListener({ navigation, route }) : {}),
+                            focus: () => setActiveTab(screen.name),
+                        })}
                     />
-                );
-            })}
-        </Tabs>
+                ))}
+
+                {SHARED_SCREENS.map((name) => {
+                    const shouldHide = PAGES_TO_HIDE_TAB_BAR.some(p => name.includes(p));
+                    return (
+                        <Tabs.Screen
+                            key={name}
+                            name={name}
+                            options={{
+                                href: null,
+                                headerShown: false,
+                                ...(shouldHide ? { tabBarStyle: { display: 'none' } } : {})
+                            }}
+                        />
+                    );
+                })}
+            </Tabs>
+
+            <StudyReminderModal
+                visible={showReminder}
+                onClose={dismiss}
+                onResumeStudy={resumeStudy}
+                onSnooze={snooze}
+                minutesAway={minutesAway}
+            />
+        </>
     );
 }
 

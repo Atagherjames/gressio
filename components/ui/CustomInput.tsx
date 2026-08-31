@@ -1,7 +1,7 @@
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { CustomInputProps } from '@/types/screen';
-import AppText from '@/components/ui/AppText';
 import React, { useState } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -20,6 +20,8 @@ export default function CustomInput({
   editable,
   error,
   onBlur,
+  autoCapitalize,
+  autoCorrect,
   InputComponent = TextInput,
 }: CustomInputProps) {
   const [isFocused, setIsFocused] = useState(false);
@@ -43,6 +45,8 @@ export default function CustomInput({
           maxLength={maxLength}
           multiline={multiline}
           editable={editable}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
         />
         {icon && (
           <TouchableOpacity onPress={onIconPress} style={styles.iconContainer}>

@@ -109,6 +109,8 @@ export interface CustomInputProps {
   error?: string;
   onBlur?: () => void;
   InputComponent?: any;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
 }
 
 export interface AppHeaderProps {
@@ -167,6 +169,21 @@ export interface LoginRequiredModalProps {
   visible: boolean;
   onClose: () => void;
   onLoginPress?: () => void;
+}
+
+export interface ComingSoonModalProps {
+  visible: boolean;
+  onClose: () => void;
+  title?: string;
+  description?: string;
+}
+
+export interface StudyReminderModalProps {
+  visible: boolean;
+  onClose: () => void;
+  onResumeStudy: () => void;
+  onSnooze?: () => void;
+  minutesAway?: number;
 }
 
 export interface Pdf {

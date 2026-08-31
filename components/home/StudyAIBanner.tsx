@@ -1,20 +1,30 @@
-import { router } from 'expo-router';
-import React from 'react';
+import ComingSoonModal from '@/components/ComingSoonModal';
+import React, { useState } from 'react';
 import { Image, StyleSheet, TouchableOpacity } from 'react-native';
 
 export default function StudyAIBanner() {
+  const [comingSoonVisible, setComingSoonVisible] = useState(false);
+
   return (
-    <TouchableOpacity 
-      style={styles.container} 
-      activeOpacity={0.8}
-      onPress={() => router.push('/(tabs)/studyai')}
-    >
-      <Image 
-        source={require('@/assets/images/study_AI.png')} 
-        style={styles.bannerImage}
-        resizeMode="contain"
+    <>
+      <TouchableOpacity 
+        style={styles.container} 
+        activeOpacity={0.8}
+        onPress={() => setComingSoonVisible(true)}
+      >
+        <Image 
+          source={require('@/assets/images/study_AI.png')} 
+          style={styles.bannerImage}
+          resizeMode="contain"
+        />
+      </TouchableOpacity>
+
+      <ComingSoonModal
+        visible={comingSoonVisible}
+        onClose={() => setComingSoonVisible(false)}
+        title="Study AI"
       />
-    </TouchableOpacity>
+    </>
   );
 }
 
