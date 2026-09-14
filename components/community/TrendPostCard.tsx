@@ -1,11 +1,15 @@
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
-import { useDeletePost, useLikePost } from '@/hooks/usePost';
+import { useDeletePost, useLikePost, useUpdatePost, useReportPost } from '@/hooks/usePost';
+import EditPostModal from './EditPostModal';
+import ReportPostModal from './ReportPostModal';
 import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Image, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, Dimensions, FlatList, Image, Modal, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 import { TrendPostCardProps } from '@/types/screen';
 
@@ -13,15 +17,25 @@ import Avatar from '@/components/ui/Avatar';
 
 // ─── Image Grid ───────────────────────────────────────────────────────────────
 
-const ImageGrid: React.FC<{ images: string[] }> = ({ images }) => {
+const TouchableImage = ({ uri, style, onPress }: { uri: string; style: any; onPress: () => void }) => (
+  <TouchableOpacity style={style} activeOpacity={0.9} onPress={onPress}>
+    <Image
+      source={{ uri }}
+      style={{ width: '100%', height: '100%', borderRadius: style.borderRadius || 0 }}
+      resizeMode="cover"
+    />
+  </TouchableOpacity>
+);
+
+const ImageGrid: React.FC<{ images: string[]; onImagePress: (index: number) => void }> = ({ images, onImagePress }) => {
   if (images.length === 0) return null;
 
   if (images.length === 1) {
     return (
-      <Image
-        source={{ uri: images[0] }}
+      <TouchableImage
+        uri={images[0]}
         style={styles.singleImage}
-        resizeMode="cover"
+        onPress={() => onImagePress(0)}
       />
     );
   }
@@ -30,7 +44,7 @@ const ImageGrid: React.FC<{ images: string[] }> = ({ images }) => {
     return (
       <View style={styles.gridRow}>
         {images.map((img, i) => (
-          <Image key={i} source={{ uri: img }} style={styles.halfImage} resizeMode="cover" />
+          <TouchableImage key={i} uri={img} style={styles.halfImage} onPress={() => onImagePress(i)} />
         ))}
       </View>
     );
@@ -45,14 +59,17 @@ const ImageGrid: React.FC<{ images: string[] }> = ({ images }) => {
     <View>
       {rows.map((row, ri) => (
         <View key={ri} style={styles.gridRow}>
-          {row.map((img, ci) => (
-            <Image
-              key={ci}
-              source={{ uri: img }}
-              style={row.length === 1 ? styles.singleImage : styles.halfImage}
-              resizeMode="cover"
-            />
-          ))}
+          {row.map((img, ci) => {
+            const index = ri * 2 + ci;
+            return (
+              <TouchableImage
+                key={ci}
+                uri={img}
+                style={row.length === 1 ? styles.singleImage : styles.halfImage}
+                onPress={() => onImagePress(index)}
+              />
+            );
+          })}
         </View>
       ))}
     </View>
@@ -80,13 +97,24 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
   const { user } = useAuthStore();
   const { mutate: likePost } = useLikePost();
   const deletePostMutation = useDeletePost();
+  const updatePostMutation = useUpdatePost();
+  const reportPostMutation = useReportPost();
   const [liked, setLiked] = useState(isLiked);
   const [localLikeCount, setLocalLikeCount] = useState(likeCount);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [initialIndex, setInitialIndex] = useState(0);
+  const [currentText, setCurrentText] = useState(text);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [reportModalVisible, setReportModalVisible] = useState(false);
 
   useEffect(() => {
     setLiked(isLiked);
     setLocalLikeCount(likeCount);
   }, [isLiked, likeCount]);
+
+  useEffect(() => {
+    setCurrentText(text);
+  }, [text]);
 
   const handleLike = () => {
     const wasLiked = liked;
@@ -116,13 +144,28 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
     ]);
   };
 
+  const handleOptions = () => {
+    if (user?.id === authorId) {
+      Alert.alert('Post Options', 'Manage your post', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Edit Post', onPress: () => setEditModalVisible(true) },
+        { text: 'Delete Post', style: 'destructive', onPress: handleDelete },
+      ]);
+    } else {
+      Alert.alert('Post Options', '', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Report Post', style: 'destructive', onPress: () => setReportModalVisible(true) },
+      ]);
+    }
+  };
+
   return (
     <View style={styles.cardContainer}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.userInfo}
-          onPress={() => authorId && router.push({ pathname: '/(tabs)/profile', params: { userId: authorId } })}
+          onPress={() => authorId && router.navigate({ pathname: '/(tabs)/profile', params: { userId: authorId } })}
           activeOpacity={0.8}
         >
           <Avatar source={profileImg} size={36} style={{ marginRight: 8 }} />
@@ -134,21 +177,22 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
             </View>
           </View>
         </TouchableOpacity>
-        {user?.id === authorId && (
-          <TouchableOpacity onPress={handleDelete}>
-            <Ionicons name="ellipsis-vertical" size={20} color={COLORS.primary} />
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity onPress={handleOptions} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+          <Ionicons name="ellipsis-vertical" size={20} color={COLORS.primary} />
+        </TouchableOpacity>
       </View>
 
       {/* Content */}
       <TouchableOpacity
-        onPress={() => !disableNavigation && router.push(`/(tabs)/community/post/${id}${communityId ? `?communityId=${communityId}` : ''}` as any)}
+        onPress={() => !disableNavigation && router.navigate(`/(tabs)/community/post/${id}${communityId ? `?communityId=${communityId}` : ''}` as any)}
         activeOpacity={disableNavigation ? 1 : 0.8}
       >
-        <AppText style={styles.postText}>{text}</AppText>
+        <AppText style={styles.postText}>{currentText}</AppText>
         <View style={styles.imageContainer}>
-          <ImageGrid images={mediaUrls} />
+          <ImageGrid images={mediaUrls} onImagePress={(index) => {
+            setInitialIndex(index);
+            setModalVisible(true);
+          }} />
         </View>
       </TouchableOpacity>
 
@@ -165,7 +209,7 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
 
         <TouchableOpacity
           style={styles.actionBtn}
-          onPress={() => !disableNavigation && router.push(`/(tabs)/community/post/${id}${communityId ? `?communityId=${communityId}` : ''}` as any)}
+          onPress={() => !disableNavigation && router.navigate(`/(tabs)/community/post/${id}${communityId ? `?communityId=${communityId}` : ''}` as any)}
           activeOpacity={disableNavigation ? 1 : 0.2}
         >
           <Ionicons name="chatbubble-ellipses" size={18} color={COLORS.white} />
@@ -177,6 +221,47 @@ const TrendPostCard: React.FC<TrendPostCardProps> = ({
           <AppText style={styles.actionText}>{shareCount && shareCount > 0 ? shareCount : 'Share'}</AppText>
         </TouchableOpacity>
       </View>
+
+      {/* Full Screen Image Viewer */}
+      <Modal visible={modalVisible} transparent={true} animationType="fade" onRequestClose={() => setModalVisible(false)}>
+        <View style={styles.modalContainer}>
+          <TouchableOpacity style={styles.modalClose} onPress={() => setModalVisible(false)}>
+            <Ionicons name="close" size={32} color={COLORS.white} />
+          </TouchableOpacity>
+          <FlatList
+            data={mediaUrls}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            initialScrollIndex={initialIndex}
+            getItemLayout={(_, index) => ({ length: SCREEN_WIDTH, offset: SCREEN_WIDTH * index, index })}
+            keyExtractor={(_, index) => `img-${index}`}
+            renderItem={({ item }) => (
+              <View style={{ width: SCREEN_WIDTH, flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <Image source={{ uri: item }} style={styles.fullScreenImage} resizeMode="contain" />
+              </View>
+            )}
+          />
+        </View>
+      </Modal>
+
+      <EditPostModal
+        visible={editModalVisible}
+        initialText={currentText}
+        onClose={() => setEditModalVisible(false)}
+        onSave={async (newText) => {
+          await updatePostMutation.mutateAsync({ postId: id, payload: { description: newText } });
+          setCurrentText(newText);
+        }}
+      />
+
+      <ReportPostModal
+        visible={reportModalVisible}
+        onClose={() => setReportModalVisible(false)}
+        onSubmit={async (reason, details) => {
+          await reportPostMutation.mutateAsync({ postId: id, payload: { reason, details } });
+        }}
+      />
     </View>
   );
 };
@@ -257,6 +342,23 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: 10,
     marginTop: 4,
+  },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalClose: {
+    position: 'absolute',
+    top: 60,
+    right: 24,
+    zIndex: 10,
+    padding: 8,
+  },
+  fullScreenImage: {
+    width: '100%',
+    height: '80%',
   },
 });
 

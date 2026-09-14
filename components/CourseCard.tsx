@@ -6,12 +6,16 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import CourseMedia from './CourseMedia';
 
-const CourseCard: React.FC<CourseCardComponentProps> = ({ course, fullWidth }) => {
+const CourseCard: React.FC<CourseCardComponentProps> = ({ course, fullWidth, onPress }) => {
   const router = useRouter();
 
   const handlePress = () => {
+    if (onPress) {
+      onPress();
+      return;
+    }
     const base = fullWidth ? 'details' : 'preview';
-    router.push({
+    router.navigate({
       pathname: `/(tabs)/material/${base}/[id]` as any,
       params: { id: String(course.id) },
     });

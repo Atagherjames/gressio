@@ -5,6 +5,7 @@ import { FONTS } from "@/constants/font";
 import { AppHeaderProps } from "@/types/screen";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import { router } from "expo-router";
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Svg, { Defs, Rect } from 'react-native-svg';
@@ -20,8 +21,16 @@ const AppHeader: React.FC<AppHeaderProps> = ({
 }) => {
   const navigation = useNavigation();
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      navigation.goBack();
+    }
+  };
+
   const defaultLeft = (
-    <TouchableOpacity onPress={() => navigation.goBack()}>
+    <TouchableOpacity onPress={handleBack} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
       <Ionicons
         name="arrow-back"
         size={22}

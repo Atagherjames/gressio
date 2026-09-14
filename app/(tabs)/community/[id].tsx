@@ -25,7 +25,7 @@ const Index = () => {
   const handleTabChange = (tab: TopTab) => {
     setActiveTab(tab);
     if (tab !== 'community') {
-      router.push('/community');
+      router.navigate('/community');
     }
   };
 
@@ -110,7 +110,7 @@ const Index = () => {
           <TouchableOpacity
             style={styles.fab}
             activeOpacity={0.8}
-            onPress={() => router.push(`/community/create-trend?communityId=${community.id}`)}
+            onPress={() => router.navigate(`/community/create-trend?communityId=${community.id}`)}
           >
             <Ionicons name="add" size={30} color={COLORS.white} />
           </TouchableOpacity>

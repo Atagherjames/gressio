@@ -30,7 +30,7 @@ const Index = () => {
           <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
         </TouchableOpacity>
         <AppText style={styles.headerTitle}>Add new event</AppText>
-        <TouchableOpacity style={styles.iconBtn} onPress={() => router.push('/profile')}>
+        <TouchableOpacity style={styles.iconBtn} onPress={() => router.navigate('/profile')}>
           <ProsettingIcon width={28} height={28} color={COLORS.textDark} />
         </TouchableOpacity>
       </View>

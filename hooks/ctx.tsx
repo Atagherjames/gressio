@@ -33,8 +33,12 @@ export function useAuth() {
     setSelectedAccountType,
     authError,
     setAuthError,
-    logout,
   } = useAuthStore();
+
+  const logout = async () => {
+    await useAuthStore.getState().logout();
+    router.replace('/(auth)/login' as any);
+  };
 
   return {
     isLoggedIn: isAuthenticated,
@@ -296,9 +300,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       (response) => response,
       async (error) => {
         const originalRequestUrl = error.config?.url || '';
-        const isAuthRoute = originalRequestUrl.includes('/auth/login') || originalRequestUrl.includes('/auth/register');
+        const isExcludedRoute =
+          originalRequestUrl.includes('/auth/login') ||
+          originalRequestUrl.includes('/auth/register') ||
+          originalRequestUrl.includes('/users/account');
 
-        if (error.response?.status === 401 && !isAuthRoute) {
+        const isAuthenticated = useAuthStore.getState().isAuthenticated;
+
+        if (error.response?.status === 401 && !isExcludedRoute && isAuthenticated) {
           Burnt.toast({
             title: 'Session Expired',
             message: 'Your session has ended, please login.',

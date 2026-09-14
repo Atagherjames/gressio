@@ -35,13 +35,11 @@ const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
                 resizeMode="contain"
               />
 
-              <AppText style={styles.featureTitle}>
-                {title ? title.toUpperCase() : 'FEATURE'}
-              </AppText>
-
-              <View style={styles.badge}>
-                <AppText style={styles.badgeText}>COMING SOON</AppText>
-              </View>
+              {title ? (
+                <AppText style={styles.featureTitle}>
+                  {title}
+                </AppText>
+              ) : null}
 
               <AppText style={styles.description}>
                 {description ||
@@ -98,7 +96,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: FONTS.opensan,
     textAlign: 'center',
-    marginBottom: 6,
+    marginBottom: 10,
     letterSpacing: 0.5,
   },
   badge: {

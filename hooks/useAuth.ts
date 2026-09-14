@@ -26,7 +26,7 @@ export const useLogin = () => {
       const code = error?.response?.data?.code;
       if (code === 'UNVERIFIED_ACCOUNT') {
         Burnt.toast({ title: 'Verification Required', message, preset: 'error', duration: 3 });
-        router.push({ pathname: '/(auth)/verify-otp' as any, params: { identifier: variables.identifier } });
+        router.navigate({ pathname: '/(auth)/verify-otp' as any, params: { identifier: variables.identifier } });
         return;
       }
       useAuthStore.getState().setAuthError(message);
@@ -49,7 +49,7 @@ export const useRegister = () => {
         router.replace('/(tabs)');
       } else {
         Burnt.toast({ title: 'Success', message: 'Registration successful! Please verify your account.', preset: 'done', duration: 3 });
-        router.push({ pathname: '/(auth)/verify-otp' as any, params: { identifier: variables.identifier || variables.email, autoRequest: 'false' } });
+        router.navigate({ pathname: '/(auth)/verify-otp' as any, params: { identifier: variables.identifier || variables.email, autoRequest: 'false' } });
       }
     },
     onError: (error: any) => {

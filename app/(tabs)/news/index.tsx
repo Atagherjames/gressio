@@ -12,6 +12,25 @@ import Spinner from 'react-native-loading-spinner-overlay';
 import { useCampusNews } from '@/hooks/useCampusNews';
 import { useToastStore } from '@/store/toastStore';
 
+const DEFAULT_NEWS_IMAGE = 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=800&auto=format&fit=crop';
+
+const SafeNewsImage: React.FC<{ uri?: string | null; style: any }> = ({ uri, style }) => {
+  const secureUrl = uri ? uri.replace(/^http:\/\//i, 'https://') : DEFAULT_NEWS_IMAGE;
+  const [source, setSource] = React.useState({ uri: secureUrl });
+
+  React.useEffect(() => {
+    setSource({ uri: uri ? uri.replace(/^http:\/\//i, 'https://') : DEFAULT_NEWS_IMAGE });
+  }, [uri]);
+
+  return (
+    <Image
+      source={source}
+      style={style}
+      onError={() => setSource({ uri: DEFAULT_NEWS_IMAGE })}
+    />
+  );
+};
+
 export default function Index() {
   const router = useRouter();
 
@@ -40,9 +59,10 @@ export default function Index() {
           <Ionicons name="arrow-back" size={26} color={COLORS.white} />
         </TouchableOpacity>
         <AppText style={styles.headerTitle}>NEWS GIST</AppText>
-        <TouchableOpacity style={styles.headerIcon}>
+        {/* <TouchableOpacity style={styles.headerIcon}>
           <Ionicons name="menu" size={30} color={COLORS.white} />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
+        <View style={{ width: 26 }} />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -50,8 +70,8 @@ export default function Index() {
           <>
             {/* Top Featured Article */}
             {topArticle && (
-              <TouchableOpacity onPress={() => router.push(`/news/${topArticle.id}` as any)} activeOpacity={0.9} style={styles.heroCard}>
-                <Image source={{ uri: topArticle.coverImageUrl }} style={styles.heroImage} />
+              <TouchableOpacity onPress={() => router.navigate(`/news/${topArticle.id}` as any)} activeOpacity={0.9} style={styles.heroCard}>
+                <SafeNewsImage uri={topArticle.coverImageUrl} style={styles.heroImage} />
                 <View style={styles.heroOverlay}>
                   <AppText style={styles.heroTitle} numberOfLines={2}>
                     {topArticle.title.toUpperCase()}
@@ -64,13 +84,13 @@ export default function Index() {
             {sideArticles.length > 0 && (
               <View style={styles.rowFeatured}>
                 {sideArticles.map((article: NewsArticle) => (
-                  <TouchableOpacity onPress={() => router.push(`/news/${article.id}` as any)} activeOpacity={0.9} key={article.id} style={styles.squareCard}>
-                    <Image source={{ uri: article.coverImageUrl }} style={styles.squareImage} />
+                  <TouchableOpacity onPress={() => router.navigate(`/news/${article.id}` as any)} activeOpacity={0.9} key={article.id} style={styles.squareCard}>
+                    <SafeNewsImage uri={article.coverImageUrl} style={styles.squareImage} />
                     <View style={styles.squareOverlay}>
                       <AppText style={styles.squareTitle} numberOfLines={2}>
                         {article.title.toUpperCase()}
                       </AppText>
-                      <TouchableOpacity onPress={() => router.push(`/news/${article.id}` as any)} style={styles.readMoreBtn}>
+                      <TouchableOpacity onPress={() => router.navigate(`/news/${article.id}` as any)} style={styles.readMoreBtn}>
                         <AppText style={styles.readMoreText}>READ MORE.</AppText>
                       </TouchableOpacity>
                     </View>
@@ -82,8 +102,8 @@ export default function Index() {
             {/* List Articles */}
             <View style={styles.listContainer}>
               {listArticles.map((article: NewsArticle) => (
-                <TouchableOpacity onPress={() => router.push(`/news/${article.id}` as any)} activeOpacity={0.9} key={article.id} style={styles.listCard}>
-                  <Image source={{ uri: article.coverImageUrl }} style={styles.listImage} />
+                <TouchableOpacity onPress={() => router.navigate(`/news/${article.id}` as any)} activeOpacity={0.9} key={article.id} style={styles.listCard}>
+                  <SafeNewsImage uri={article.coverImageUrl} style={styles.listImage} />
                   <View style={styles.listContent}>
                     <AppText style={styles.listTitle} numberOfLines={1}>
                       {article.title.toUpperCase()}
@@ -91,7 +111,7 @@ export default function Index() {
                     <AppText style={styles.listSummary} numberOfLines={2}>
                       {article.summary || 'Click to read more about this update on campus.'}
                     </AppText>
-                    <TouchableOpacity onPress={() => router.push(`/news/${article.id}` as any)} style={[styles.readMoreBtn, { alignSelf: 'flex-start', marginTop: 6 }]}>
+                    <TouchableOpacity onPress={() => router.navigate(`/news/${article.id}` as any)} style={[styles.readMoreBtn, { alignSelf: 'flex-start', marginTop: 6 }]}>
                       <AppText style={styles.readMoreText}>READ MORE.</AppText>
                     </TouchableOpacity>
                   </View>

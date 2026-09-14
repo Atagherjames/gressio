@@ -1,4 +1,5 @@
 // app/space/notes/create.tsx
+import EditableChecklist from '@/components/notes/EditableChecklist';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
@@ -7,7 +8,6 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useCreateNote } from '@/hooks/useSpace';
 import { Ionicons } from '@expo/vector-icons';
-import Checkbox from 'expo-checkbox';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import {
@@ -20,14 +20,15 @@ import {
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
-import EditableChecklist from '@/components/notes/EditableChecklist';
 
 const PRESET_CATEGORIES = [
   'General',
   'Monthly Buy List',
   'Goals',
   'Guide',
-  'Routine'
+  'Routine',
+  'Study Routine',
+  'Others'
 ];
 
 const CreateNote = () => {

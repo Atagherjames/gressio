@@ -6,9 +6,10 @@ import COLORS from '@/constants/colors';
 import { QuestionOption as Option } from '@/types/screen';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  BackHandler,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -121,15 +122,24 @@ const Index = () => {
 
   const current = questions[currentIndex];
 
-  const handleBack = () => {
-    if (activeTab === 'index') {
-      router.navigate('/');
-    } else if (activeTab) {
-      router.navigate(`/(tabs)/${activeTab}` as any);
-    } else {
+  const handleBack = useCallback(() => {
+    if (router.canGoBack()) {
       router.back();
+    } else {
+      router.navigate('/(tabs)/material/student');
     }
-  };
+  }, [router]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        handleBack();
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [handleBack])
+  );
 
 
 

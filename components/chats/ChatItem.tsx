@@ -21,7 +21,7 @@ const ChatItem: React.FC<Props> = ({ item }) => {
   return (
     <TouchableOpacity
       style={styles.row}
-      onPress={() => router.push(`/space/personal/${item.id}`)}
+      onPress={() => router.navigate(`/space/personal/${item.id}`)}
     >
       <View style={styles.avatarWrapper}>
         <Image source={item.avatar} style={styles.avatar} />

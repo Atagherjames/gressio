@@ -28,13 +28,15 @@ export const CourseVideoList = ({ courses, activeVideoId }: { courses: any[], ac
   const router = useRouter();
 
   const handleActivate = useCallback((item: any) => {
-    router.push({
+    router.navigate({
       pathname: '/(tabs)/material/details/[id]',
       params: {
         id: String(item.id),
         videoUrl: item.previewVideoUrl ? encodeURIComponent(item.previewVideoUrl) : '',
         title: item.title ? encodeURIComponent(item.title) : '',
-        description: item.description ? encodeURIComponent(item.description) : ''
+        description: item.description ? encodeURIComponent(item.description) : '',
+        pdfUrl: item.pdfUrl ? encodeURIComponent(item.pdfUrl) : '',
+        from: '/(tabs)/material/student'
       },
     });
   }, [router]);

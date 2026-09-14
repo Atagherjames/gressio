@@ -10,12 +10,12 @@ const CallsHeader = () => {
   const router = useRouter();
 
   const handleOpenSearch = () => {
-    router.push('/space/search'); 
+    router.navigate('/space/search'); 
   };
 
  const handleOpenMeeting = () => {
-    // router.push('/space/meeting'); 
-        router.push('/space/incoming'); 
+    // router.navigate('/space/meeting'); 
+        router.navigate('/space/incoming'); 
   };
 
   return (

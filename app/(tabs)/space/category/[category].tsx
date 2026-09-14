@@ -64,11 +64,11 @@ const CategoryNotes = () => {
   };
 
   const handleOpenNote = (id: string) => {
-    router.push(`/space/${id}`);
+    router.navigate(`/space/${id}`);
   };
 
   const handleCreateQuick = () => {
-    router.push({
+    router.navigate({
       pathname: '/space/notes/create',
       params: { category: decodedCategory },
     });

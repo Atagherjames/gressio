@@ -8,9 +8,9 @@ import { useAuthStore } from '@/store/auth';
 import { TopTab } from '@/types/screen';
 import * as Burnt from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useState } from 'react';
 
 import CommunityNavbar from '@/components/community/CommunityNavBar';
 import {
@@ -39,7 +39,7 @@ const CreateTrendScreen = () => {
   const handleTabChange = (tab: TopTab) => {
     setActiveTab(tab);
     if (tab !== 'trends') {
-      router.push('/community');
+      router.navigate('/community');
     }
   };
 
@@ -144,11 +144,11 @@ const CreateTrendScreen = () => {
 
         {/* ─── Bottom bar ───────────────────────────────────────────────── */}
         <View style={styles.bottomBar}>
-          <TouchableOpacity style={styles.iconBtn} onPress={handlePickImage}>
-            <Ionicons name="attach-outline" size={24} color={COLORS.primary} />
-          </TouchableOpacity>
-
           <View style={styles.bottomInputWrapper}>
+            <TouchableOpacity style={styles.iconBtnInside} onPress={handlePickImage}>
+              <Ionicons name="attach-outline" size={26} color={COLORS.primary} />
+            </TouchableOpacity>
+
             <TextInput
               style={styles.bottomTextInput}
               placeholder="Write your message"
@@ -157,19 +157,19 @@ const CreateTrendScreen = () => {
               onChangeText={setBottomInput}
               multiline
             />
+
+            <TouchableOpacity style={styles.iconBtnInside} onPress={handleTakePhoto}>
+              <Ionicons name="camera-outline" size={26} color={COLORS.primary} />
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.iconBtnInside} onPress={handlePublish} disabled={isLoading}>
+              {isLoading ? (
+                <ActivityIndicator size="small" color={COLORS.blue} />
+              ) : (
+                <Ionicons name="send" size={26} color={COLORS.blue} />
+              )}
+            </TouchableOpacity>
           </View>
-
-          <TouchableOpacity style={styles.iconBtn} onPress={handleTakePhoto}>
-            <Ionicons name="camera-outline" size={24} color={COLORS.primary} />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.iconBtn} onPress={handlePublish} disabled={isLoading}>
-            {isLoading ? (
-              <ActivityIndicator size="small" color={COLORS.blue} />
-            ) : (
-              <Ionicons name="send" size={24} color={COLORS.blue} />
-            )}
-          </TouchableOpacity>
         </View>
       </KeyboardAwareScrollView>
     </ScreenWrapper>
@@ -223,8 +223,6 @@ const styles = StyleSheet.create({
   previewImage: { width: 110, height: 110, borderRadius: 10 },
   removeImageBtn: { position: 'absolute', top: 4, right: 4 },
   bottomBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 10,
     backgroundColor: COLORS.white,
@@ -232,18 +230,17 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   iconBtn: { padding: 8 },
-  iconBtnInside: { padding: 4 },
+  iconBtnInside: { padding: 4, paddingBottom: 6 },
   bottomInputWrapper: {
-    flex: 1,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     backgroundColor: '#F3F4F6',
     borderRadius: 24,
-    paddingHorizontal: 16,
-    marginHorizontal: 8,
-    minHeight: 40,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    minHeight: 44,
   },
-  bottomTextInput: { flex: 1, fontSize: 14, color: COLORS.primary },
+  bottomTextInput: { flex: 1, fontSize: 16, color: COLORS.primary, maxHeight: 250, minHeight: 28, marginHorizontal: 8, paddingVertical: 8 },
 });
 
 export default CreateTrendScreen;

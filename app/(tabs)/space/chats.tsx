@@ -123,7 +123,7 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState<ChatTab>(initialTab);
 
   const handleOpenChat = (id: string) => {
-    // router.push(`/chat/${id}`);
+    // router.navigate(`/chat/${id}`);
   };
 
   const handleOpenCall = (id: string) => {

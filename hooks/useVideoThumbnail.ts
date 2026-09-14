@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { InteractionManager } from 'react-native';
 import { Asset } from 'expo-asset';
 import * as VideoThumbnails from 'expo-video-thumbnails';
+import { getYoutubeThumbnail } from '@/utils/youtube';
 
 const MAX_CONCURRENT = 2;
 let running = 0;
@@ -35,6 +36,16 @@ export function useVideoThumbnail(source: any) {
     if (!source) {
        setThumbLoading(false);
        return;
+    }
+
+    // Check if source is a YouTube link
+    if (typeof source === 'string') {
+      const ytThumb = getYoutubeThumbnail(source);
+      if (ytThumb) {
+        setThumbnailUri(ytThumb);
+        setThumbLoading(false);
+        return;
+      }
     }
 
     const task = InteractionManager.runAfterInteractions(async () => {

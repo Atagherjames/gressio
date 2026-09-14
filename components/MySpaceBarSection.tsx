@@ -21,9 +21,9 @@ const MySpaceBarSection = () => (
         style={styles.bar} 
         activeOpacity={0.85} 
         onPress={() => {
-          if (idx === 0) router.push('/space/notes');
-          if (idx === 1) router.push('/space/add-event');
-          if (idx === 2) router.push('/space/timetable');
+          if (idx === 0) router.navigate('/space/notes');
+          if (idx === 1) router.navigate('/space/add-event');
+          if (idx === 2) router.navigate('/space/timetable');
         }}
       >
         <View style={[styles.iconContainer, { backgroundColor: card.color }]}>

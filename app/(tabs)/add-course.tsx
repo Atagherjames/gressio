@@ -5,14 +5,16 @@ import AppText from '@/components/ui/AppText';
 import Avatar from '@/components/ui/Avatar';
 import CustomInput from '@/components/ui/CustomInput';
 import UploadFileModal from '@/components/ui/UploadFileModal';
+import ComingSoonModal from '@/components/ComingSoonModal';
 import COLORS from '@/constants/colors';
 import { useAuthStore } from '@/store/auth';
 import { useTabStore } from '@/store/tabStore';
 import * as Burnt from '@/utils/toast';
+import { getYoutubeThumbnail } from '@/utils/youtube';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, BackHandler, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useQueryClient } from '@tanstack/react-query';
 const Index = () => {
@@ -22,6 +24,7 @@ const Index = () => {
   const queryClient = useQueryClient();
   const { activeTab } = useTabStore();
   const { courseId } = useLocalSearchParams();
+  const [comingSoonVisible, setComingSoonVisible] = useState(false);
   const isAddingTopicToCourse = !!courseId;
 
   // Form State
@@ -40,15 +43,24 @@ const Index = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleBack = () => {
-    if (activeTab === 'index') {
-      router.navigate('/');
-    } else if (activeTab) {
-      router.navigate(`/(tabs)/${activeTab}` as any);
-    } else {
+  const handleBack = useCallback(() => {
+    if (router.canGoBack()) {
       router.back();
+    } else {
+      router.navigate('/(tabs)/courses');
     }
-  };
+  }, [router]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        handleBack();
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [handleBack])
+  );
 
   const handleUploadSuccess = (url: string) => {
     if (uploadType === 'video') {
@@ -123,6 +135,7 @@ const Index = () => {
 
     setIsSubmitting(true);
     try {
+      const ytThumb = videoUrl ? getYoutubeThumbnail(videoUrl) : null;
       // 1. Create the Course
       const newCourse = await createCourseRequest({
         title: courseTitle,
@@ -130,7 +143,8 @@ const Index = () => {
         description: description,
         level: parsedLevel,
         creditUnit: parseInt(creditUnit) || 0,
-        price: 0
+        price: 0,
+        thumbnailUrl: ytThumb || undefined,
       });
 
       // 2. Add the first Lesson
@@ -203,11 +217,15 @@ const Index = () => {
 
           {/* Inactive Tab Wrapper */}
           <View style={{ flex: 1, backgroundColor: COLORS.milky }}>
-            <View style={[styles.tab, { backgroundColor: COLORS.darkPurple, borderBottomLeftRadius: 16 }]}>
+            <TouchableOpacity 
+              activeOpacity={0.8}
+              onPress={() => setComingSoonVisible(true)}
+              style={[styles.tab, { backgroundColor: COLORS.darkPurple, borderBottomLeftRadius: 16 }]}
+            >
               <AppText style={styles.tabText}>
                 SUGGEST A COURSE
               </AppText>
-            </View>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -304,6 +322,13 @@ const Index = () => {
           </AppText>
         </View>
       </KeyboardAwareScrollView>
+
+      <ComingSoonModal
+        visible={comingSoonVisible}
+        onClose={() => setComingSoonVisible(false)}
+        title="SUGGEST A COURSE"
+      />
+
 
       <UploadFileModal
         isVisible={isUploadModalVisible}

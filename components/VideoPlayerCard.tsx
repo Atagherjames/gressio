@@ -1,22 +1,21 @@
 import AppText from '@/components/ui/AppText';
+import CustomYouTubePlayer from '@/components/ui/CustomYouTubePlayer';
 import COLORS from '@/constants/colors';
 import { VideoPlayerCardProps } from '@/types/video';
 import { fmtTime } from '@/utils/format';
+import { getYoutubeId } from '@/utils/youtube';
 import { Ionicons } from '@expo/vector-icons';
-import { Asset } from 'expo-asset';
-import { useVideoPlayer, VideoView } from 'expo-video';
-import * as VideoThumbnails from 'expo-video-thumbnails';
 import { useIsFocused } from '@react-navigation/native';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   GestureResponderEvent,
   Image,
-  InteractionManager,
   LayoutChangeEvent,
   StyleSheet,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import Animated, {
   Easing,
@@ -196,7 +195,16 @@ export default function VideoPlayerCard({ item, isActive, onActivate }: VideoPla
         <View style={styles.vignette} pointerEvents="none" />
 
         {isActive ? (
-          <InnerPlayer source={item.source} />
+          (typeof item.source === 'string' && getYoutubeId(item.source)) ? (
+            <CustomYouTubePlayer
+              videoId={getYoutubeId(item.source)!}
+              height={157.5}
+              isActive={true}
+              mode="course"
+            />
+          ) : (
+            <InnerPlayer source={item.source} />
+          )
         ) : (
           <TouchableOpacity
             style={[StyleSheet.absoluteFillObject, styles.tapArea]}
@@ -221,10 +229,10 @@ export default function VideoPlayerCard({ item, isActive, onActivate }: VideoPla
       <View style={styles.meta}>
         <AppText style={styles.titleText} numberOfLines={1}>{item.title}</AppText>
         <AppText style={styles.subText} numberOfLines={1}>{item.sub}</AppText>
-        <View style={styles.statsRow}>
+        {/* <View style={styles.statsRow}>
           <Ionicons name="play-circle-outline" size={13} color={COLORS.grey} />
           <AppText style={styles.statsText}>{item.views}</AppText>
-        </View>
+        </View> */}
       </View>
     </View>
   );

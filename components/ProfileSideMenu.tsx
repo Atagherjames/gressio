@@ -77,7 +77,7 @@ const ProfileSideMenu: React.FC<Props> = ({
           <View style={styles.sideMenuHeader} />
 
           <View style={styles.itemsContainer}>
-            <TouchableOpacity onPress={() => onNavigate('/(tabs)/edit-profile')} style={styles.editBtn}>
+            <TouchableOpacity onPress={() => onNavigate('/edit-profile')} style={styles.editBtn}>
               <AppText style={styles.editBtnText}>EDIT PROFILE</AppText>
             </TouchableOpacity>
           </View>

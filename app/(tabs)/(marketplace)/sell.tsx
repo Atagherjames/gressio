@@ -104,7 +104,7 @@ export default function SellProduct() {
           <Ionicons name="storefront-outline" size={20} color={COLORS.white} />
           <AppText style={styles.headerTitle}>Sell</AppText>
         </View>
-        <TouchableOpacity onPress={() => router.push('/(tabs)/(marketplace)/cart' as any)}>
+        <TouchableOpacity onPress={() => router.navigate('/(tabs)/(marketplace)/cart' as any)}>
           <Ionicons name="cart" size={24} color={COLORS.white} />
         </TouchableOpacity>
       </View>

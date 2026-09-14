@@ -5,12 +5,22 @@ import PdfItem from '@/components/downloads/PdfItem';
 import ProfileSettingIcon from '@/components/icons/ProfileSetting';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
+import { getSecureItem, saveSecureItem } from '@/hooks/function';
+import { useTabStore } from '@/store/tabStore';
 import { DownloadsTab } from '@/types/screen';
-import { router } from 'expo-router';
-import React, { useState } from 'react';
+import { toast } from '@/utils/toast';
+import { Ionicons } from '@expo/vector-icons';
+import { getContentUriAsync } from 'expo-file-system/legacy';
+import * as IntentLauncher from 'expo-intent-launcher';
+import { router, useFocusEffect } from 'expo-router';
+import * as Sharing from 'expo-sharing';
+import React, { useCallback, useState } from 'react';
 import {
+  BackHandler,
   Image,
+  Platform,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -19,50 +29,121 @@ import {
 
 const TAB_BAR_HEIGHT = 90;
 
-const pdfs = [
-  { id: '1', code: 'MAC 305', title: 'MassComm, Broadcast Journalism, Notes.pdf', date: 'Dec 11, 2025' },
-  { id: '2', code: 'MAC 210', title: 'Data Management Handout.pdf', date: 'Dec 10, 2025' },
-];
-
-const images = [
-  { id: '1', uri: require('@/assets/images/courseone.jpg') },
-  { id: '2', uri: require('@/assets/images/courseone.jpg') },
-  { id: '3', uri: require('@/assets/images/courseone.jpg') },
-  { id: '4', uri: require('@/assets/images/courseone.jpg') },
-];
-
-const videos = [
-  {
-    id: '1',
-    title: 'Data Management',
-    label: 'See Course',
-    image: require('@/assets/images/courseone.jpg'),
-  },
-  {
-    id: '2',
-    title: 'Visual Representation',
-    label: 'See Course',
-    image: require('@/assets/images/coursetwo.jpg'),
-  },
-];
-
-import { useTabStore } from '@/store/tabStore';
-import { Ionicons } from '@expo/vector-icons';
-
 const Index = () => {
   const [activeTab, setActiveTab] = useState<DownloadsTab>('PDFs');
   const [isGrid, setIsGrid] = useState(true);
-  const { activeTab: currentTab } = useTabStore();
+  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
+  const [downloadedMaterials, setDownloadedMaterials] = useState<any[]>([]);
 
-  const handleBack = () => {
-    if (currentTab === 'index') {
-      router.navigate('/');
-    } else if (currentTab) {
-      router.navigate(`/(tabs)/${currentTab}` as any);
-    } else {
-      router.back();
+  useFocusEffect(
+    useCallback(() => {
+      const loadDownloads = async () => {
+        const stored = await getSecureItem<any[]>('downloaded_materials');
+        if (stored) {
+          setDownloadedMaterials(stored);
+        }
+      };
+      loadDownloads();
+    }, [])
+  );
+
+  const documentExtensions = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt'];
+  const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+  const videoExtensions = ['mp4', 'mkv', 'mov', 'avi'];
+
+  const toggleSortOrder = () => {
+    setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc');
+  };
+
+  const sortItems = (items: any[]) => {
+    return [...items].sort((a, b) => {
+      const valA = new Date(a.date || a.createdAt || 0).getTime() || a.title || a.id || '';
+      const valB = new Date(b.date || b.createdAt || 0).getTime() || b.title || b.id || '';
+
+      if (sortOrder === 'desc') {
+        return valA < valB ? 1 : valA > valB ? -1 : 0;
+      }
+      return valA > valB ? 1 : valA < valB ? -1 : 0;
+    });
+  };
+
+  const documentFiles = sortItems(downloadedMaterials.filter(item => documentExtensions.includes(item.extension?.toLowerCase() || 'pdf')));
+  const imageFiles = sortItems(downloadedMaterials.filter(item => imageExtensions.includes(item.extension?.toLowerCase() || '')));
+  const videoFiles = sortItems(downloadedMaterials.filter(item => videoExtensions.includes(item.extension?.toLowerCase() || '')));
+
+  const hasItems =
+    (activeTab === 'PDFs' && documentFiles.length > 0) ||
+    (activeTab === 'Images' && imageFiles.length > 0) ||
+    (activeTab === 'Videos' && videoFiles.length > 0);
+
+  const getMimeType = (uri: string) => {
+    const ext = uri.split('.').pop()?.toLowerCase() || '';
+    if (ext === 'pdf') return 'application/pdf';
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)) return `image/${ext === 'jpg' ? 'jpeg' : ext}`;
+    if (['mp4', 'mov', 'mkv', 'avi'].includes(ext)) return `video/${ext === 'mov' ? 'quicktime' : 'mp4'}`;
+    if (['doc', 'docx'].includes(ext)) return 'application/msword';
+    if (['ppt', 'pptx'].includes(ext)) return 'application/vnd.ms-powerpoint';
+    if (['xls', 'xlsx'].includes(ext)) return 'application/vnd.ms-excel';
+    if (ext === 'txt') return 'text/plain';
+    return '*/*';
+  };
+
+  const handleOpenFile = async (uri: string) => {
+    try {
+      const mimeType = getMimeType(uri);
+
+      if (Platform.OS === 'android') {
+        const contentUri = await getContentUriAsync(uri);
+        await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
+          data: contentUri,
+          flags: 1, // FLAG_GRANT_READ_URI_PERMISSION
+          type: mimeType,
+        });
+      } else {
+        const isAvailable = await Sharing.isAvailableAsync();
+        if (isAvailable) {
+          await Sharing.shareAsync(uri, {
+            UTI: mimeType === 'application/pdf' ? 'com.adobe.pdf' : undefined,
+          });
+        } else {
+          toast({ title: 'Error', message: 'Viewer not available on this device', preset: 'error' });
+        }
+      }
+    } catch (e) {
+      console.error('Error opening file:', e);
+      try {
+        const isAvailable = await Sharing.isAvailableAsync();
+        if (isAvailable) {
+          await Sharing.shareAsync(uri);
+        }
+      } catch {
+        toast({ title: 'Error', message: 'No application found to open this file.', preset: 'error' });
+      }
     }
   };
+
+  const handleDeleteMaterial = async (id: string) => {
+    const updated = downloadedMaterials.filter(material => material.id !== id);
+    setDownloadedMaterials(updated);
+    await saveSecureItem('downloaded_materials', updated);
+  };
+
+  const { activeTab: currentTab } = useTabStore();
+
+  const handleBack = useCallback(() => {
+    router.navigate('/(tabs)/material/student');
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        handleBack();
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [handleBack])
+  );
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
@@ -76,7 +157,7 @@ const Index = () => {
           </TouchableOpacity>
         }
         right={
-          <TouchableOpacity onPress={() => router.push('/space/settings')}>
+          <TouchableOpacity onPress={() => router.push('/settings')}>
             <ProfileSettingIcon width={24} height={24} color="#312E3F" />
           </TouchableOpacity>
         }
@@ -92,18 +173,30 @@ const Index = () => {
       >
         <DownloadsTabs activeTab={activeTab} onChangeTab={setActiveTab} />
 
-        <DownloadsSortRow isGrid={isGrid} onChangeView={setIsGrid} />
+        {hasItems && (
+          <DownloadsSortRow
+            isGrid={isGrid}
+            onChangeView={setIsGrid}
+            onSortPress={toggleSortOrder}
+            sortOrder={sortOrder}
+          />
+        )}
 
         {activeTab === 'PDFs' && (
           <View style={styles.sectionWrapper}>
-            {pdfs.map(item => (
+            {documentFiles.map(item => (
               <PdfItem
                 key={item.id}
-                item={item}
-                onOpen={() => {}}
-                onDelete={() => {}}
+                item={{ ...item, code: item.code || item.courseId || '', category: item.category || 'Science' }}
+                onOpen={() => handleOpenFile(item.uri)}
+                onDelete={() => handleDeleteMaterial(item.id)}
               />
             ))}
+            {documentFiles.length === 0 && (
+              <View style={{ alignItems: 'center', marginTop: 40 }}>
+                <AppText style={{ color: COLORS.grey }}>No downloaded documents yet.</AppText>
+              </View>
+            )}
           </View>
         )}
 
@@ -114,18 +207,25 @@ const Index = () => {
               styles.sectionWrapper,
             ]}
           >
-            {images.map(item => (
-              <View
+            {imageFiles.map(item => (
+              <TouchableOpacity
                 key={item.id}
                 style={isGrid ? styles.imageItemGrid : styles.imageItemList}
+                onPress={() => handleOpenFile(item.uri)}
+                onLongPress={() => handleDeleteMaterial(item.id)}
               >
                 <Image
-                  source={item.uri}
+                  source={{ uri: item.uri }}
                   style={isGrid ? styles.imageThumbGrid : styles.imageThumbList}
                   resizeMode="cover"
                 />
-              </View>
+              </TouchableOpacity>
             ))}
+            {imageFiles.length === 0 && (
+              <View style={{ alignItems: 'center', marginTop: 40, width: '100%' }}>
+                <AppText style={{ color: COLORS.grey }}>No downloaded images yet.</AppText>
+              </View>
+            )}
           </View>
         )}
 
@@ -136,13 +236,25 @@ const Index = () => {
               styles.sectionWrapper,
             ]}
           >
-            {videos.map(video => (
+            {videoFiles.map(item => (
               <CourseCard
-                key={video.id}
-                course={video}
+                key={item.id}
+                course={{
+                  id: item.id,
+                  title: item.title,
+                  label: 'Play Video',
+                  videoUrl: item.uri,
+                  thumbnailUri: undefined,
+                }}
                 fullWidth={!isGrid}
+                onPress={() => handleOpenFile(item.uri)}
               />
             ))}
+            {videoFiles.length === 0 && (
+              <View style={{ alignItems: 'center', marginTop: 40, width: '100%' }}>
+                <AppText style={{ color: COLORS.grey }}>No downloaded videos yet.</AppText>
+              </View>
+            )}
           </View>
         )}
       </ScrollView>

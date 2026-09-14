@@ -1,11 +1,12 @@
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import ComingSoonModal from '@/components/ComingSoonModal';
 import COLORS from '@/constants/colors';
 import { useTabStore } from '@/store/tabStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   StyleSheet,
   TextInput,
@@ -17,9 +18,10 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 const Index = () => {
   const router = useRouter();
   const { activeTab } = useTabStore();
+  const [comingSoonVisible, setComingSoonVisible] = useState(false);
 
   const handleAskAi = () => {
-    console.log('ask AI');
+    setComingSoonVisible(true);
   };
 
   const handleCloseAi = () => {
@@ -80,6 +82,13 @@ const Index = () => {
           </AppText>
         </View>
       </KeyboardAwareScrollView>
+
+      <ComingSoonModal
+        visible={comingSoonVisible}
+        onClose={() => setComingSoonVisible(false)}
+        title="STUDY HELPER AI"
+        description="Our AI study assistant is currently being trained to provide personalized academic help. Stay tuned for the next update!"
+      />
     </ScreenWrapper>
   );
 };

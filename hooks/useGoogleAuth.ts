@@ -21,12 +21,10 @@ export const useGoogleAuth = (): UseGoogleAuthResult => {
     const promptAsync = async () => {
         try {
             setIsPending(true);
-            // Force logout first to clear cache and allow selecting a different account
             try {
                 await GoogleSignin.revokeAccess();
                 await GoogleSignin.signOut();
             } catch {
-                // Ignore sign out error when no previous session exists
             }
             setIsSuccess(false);
             setIdToken(null);

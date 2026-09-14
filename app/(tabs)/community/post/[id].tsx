@@ -12,29 +12,25 @@ import * as Burnt from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Image, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Modal, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
 
-const PostDetailScreen = () => {
+const Index = () => {
   const { id, communityId } = useLocalSearchParams();
   const router = useRouter();
   const { user } = useAuth();
   const [commentText, setCommentText] = useState('');
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
-  
+  const [fullScreenImage, setFullScreenImage] = useState<string | null>(null);
+
   const { pickImage, uploadFile, isUploading } = useFileUpload({ showSuccessToast: false });
 
   const { data: post, isLoading: postLoading, error: postError } = usePost(id as string);
-  
-  React.useEffect(() => {
-    console.log("=== POST DEBUG ===");
-    console.log("Post ID:", id);
-    console.log("Post data:", JSON.stringify(post, null, 2));
-    if (postError) console.log("Post Error:", postError);
-  }, [post, postError, id]);
+
+
   const [activeTab, setActiveTab] = useState<TopTab>(communityId ? 'community' : 'trends');
-  
+
   React.useEffect(() => {
     if (post?.communityId || communityId) {
       setActiveTab('community');
@@ -91,7 +87,7 @@ const PostDetailScreen = () => {
   const handleTabChange = (tab: TopTab) => {
     setActiveTab(tab);
     if (tab !== 'trends') {
-      router.push('/community');
+      router.navigate('/community');
     }
   };
 
@@ -130,11 +126,11 @@ const PostDetailScreen = () => {
             <TrendPostCard
               id={post.id}
               name={
-              post.author
-                ? `${post.author.firstName ?? ''} ${post.author.lastName ?? ''}`.trim() || post.author.username
-                : 'User'
-            }
-              username={post.author?.username || 'user'}
+                post.author
+                  ? `${post.author.firstName ?? ''} ${post.author.lastName ?? ''}`.trim() || post.author.username
+                  : 'User'
+              }
+              username={post.author?.username || ''}
               profileImg={post.author?.profileImage || null}
               text={post.description || post.title}
               mediaUrls={post.mediaUrls || []}
@@ -171,7 +167,9 @@ const PostDetailScreen = () => {
                       </View>
                       <AppText style={styles.commentText}>{comment.content}</AppText>
                       {comment.mediaUrl ? (
-                        <Image source={{ uri: comment.mediaUrl }} style={styles.commentImage} resizeMode="cover" />
+                        <TouchableOpacity activeOpacity={0.8} onPress={() => setFullScreenImage(comment.mediaUrl)}>
+                          <Image source={{ uri: comment.mediaUrl }} style={styles.commentImage} resizeMode="cover" />
+                        </TouchableOpacity>
                       ) : null}
                     </View>
                   </View>
@@ -226,9 +224,21 @@ const PostDetailScreen = () => {
           </KeyboardAwareScrollView>
 
           {/* Floating Action Button */}
-          <TouchableOpacity style={styles.fab} onPress={() => router.push('/community/create-trend')}>
+          <TouchableOpacity style={styles.fab} onPress={() => router.navigate('/community/create-trend')}>
             <Ionicons name="add" size={32} color={COLORS.primary} />
           </TouchableOpacity>
+
+          {/* Full Screen Image Viewer */}
+          <Modal visible={!!fullScreenImage} transparent={true} animationType="fade" onRequestClose={() => setFullScreenImage(null)}>
+            <View style={styles.modalContainer}>
+              <TouchableOpacity style={styles.modalClose} onPress={() => setFullScreenImage(null)}>
+                <Ionicons name="close" size={32} color={COLORS.white} />
+              </TouchableOpacity>
+              {fullScreenImage && (
+                <Image source={{ uri: fullScreenImage }} style={styles.fullScreenImage} resizeMode="contain" />
+              )}
+            </View>
+          </Modal>
         </>
       )}
     </ScreenWrapper>
@@ -372,6 +382,23 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 12,
   },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalClose: {
+    position: 'absolute',
+    top: 60,
+    right: 24,
+    zIndex: 10,
+    padding: 8,
+  },
+  fullScreenImage: {
+    width: '100%',
+    height: '80%',
+  },
 });
 
-export default PostDetailScreen;
+export default Index;

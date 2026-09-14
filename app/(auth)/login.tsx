@@ -116,7 +116,7 @@ export default function Index() {
 
           {/* Forgot password */}
           <TouchableOpacity
-            onPress={() => router.push(ROUTES.forgotPassword as any)}
+            onPress={() => router.navigate(ROUTES.forgotPassword as any)}
             activeOpacity={0.7}
           >
             <AppText style={styles.forgotPassword}>Forgot Password?</AppText>

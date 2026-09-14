@@ -2,17 +2,20 @@ import * as Burnt from '@/utils/toast';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addPostCommentRequest,
+  createPostRequest,
   deletePostCommentRequest,
   deletePostRequest,
-  createPostRequest,
+  updatePostRequest,
+  reportPostRequest,
   getClipsFeedRequest,
+  getCommunityPostsRequest,
   getPostCommentsRequest,
   getPostRequest,
-  getTrendsFeedRequest,
   getUserFeedRequest,
+  getTrendsFeedRequest,
   likePostRequest,
   savePostRequest,
-  getCommunityPostsRequest,
+  markPostAsSeenRequest,
 } from '../api/routes/posts';
 
 const PAGE_SIZE = 10;
@@ -44,13 +47,22 @@ export const useTrendsFeed = () => {
 
 // ─── Clips feed (infinite) ────────────────────────────────────────────────────
 
-export const useClipsFeed = () => {
+export const useClipsFeed = (feedType: 'for_you' | 'friend' = 'for_you', sessionStartedAt?: string) => {
   return useInfiniteQuery({
-    queryKey: ['clipsFeed'],
-    queryFn: ({ pageParam = 1 }) => getClipsFeedRequest(pageParam as number),
-    getNextPageParam: (lastPage: any, allPages) =>
-      lastPage?.length === PAGE_SIZE ? allPages.length + 1 : undefined,
+    queryKey: ['clipsFeed', feedType, sessionStartedAt],
+    queryFn: ({ pageParam = 1 }) => getClipsFeedRequest(pageParam as number, feedType, sessionStartedAt),
+    getNextPageParam: (lastPage: any, allPages) => {
+      const items = Array.isArray(lastPage) ? lastPage : (lastPage?.data || []);
+      return items.length === PAGE_SIZE ? allPages.length + 1 : undefined;
+    },
     initialPageParam: 1,
+    retry: (failureCount, error: any) => {
+      if (failureCount >= 3) {
+        Burnt.toast({ title: 'Network Error', message: error?.message || 'Failed to fetch clips', preset: 'error', duration: 3 });
+        return false;
+      }
+      return true;
+    },
   });
 };
 
@@ -181,6 +193,47 @@ export const useDeletePost = () => {
   });
 };
 
+// ─── Update post ──────────────────────────────────────────────────────────────
+
+export const useUpdatePost = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ postId, payload }: { postId: string; payload: { title?: string; description?: string } }) =>
+      updatePostRequest(postId, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['userFeed'] });
+      queryClient.invalidateQueries({ queryKey: ['post', variables.postId] });
+      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
+      Burnt.toast({ title: 'Success', message: 'Post updated successfully', preset: 'done', duration: 2 });
+    },
+    onError: (error: any) => {
+      Burnt.toast({ title: 'Error', message: error?.message || 'Failed to update post', preset: 'error', duration: 3 });
+    },
+  });
+};
+
+// ─── Report post ──────────────────────────────────────────────────────────────
+
+export const useReportPost = () => {
+  return useMutation({
+    mutationFn: ({ postId, payload }: { postId: string; payload: { reason: string; details?: string } }) =>
+      reportPostRequest(postId, payload),
+    onSuccess: () => {
+      Burnt.toast({
+        title: 'Report Submitted',
+        message: 'Thank you. Our moderation team will review this post.',
+        preset: 'done',
+        duration: 3,
+      });
+    },
+    onError: (error: any) => {
+      Burnt.toast({ title: 'Error', message: error?.message || 'Failed to submit report', preset: 'error', duration: 3 });
+    },
+  });
+};
+
 // ─── Like post ────────────────────────────────────────────────────────────────
 
 export const useLikePost = () => {
@@ -214,5 +267,11 @@ export const useSavePost = () => {
     onError: (error: any) => {
       Burnt.toast({ title: 'Error', message: error?.message || 'Failed', preset: 'error', duration: 3 });
     },
+  });
+};
+
+export const useMarkPostAsSeen = () => {
+  return useMutation({
+    mutationFn: (postId: string) => markPostAsSeenRequest(postId),
   });
 };

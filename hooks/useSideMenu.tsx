@@ -29,7 +29,7 @@ const useSideMenu = () => {
   };
 
   const handleMenuItemPress = (route: string) => {
-    router.push(route as any);
+    router.navigate(route as any);
     closeMenu();
   };
 

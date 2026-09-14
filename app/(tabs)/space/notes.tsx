@@ -45,7 +45,7 @@ const Index = () => {
   }, [notesList]);
 
   const handleCreateQuick = () => {
-    router.push('/space/notes/create');
+    router.navigate('/space/notes/create');
   };
 
   return (

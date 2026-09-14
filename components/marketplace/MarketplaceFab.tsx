@@ -9,7 +9,7 @@ import SharedGradient from '@/components/ui/SharedGradient';
 
 export default function MarketplaceFab() {
   return (
-    <TouchableOpacity style={styles.fab} onPress={() => router.push('/(tabs)/(marketplace)/sell')}>
+    <TouchableOpacity style={styles.fab} onPress={() => router.navigate('/(tabs)/(marketplace)/sell')}>
       <View style={styles.fabGradient}>
         <Svg height="100%" width="100%" style={StyleSheet.absoluteFillObject}>
           <Defs>

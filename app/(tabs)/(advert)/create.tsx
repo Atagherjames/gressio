@@ -44,7 +44,7 @@ export default function Index() {
       Burnt.toast({ title: 'Error', message: 'Please upload an image or video', preset: 'error', duration: 3 });
       return;
     }
-    router.push('/(tabs)/(advert)/audience');
+    router.navigate('/(tabs)/(advert)/audience');
   };
 
   return (
@@ -88,8 +88,8 @@ export default function Index() {
                   24 HOUR STATUS ADS
                 </AppText>
               </View>
-              <View style={[styles.cardBody, styles.cardBodyActive]}>
-                <AppText style={[styles.cardDesc, styles.cardDescActive]}>
+              <View style={[styles.cardBody, advertType === '24h' ? styles.cardBodyActive : styles.cardBodyInactive]}>
+                <AppText style={[styles.cardDesc, advertType === '24h' && styles.cardDescActive]}>
                   PERFECT FOR FLASH SALES, EVENTS, OR URGENT NOTICES. YOUR AD STYLE LIVE FOR 24 HOURS, LIKE STORY/STATUS
                 </AppText>
               </View>
@@ -106,8 +106,8 @@ export default function Index() {
                   NORMAL CAMPAIGN
                 </AppText>
               </View>
-              <View style={[styles.cardBody, styles.cardBodyInactive]}>
-                <AppText style={styles.cardDesc}>
+              <View style={[styles.cardBody, advertType === 'campaign' ? styles.cardBodyActive : styles.cardBodyInactive]}>
+                <AppText style={[styles.cardDesc, advertType === 'campaign' && styles.cardDescActive]}>
                   RUN YOUR ADS FOR MULTIPLE DAYS, WEEKS, MONTH OR EVEN YEARLY FOR STEADY EXPOSURE
                 </AppText>
               </View>

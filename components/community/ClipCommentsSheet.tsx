@@ -101,7 +101,7 @@ const ClipCommentsSheet: React.FC<ClipCommentsSheetProps> = ({ postId, onClose }
                     onPress={() => {
                       if (item.author?.id) {
                         bottomSheetRef.current?.close();
-                        router.push({
+                        router.navigate({
                           pathname: '/(tabs)/profile',
                           params: { userId: item.author.id },
                         });
@@ -122,7 +122,7 @@ const ClipCommentsSheet: React.FC<ClipCommentsSheetProps> = ({ postId, onClose }
                       onPress={() => {
                         if (item.author?.id) {
                           bottomSheetRef.current?.close();
-                          router.push({
+                          router.navigate({
                             pathname: '/(tabs)/profile',
                             params: { userId: item.author.id },
                           });

@@ -16,14 +16,13 @@ type Props = {
 const PdfItem: React.FC<Props> = ({ item, onOpen, onDelete }) => (
   <View style={styles.cardWrapper}>
     <View style={styles.pdfCard}>
-      {/* ROW 1: top-right delete only */}
+      {/* ROW 1: category badge */}
       <View style={styles.topDeleteRow}>
-        <TouchableOpacity
-          style={styles.topDeleteBtn}
-          onPress={onDelete}
-        >
-          <AppText style={styles.topDeleteText}>Art</AppText>
-        </TouchableOpacity>
+        <View style={styles.topDeleteBtn}>
+          <AppText style={styles.topDeleteText}>
+            {item.category || item.code || 'Document'}
+          </AppText>
+        </View>
       </View>
 
       {/* ROW 2: icon + title */}
@@ -31,7 +30,7 @@ const PdfItem: React.FC<Props> = ({ item, onOpen, onDelete }) => (
         <File width={40} height={40} />
 
         <View style={styles.textBlock}>
-          <AppText style={styles.pdfCode}>{item.code}</AppText>
+          {!!item.code && <AppText style={styles.pdfCode}>{item.code}</AppText>}
           <AppText style={styles.pdfTitle} numberOfLines={2}>
             {item.title}
           </AppText>
@@ -76,14 +75,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
 
-  // ROW 1: delete aligned to top-right
+  // ROW 1: category badge
   topDeleteRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
   topDeleteBtn: {
-    paddingHorizontal: 20,
-    paddingVertical: 2,
+    paddingHorizontal: 14,
+    paddingVertical: 3,
     borderRadius: 16,
     backgroundColor: '#FB6287',
   },
@@ -98,7 +97,7 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 6, 
+    marginTop: 6,
   },
   textBlock: {
     flex: 1,
@@ -143,7 +142,7 @@ const styles = StyleSheet.create({
     minWidth: 64,
   },
   pdfOpenBtn: {
-    backgroundColor: "#BFC3FF",
+    backgroundColor: '#BFC3FF',
   },
   pdfDeleteBtn: {
     backgroundColor: '#BFC3FF',

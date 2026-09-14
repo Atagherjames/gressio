@@ -4,15 +4,15 @@ import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { useCreatePost } from '@/hooks/usePost';
+import { CreateClipSheetProps } from '@/types/clips';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView, BottomSheetTextInput } from '@gorhom/bottom-sheet';
-import * as VideoThumbnails from 'expo-video-thumbnails';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import * as VideoThumbnails from 'expo-video-thumbnails';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Dimensions, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CreateClipSheetProps } from '@/types/clips';
+import { Dimensions, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Spinner from 'react-native-loading-spinner-overlay';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -21,9 +21,6 @@ const CreateClipSheet: React.FC<CreateClipSheetProps> = ({ onClose }) => {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [youtubeLink, setYoutubeLink] = useState('');
-  const [inputMode, setInputMode] = useState<'upload' | 'youtube'>('upload');
-  
   const [selectedVideo, setSelectedVideo] = useState<{
     fileUri: string;
     fileName: string;
@@ -63,39 +60,15 @@ const CreateClipSheet: React.FC<CreateClipSheetProps> = ({ onClose }) => {
     }
   };
 
-  const getYoutubeId = (url: string) => {
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-    const match = url.match(regExp);
-    return (match && match[2].length === 11) ? match[2] : null;
-  };
-
   const handlePost = async () => {
     if (isBusy) return;
 
-    if (inputMode === 'youtube') {
-      if (!youtubeLink.trim()) return;
-      const ytId = getYoutubeId(youtubeLink);
-      const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : undefined;
-      
-      createPost({
-        type: 'CLIP',
-        mediaUrl: youtubeLink.trim(),
-        title: title.trim(),
-        description: description.trim(),
-        thumbnailUrl: thumb,
-      }, {
-        onSettled: () => bottomSheetRef.current?.close(),
-      });
-      return;
-    }
-
-    // Upload mode
     if (!selectedVideo) return;
-    
+
     try {
       let uploadedThumbUrl = '';
       if (thumbnailUri) {
-         uploadedThumbUrl = await uploadFile(thumbnailUri, `THUMB_${Date.now()}.jpg`, 'jpg', 'image/jpeg') || '';
+        uploadedThumbUrl = await uploadFile(thumbnailUri, `THUMB_${Date.now()}.jpg`, 'jpg', 'image/jpeg') || '';
       }
 
       const uploadedVideoUrl = await uploadFile(
@@ -148,67 +121,27 @@ const CreateClipSheet: React.FC<CreateClipSheetProps> = ({ onClose }) => {
       </View>
 
       <BottomSheetScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.tabsRow}>
-          <TouchableOpacity 
-            style={[styles.tab, inputMode === 'upload' && styles.activeTab]}
-            onPress={() => setInputMode('upload')}
-          >
-            <AppText style={[styles.tabText, inputMode === 'upload' && styles.activeTabText]}>Upload Video</AppText>
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.tab, inputMode === 'youtube' && styles.activeTab]}
-            onPress={() => setInputMode('youtube')}
-          >
-            <AppText style={[styles.tabText, inputMode === 'youtube' && styles.activeTabText]}>YouTube Link</AppText>
-          </TouchableOpacity>
-        </View>
-
-        {inputMode === 'upload' ? (
-          <View style={styles.uploadSection}>
-            {selectedVideo ? (
-              <View style={styles.previewContainer}>
-                <VideoView 
-                  player={player} 
-                  style={styles.videoPreview} 
-                  contentFit="cover"
-                  nativeControls={false}
-                />
-                <TouchableOpacity style={styles.changeVideoBtn} onPress={handlePickVideo} disabled={isBusy}>
-                  <Ionicons name="refresh" size={16} color={COLORS.white} />
-                  <AppText style={styles.changeVideoText}>Change Video</AppText>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <TouchableOpacity style={styles.dropzone} onPress={handlePickVideo}>
-                <Ionicons name="cloud-upload-outline" size={48} color={COLORS.primary} />
-                <AppText style={styles.dropzoneText}>Tap to select a video</AppText>
+        <View style={styles.uploadSection}>
+          {selectedVideo ? (
+            <View style={styles.previewContainer}>
+              <VideoView
+                player={player}
+                style={styles.videoPreview}
+                contentFit="cover"
+                nativeControls={false}
+              />
+              <TouchableOpacity style={styles.changeVideoBtn} onPress={handlePickVideo} disabled={isBusy}>
+                <Ionicons name="refresh" size={16} color={COLORS.white} />
+                <AppText style={styles.changeVideoText}>Change Video</AppText>
               </TouchableOpacity>
-            )}
-          </View>
-        ) : (
-          <View style={styles.youtubeSection}>
-            <CustomInput
-              placeholder="Paste YouTube Link here..."
-              value={youtubeLink}
-              onChangeText={setYoutubeLink}
-              editable={!isBusy}
-              InputComponent={BottomSheetTextInput}
-            />
-            {youtubeLink ? (
-               <View style={styles.ytPreviewBox}>
-                 {getYoutubeId(youtubeLink) ? (
-                   <Image 
-                     source={{ uri: `https://img.youtube.com/vi/${getYoutubeId(youtubeLink)}/hqdefault.jpg` }}
-                     style={styles.ytThumb}
-                   />
-                 ) : (
-                   <AppText style={styles.invalidYt}>Invalid YouTube Link</AppText>
-                 )}
-               </View>
-            ) : null}
-          </View>
-        )}
-
+            </View>
+          ) : (
+            <TouchableOpacity style={styles.dropzone} onPress={handlePickVideo}>
+              <Ionicons name="cloud-upload-outline" size={48} color={COLORS.primary} />
+              <AppText style={styles.dropzoneText}>Tap to select a video</AppText>
+            </TouchableOpacity>
+          )}
+        </View>
         <View style={styles.formSection}>
           <AppText style={styles.inputLabel}>Title</AppText>
           <CustomInput
@@ -233,10 +166,10 @@ const CreateClipSheet: React.FC<CreateClipSheetProps> = ({ onClose }) => {
           />
         </View>
 
-        <TouchableOpacity 
-          style={[styles.postBtn, isBusy && styles.postBtnDisabled, { marginTop: 30, marginBottom: Math.max(insets.bottom, 16) }]} 
+        <TouchableOpacity
+          style={[styles.postBtn, isBusy && styles.postBtnDisabled, { marginTop: 30, marginBottom: Math.max(insets.bottom, 16) }]}
           onPress={handlePost}
-          disabled={isBusy || (inputMode === 'upload' ? !selectedVideo : !getYoutubeId(youtubeLink))}
+          disabled={isBusy || !selectedVideo}
         >
           <AppText style={styles.postBtnText}>Post Clip</AppText>
         </TouchableOpacity>
@@ -247,7 +180,7 @@ const CreateClipSheet: React.FC<CreateClipSheetProps> = ({ onClose }) => {
 
 const styles = StyleSheet.create({
   background: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
   },
@@ -277,40 +210,7 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 40,
   },
-  tabsRow: {
-    flexDirection: 'row',
-    backgroundColor: '#F3F4F6',
-    borderRadius: 8,
-    padding: 4,
-    marginBottom: 20,
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderRadius: 6,
-  },
-  activeTab: {
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  tabText: {
-    fontFamily: FONTS.opensan,
-    fontSize: 14,
-    color: COLORS.greyDark,
-    fontWeight: '600',
-  },
-  activeTabText: {
-    color: COLORS.primary,
-  },
   uploadSection: {
-    marginBottom: 20,
-  },
-  youtubeSection: {
     marginBottom: 20,
   },
   dropzone: {
@@ -356,24 +256,6 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: 12,
     fontFamily: 'Inter-Bold',
-  },
-  ytPreviewBox: {
-    width: '100%',
-    height: (SCREEN_WIDTH - 40) * (9 / 16),
-    backgroundColor: '#F3F4F6',
-    borderRadius: 12,
-    overflow: 'hidden',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  ytThumb: {
-    width: '100%',
-    height: '100%',
-  },
-  invalidYt: {
-    color: COLORS.red,
-    fontFamily: FONTS.opensan,
   },
   formSection: {
     marginTop: 10,

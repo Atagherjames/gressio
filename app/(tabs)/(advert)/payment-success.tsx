@@ -25,7 +25,7 @@ export default function PaymentSuccess() {
         <TouchableOpacity
           style={styles.backBtn}
           activeOpacity={0.8}
-          onPress={() => router.push('/(tabs)/(advert)/success')}
+          onPress={() => router.navigate('/(tabs)/(advert)/success')}
         >
           <AppText style={styles.backBtnText}>Back to Shop</AppText>
         </TouchableOpacity>

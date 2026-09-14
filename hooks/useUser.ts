@@ -31,11 +31,11 @@ export const useUpdateStudyProfile = () => {
 
       // Route user smartly
       if (variables.studyCategory === 'STUDENT') {
-        router.push('/(tabs)/material/student');
+        router.navigate('/(tabs)/material/student');
       } else if (variables.studyCategory === 'OTHERS') {
-        router.push('/(tabs)/material/others');
+        router.navigate('/(tabs)/material/others');
       } else {
-        router.push('/(tabs)/material/aspirant');
+        router.navigate('/(tabs)/material/aspirant');
       }
     },
     onError: (error: any) => {

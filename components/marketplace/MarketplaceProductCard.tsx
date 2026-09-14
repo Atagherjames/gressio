@@ -41,7 +41,7 @@ export default function MarketplaceProductCard({ item }: { item: any }) {
 
         <TouchableOpacity
           style={styles.viewBtn}
-          onPress={() => router.push({ pathname: '/(tabs)/(marketplace)/details', params: { id: item.id } })}
+          onPress={() => router.navigate({ pathname: '/(tabs)/(marketplace)/details', params: { id: item.id } })}
         >
           <AppText style={styles.viewBtnText}>View Product</AppText>
         </TouchableOpacity>

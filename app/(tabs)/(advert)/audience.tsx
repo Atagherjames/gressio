@@ -88,7 +88,7 @@ export default function AudiencePlacement() {
       Burnt.toast({ title: 'Error', message: 'Please choose a level', preset: 'error', duration: 3 });
       return;
     }
-    router.push('/(tabs)/(advert)/budget');
+    router.navigate('/(tabs)/(advert)/budget');
   };
 
   return (

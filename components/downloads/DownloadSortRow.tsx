@@ -1,21 +1,18 @@
 // components/downloads/DownloadsSortRow.tsx
+import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
+import { DownloadSortProps } from '@/types/file';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import AppText from '@/components/ui/AppText';
 
-type Props = {
-  isGrid: boolean;
-  onChangeView: (value: boolean) => void;
-};
 
-const DownloadsSortRow: React.FC<Props> = ({ isGrid, onChangeView }) => {
+const DownloadsSortRow: React.FC<DownloadSortProps> = ({ isGrid, onChangeView, onSortPress, sortOrder = 'desc' }) => {
   return (
     <View style={styles.sortRow}>
-      <TouchableOpacity style={styles.sortLeft}>
+      <TouchableOpacity style={styles.sortLeft} onPress={onSortPress}>
         <AppText style={styles.sortLabel}>Sort by Date</AppText>
-        <Ionicons name="chevron-down" size={18} color="#4E4765" />
+        <Ionicons name={sortOrder === 'desc' ? "chevron-down" : "chevron-up"} size={18} color="#4E4765" />
       </TouchableOpacity>
 
       <View style={styles.viewToggle}>

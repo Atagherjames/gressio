@@ -2,10 +2,13 @@ import { Post } from '@/types/screen';
 import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { FlatList, Image, StyleSheet, TouchableOpacity, View, Share } from 'react-native';
+import { Alert, FlatList, Image, StyleSheet, TouchableOpacity, View, Share } from 'react-native';
 import AppText from '@/components/ui/AppText';
-import { useLikePost } from '@/hooks/usePost';
+import { useLikePost, useDeletePost, useUpdatePost, useReportPost } from '@/hooks/usePost';
+import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'expo-router';
+import EditPostModal from './community/EditPostModal';
+import ReportPostModal from './community/ReportPostModal';
 
 import Avatar from '@/components/ui/Avatar';
 
@@ -15,6 +18,14 @@ const ProfilePosts: React.FC<Props> = ({ posts }) => {
   const [likedPosts, setLikedPosts] = useState<{[key: string]: boolean}>({});
   const { mutate: likePost } = useLikePost();
   const router = useRouter();
+  const { user } = useAuthStore();
+  const deletePostMutation = useDeletePost();
+  const updatePostMutation = useUpdatePost();
+  const reportPostMutation = useReportPost();
+
+  const [activePost, setActivePost] = useState<any>(null);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [reportModalVisible, setReportModalVisible] = useState(false);
 
   const handleLike = (postId: string, defaultLiked: boolean = false) => {
     setLikedPosts(prev => ({
@@ -25,7 +36,7 @@ const ProfilePosts: React.FC<Props> = ({ posts }) => {
   };
 
   const handleComment = (postId: string) => {
-    router.push(`/community/post/${postId}` as any);
+    router.navigate(`/community/post/${postId}` as any);
   };
 
   const handleShare = async (postId: string) => {
@@ -35,6 +46,49 @@ const ProfilePosts: React.FC<Props> = ({ posts }) => {
       });
     } catch (error) {
       console.log('Error sharing', error);
+    }
+  };
+
+  const handleOptions = (post: any) => {
+    setActivePost(post);
+    const isAuthor = user?.username === post.username || user?.id === post.authorId;
+    if (isAuthor) {
+      Alert.alert('Post Options', 'Manage your post', [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Edit Post',
+          onPress: () => {
+            setActivePost(post);
+            setEditModalVisible(true);
+          },
+        },
+        {
+          text: 'Delete Post',
+          style: 'destructive',
+          onPress: () => {
+            Alert.alert('Delete Post', 'Are you sure you want to delete this post?', [
+              { text: 'Cancel', style: 'cancel' },
+              {
+                text: 'Delete',
+                style: 'destructive',
+                onPress: () => deletePostMutation.mutate(post.id),
+              },
+            ]);
+          },
+        },
+      ]);
+    } else {
+      Alert.alert('Post Options', '', [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Report Post',
+          style: 'destructive',
+          onPress: () => {
+            setActivePost(post);
+            setReportModalVisible(true);
+          },
+        },
+      ]);
     }
   };
 
@@ -50,7 +104,7 @@ const ProfilePosts: React.FC<Props> = ({ posts }) => {
             style={styles.postContainer} 
             key={post.id}
             activeOpacity={0.9}
-            onPress={() => router.push(`/community/post/${post.id}` as any)}
+            onPress={() => router.navigate(`/community/post/${post.id}` as any)}
           >
             {/* Top Row */}
             <View style={styles.postTopRow}>
@@ -61,7 +115,12 @@ const ProfilePosts: React.FC<Props> = ({ posts }) => {
               </View>
               <View style={{ flex: 1 }} />
               {/* More icon */}
-              <Ionicons name="ellipsis-vertical" size={20} color={COLORS.grey} />
+              <TouchableOpacity
+                onPress={() => handleOptions(post)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Ionicons name="ellipsis-vertical" size={20} color={COLORS.primary} />
+              </TouchableOpacity>
             </View>
             {/* Post Text */}
             <AppText style={styles.text}>{post.text}</AppText>
@@ -100,6 +159,40 @@ const ProfilePosts: React.FC<Props> = ({ posts }) => {
           </TouchableOpacity>
         );
       })}
+
+      {activePost && (
+        <EditPostModal
+          visible={editModalVisible}
+          initialText={activePost.text || ''}
+          onClose={() => {
+            setEditModalVisible(false);
+            setActivePost(null);
+          }}
+          onSave={async (newText) => {
+            await updatePostMutation.mutateAsync({
+              postId: activePost.id,
+              payload: { description: newText },
+            });
+            activePost.text = newText;
+          }}
+        />
+      )}
+
+      {activePost && (
+        <ReportPostModal
+          visible={reportModalVisible}
+          onClose={() => {
+            setReportModalVisible(false);
+            setActivePost(null);
+          }}
+          onSubmit={async (reason, details) => {
+            await reportPostMutation.mutateAsync({
+              postId: activePost.id,
+              payload: { reason, details },
+            });
+          }}
+        />
+      )}
     </>
   );
 };

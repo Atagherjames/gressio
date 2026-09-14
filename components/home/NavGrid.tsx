@@ -30,7 +30,7 @@ export default function NavGrid() {
 
   const handlePress = (route: string | null) => {
     if (route) {
-      router.push(route as any);
+      router.navigate(route as any);
     }
   };
 

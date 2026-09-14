@@ -21,7 +21,7 @@ const CommunityCard: React.FC<CommunityCardProps> = ({ community, onPress, onJoi
     <TouchableOpacity
       style={styles.communityCard}
       activeOpacity={0.9}
-      onPress={() => router.push(`/community/${community.id}` as any)}
+      onPress={() => router.navigate(`/community/${community.id}` as any)}
     >
       {/* Avatar + flag */}
       <View style={styles.avatarOuter}>

@@ -37,7 +37,7 @@ const TimetableScreen = () => {
           <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
         </TouchableOpacity>
         <AppText style={styles.headerTitle}>My Timetable</AppText>
-        <TouchableOpacity style={styles.iconBtn} onPress={() => router.push('/space/settings')}>
+        <TouchableOpacity style={styles.iconBtn} onPress={() => router.push('/settings')}>
           <ProsettingIcon width={28} height={28} color={COLORS.textDark} />
         </TouchableOpacity>
       </View>

@@ -1,11 +1,13 @@
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { CourseMediaProps } from '@/types/video';
+import { getYoutubeId, getYoutubeThumbnail } from '@/utils/youtube';
+import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
 import { Asset } from 'expo-asset';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as VideoThumbnails from 'expo-video-thumbnails';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -13,6 +15,7 @@ import {
   StyleSheet,
   View
 } from 'react-native';
+import CustomYouTubePlayer from '@/components/ui/CustomYouTubePlayer';
 
 async function resolveVideoUri(videoUrl: string | number): Promise<string> {
   if (typeof videoUrl === 'string') return videoUrl;
@@ -38,6 +41,16 @@ function CourseMediaThumb({
 
   useEffect(() => {
     if (propThumb || !videoUrl) return;
+
+    // Direct YouTube thumbnail handling
+    if (typeof videoUrl === 'string') {
+      const ytThumb = getYoutubeThumbnail(videoUrl);
+      if (ytThumb) {
+        setLocalThumb(ytThumb);
+        setThumbLoading(false);
+        return;
+      }
+    }
 
     let cancelled = false;
     const task = InteractionManager.runAfterInteractions(async () => {
@@ -72,14 +85,23 @@ function CourseMediaThumb({
     };
   }, [videoUrl, propThumb]);
 
+  const isYt = typeof videoUrl === 'string' && !!getYoutubeId(videoUrl);
+
   return (
     <View style={styles.thumbContainer}>
       {localThumb ? (
-        <Image
-          source={{ uri: localThumb }}
-          style={StyleSheet.absoluteFillObject}
-          resizeMode="cover"
-        />
+        <>
+          <Image
+            source={{ uri: localThumb }}
+            style={StyleSheet.absoluteFillObject}
+            resizeMode="cover"
+          />
+          {isYt && (
+            <View style={styles.ytBadge} pointerEvents="none">
+              <Ionicons name="logo-youtube" size={24} color="#FF0000" />
+            </View>
+          )}
+        </>
       ) : (
         <View style={styles.thumbFallback}>
           {thumbLoading
@@ -91,6 +113,8 @@ function CourseMediaThumb({
     </View>
   );
 }
+
+
 
 function CourseMediaPlayer({ videoUrl, height, onVideoEnd }: { videoUrl: string | number, height?: number, onVideoEnd?: () => void }) {
   const [resolvedUri, setResolvedUri] = useState<string | null>(null);
@@ -184,7 +208,17 @@ function CourseMediaPlayer({ videoUrl, height, onVideoEnd }: { videoUrl: string 
 }
 
 const CourseMedia: React.FC<CourseMediaProps & { onVideoEnd?: () => void }> = ({ videoUrl, fullWidth, thumbnailUri, height, onVideoEnd }) => {
+  const ytId = typeof videoUrl === 'string' ? getYoutubeId(videoUrl) : null;
+  const isFocused = useIsFocused();
+
   if (fullWidth && videoUrl) {
+    if (ytId) {
+      return (
+        <View style={[styles.fullWidthContainer, height ? { aspectRatio: undefined, height } : { aspectRatio: 16 / 9 }]}>
+          <CustomYouTubePlayer videoId={ytId} height={height} onVideoEnd={onVideoEnd} isActive={isFocused} mode="course" />
+        </View>
+      );
+    }
     return <CourseMediaPlayer videoUrl={videoUrl} height={height} onVideoEnd={onVideoEnd} />;
   }
 
@@ -199,6 +233,16 @@ const styles = StyleSheet.create({
     aspectRatio: 16 / 9,
     backgroundColor: COLORS.primary,
     overflow: 'hidden',
+    position: 'relative',
+  },
+  ytBadge: {
+    position: 'absolute',
+    bottom: 8,
+    right: 8,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 6,
   },
   thumbFallback: {
     flex: 1,
@@ -216,6 +260,7 @@ const styles = StyleSheet.create({
     aspectRatio: 16 / 9,
     backgroundColor: COLORS.primary,
     position: 'relative',
+    overflow: 'hidden',
   },
   fullWidthMedia: {
     width: '100%',

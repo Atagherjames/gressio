@@ -4,9 +4,9 @@ import AppText from '@/components/ui/AppText';
 import HeroGradient from '@/components/ui/HeroGradient';
 import COLORS from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
 
 import { getCoursesRequest } from '@/api/routes/courses';
@@ -36,15 +36,20 @@ const Index = () => {
     fetchMyCourses();
   }, []);
 
-  const handleBack = () => {
-    if (activeTab === 'index') {
-      router.navigate('/');
-    } else if (activeTab) {
-      router.navigate(`/(tabs)/${activeTab}` as any);
-    } else {
-      router.back();
-    }
-  };
+  const handleBack = useCallback(() => {
+    router.navigate('/(tabs)/material/student');
+  }, [router]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        handleBack();
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [handleBack])
+  );
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
@@ -95,7 +100,7 @@ const Index = () => {
         <View style={styles.content}>
           <View style={styles.topicsHeader}>
             <AppText style={styles.topicsTitle}>COURSES</AppText>
-            <TouchableOpacity style={styles.addCourseBtn} onPress={() => router.push('/(tabs)/add-course')}>
+            <TouchableOpacity style={styles.addCourseBtn} onPress={() => router.navigate('/(tabs)/add-course')}>
               <AppText style={styles.addCourseBtnText}>+ add course</AppText>
             </TouchableOpacity>
           </View>
@@ -109,11 +114,12 @@ const Index = () => {
               <TouchableOpacity
                 key={course.id}
                 style={styles.courseCard}
-                onPress={() => router.push({
+                onPress={() => router.navigate({
                   pathname: '/(tabs)/course-outline',
                   params: {
                     courseId: course.id,
                     title: encodeURIComponent(course.title),
+                    from: '/(tabs)/courses'
                   }
                 } as any)}
                 activeOpacity={0.7}

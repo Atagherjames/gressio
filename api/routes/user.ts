@@ -147,3 +147,8 @@ export const updateStudyProfileRequest = async (payload: {
   const { data } = await apiClient.patch('/users/study-profile', payload);
   return data;
 };
+
+export const deleteAccountRequest = async () => {
+  const { data } = await apiClient.delete('/users/account');
+  return data;
+};

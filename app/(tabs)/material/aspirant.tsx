@@ -93,7 +93,7 @@ const Index = () => {
                   setSelectedFeature(item.label);
                   setComingSoonVisible(true);
                 } else {
-                  router.push(item.route as any);
+                  router.navigate(item.route as any);
                 }
               }}
             >
@@ -116,7 +116,7 @@ const Index = () => {
           <AppText style={styles.allCoursesTitle}>For you</AppText>
           {/* <TouchableOpacity
             style={styles.seeAllBtnContainer}
-            onPress={() => router.push('/(tabs)/material/all-courses')}
+            onPress={() => router.navigate('/(tabs)/material/all-courses')}
           >
             <AppText style={styles.seeAllBtnText}>See all</AppText>
           </TouchableOpacity> */}

@@ -43,7 +43,7 @@ export default function Cart() {
       clearCart();
       setPaymentConfig(null);
       setIsCheckingOut(false);
-      router.push('/(tabs)/(marketplace)/payment-success');
+      router.navigate('/(tabs)/(marketplace)/payment-success');
     } catch (error: any) {
       Burnt.toast({ title: 'Payment Failed', message: error.response?.data?.message || 'Payment verification failed', preset: 'error' });
       setIsCheckingOut(false);
@@ -106,7 +106,7 @@ export default function Cart() {
                   </View>
 
                   <View style={styles.cartItemActions}>
-                    <TouchableOpacity style={styles.viewProductBtn} onPress={() => router.push({ pathname: '/(tabs)/(marketplace)/details', params: { id: item.id } })}>
+                    <TouchableOpacity style={styles.viewProductBtn} onPress={() => router.navigate({ pathname: '/(tabs)/(marketplace)/details', params: { id: item.id } })}>
                       <AppText style={styles.viewProductText}>View Product</AppText>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.removeProductBtn} onPress={() => removeFromCart(item.id)}>

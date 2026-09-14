@@ -72,7 +72,7 @@ const FindCourse = () => {
             price={`₦${course.price.toLocaleString()}`}
             duration={`${course.lessonsCount || 0} Lessons`}
             thumbnailUrl={course.thumbnailUrl}
-            onPress={() => router.push({
+            onPress={() => router.navigate({
               pathname: '/(tabs)/material/paid-details/[id]',
               params: { id: course.id, owned: 'false' }
             })}

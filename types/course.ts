@@ -11,4 +11,5 @@ export interface HorizontalCourseCardProps {
 
 export type CourseCardComponentProps = BaseCourseCardProps & { 
   fullWidth?: boolean;
+  onPress?: () => void;
 };

@@ -1,14 +1,18 @@
+import { deleteAccountRequest } from '@/api/routes/user';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import TermsModal from '@/components/TermsModal';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { useAuth } from '@/hooks/ctx';
+import { toast } from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+  Alert,
   Image,
+  Linking,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -24,17 +28,72 @@ const ProfileSettingsScreen: React.FC = () => {
   const [termsVisible, setTermsVisible] = useState(false);
   const router = useRouter();
 
+  const handleEditProfile = () => {
+    router.push("/edit-profile");
+  };
+
+  const goBack = () => {
+    router.back();
+  };
+
   const handleSignOut = async () => {
     try {
       setLoading(true);
       await logout();
+      router.replace('/(auth)/login' as any);
+    } catch {
+      router.replace('/(auth)/login' as any);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete Account',
+      'Are you sure you want to delete your account?\n\nIn accordance with Google Play data protection rules, your profile and content will be deactivated immediately and permanently purged after a 30-day grace period. You can cancel this deletion at any time within 30 days simply by logging back in.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Schedule Deletion',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setLoading(true);
+              await deleteAccountRequest();
+              toast({
+                title: 'Account Deletion Scheduled',
+                message: 'Your account will be permanently deleted after 30 days.',
+                preset: 'done',
+              });
+              await logout();
+              router.replace('/(auth)/login' as any);
+            } catch (err: any) {
+              Alert.alert('Error', err?.response?.data?.message || 'Failed to process account deletion. Please contact support.');
+            } finally {
+              setLoading(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleOpenUrl = async (url: string) => {
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (supported) {
+        await Linking.openURL(url);
+      } else {
+        setTermsVisible(true);
+      }
+    } catch {
+      setTermsVisible(true);
+    }
+  };
+
   const displayName = user?.username || user?.identifier?.split('@')[0] || 'JOHNSON SARAH';
-  const displayEmail = user?.identifier || 'johnsonsarah@gmail.com';
+  const displayEmail = user?.identifier || '';
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
@@ -42,7 +101,14 @@ const ProfileSettingsScreen: React.FC = () => {
       <Spinner visible={loading} color={COLORS.primary} />
 
       {/* Top bar */}
-      <AppHeader title="PROFILE" />
+      <AppHeader
+        title="PROFILE"
+        left={
+          <TouchableOpacity onPress={goBack}>
+            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView
         style={styles.scroll}
@@ -74,7 +140,7 @@ const ProfileSettingsScreen: React.FC = () => {
               <AppText style={styles.headerName}>{displayName}</AppText>
               <AppText style={styles.headerEmail}>{displayEmail}</AppText>
 
-              <TouchableOpacity style={styles.editButton} onPress={() => router.push("/(tabs)/edit-profile")}>
+              <TouchableOpacity style={styles.editButton} onPress={handleEditProfile}>
                 <AppText style={styles.editButtonText}>EDIT</AppText>
               </TouchableOpacity>
             </View>
@@ -85,25 +151,52 @@ const ProfileSettingsScreen: React.FC = () => {
         <View style={styles.card}>
           {/* Account */}
           <AppText style={styles.sectionTitle}>Account</AppText>
-          <SettingsRow icon="person-circle-outline" label="Edit profile" onPress={() => router.push("/(tabs)/edit-profile")} />
+          <SettingsRow icon="person-circle-outline" label="Edit profile" onPress={handleEditProfile} />
           {/* <SettingsRow icon="shield-checkmark-outline" label="Security" />
           <SettingsRow icon="lock-closed-outline" label="Privacy" /> */}
 
           {/* Support & About */}
           <AppText style={styles.sectionTitle}>Support & About</AppText>
-          {/* <SettingsRow icon="card-outline" label="My Subscription" />
-          <SettingsRow icon="help-circle-outline" label="Help & Support" /> */}
-          <SettingsRow icon="document-text-outline" label="Terms and Policies" onPress={() => setTermsVisible(true)} />
-
-          {/* Cache & cellular */}
-          {/* <AppText style={styles.sectionTitle}>Cache & cellular</AppText>
-          <SettingsRow icon="trash-outline" label="Free up space" />
-          <SettingsRow icon="cellular-outline" label="Data Saver" /> */}
+          {/* <SettingsRow
+            icon="shield-checkmark-outline"
+            label="Privacy Policy"
+            onPress={() => handleOpenUrl(LEGAL_LINKS.PRIVACY_POLICY)}
+          />
+          <SettingsRow
+            icon="document-text-outline"
+            label="Terms of Service"
+            onPress={() => handleOpenUrl(LEGAL_LINKS.TERMS_OF_SERVICE)}
+          />
+          <SettingsRow
+            icon="reader-outline"
+            label="Content Guidelines"
+            onPress={() => handleOpenUrl(LEGAL_LINKS.CONTENT_POLICY)}
+          /> */}
+          <SettingsRow
+            icon="document-text-outline"
+            label="Terms and Policies"
+            onPress={() => setTermsVisible(true)}
+          />
 
           {/* Actions */}
           <AppText style={styles.sectionTitle}>Actions</AppText>
           <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
             <AppText style={styles.signOutText}>SIGN OUT</AppText>
+          </TouchableOpacity>
+
+          {/* Danger Zone */}
+          {/* <AppText style={[styles.sectionTitle, { color: COLORS.red, marginTop: 20 }]}>
+            Danger Zone
+          </AppText> */}
+          <TouchableOpacity
+            style={styles.deleteAccountButton}
+            onPress={handleDeleteAccount}
+            activeOpacity={0.8}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Ionicons name="trash-outline" size={16} color="#DC2626" style={{ marginRight: 6 }} />
+              <AppText style={styles.deleteAccountText}>DELETE ACCOUNT</AppText>
+            </View>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -248,6 +341,22 @@ const styles = StyleSheet.create({
   },
   signOutText: {
     color: COLORS.primary,
+    fontWeight: '700',
+    fontSize: 14,
+    letterSpacing: 0.5,
+  },
+  deleteAccountButton: {
+    marginTop: 8,
+    backgroundColor: '#FEE2E2',
+    borderColor: '#FCA5A5',
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteAccountText: {
+    color: '#DC2626',
     fontWeight: '700',
     fontSize: 14,
     letterSpacing: 0.5,

@@ -74,11 +74,7 @@ const Index: React.FC = () => {
   };
 
   const goBack = () => {
-    if (storeActiveTab === 'index') {
-      router.navigate('/');
-    } else {
-      router.navigate(`/(tabs)/${storeActiveTab}` as any);
-    }
+    router.back();
   };
 
   const handleSave = async () => {

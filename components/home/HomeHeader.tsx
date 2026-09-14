@@ -35,7 +35,7 @@ export default function HomeHeader() {
       <TouchableOpacity
         style={styles.leftSection}
         activeOpacity={0.8}
-        onPress={() => router.push('/(tabs)/space/settings')}
+        onPress={() => router.navigate('/(tabs)/space/settings')}
       >
         {user?.profileImage ? (
           <Image
@@ -50,7 +50,7 @@ export default function HomeHeader() {
       <TouchableOpacity
         style={styles.bellButton}
         activeOpacity={0.8}
-        onPress={() => router.push('/(tabs)/notification' as any)}
+        onPress={() => router.navigate('/(tabs)/notification' as any)}
       >
         <Ionicons name="notifications" size={28} color={COLORS.primary} />
         {notificationCount > 0 && (

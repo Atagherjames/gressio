@@ -5,9 +5,9 @@ import Avatar from '@/components/ui/Avatar';
 import COLORS from '@/constants/colors';
 import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, BackHandler, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { getCourseByIdRequest } from '@/api/routes/courses';
 import { useTabStore } from '@/store/tabStore';
@@ -40,15 +40,20 @@ const Index = () => {
     fetchCourseDetails();
   }, [courseId]);
 
-  const handleBack = () => {
-    if (activeTab === 'index') {
-      router.navigate('/');
-    } else if (activeTab) {
-      router.navigate(`/(tabs)/${activeTab}` as any);
-    } else {
-      router.back();
-    }
-  };
+  const handleBack = useCallback(() => {
+    router.navigate('/(tabs)/courses');
+  }, [router]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        handleBack();
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [handleBack])
+  );
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
@@ -72,7 +77,7 @@ const Index = () => {
         <View style={[styles.heroBanner, { backgroundColor: COLORS.darkPurple, overflow: 'hidden' }]}>
           <View style={styles.heroOverlay}>
             <View style={styles.levelBadge}>
-              <AppText style={styles.levelBadgeText}>100L</AppText>
+              <AppText style={styles.levelBadgeText}>{user?.level || '100L'}</AppText>
             </View>
             <AppText style={styles.courseCode}>{courseData?.category || 'COURSE'}</AppText>
             <AppText style={styles.courseTitle}>{courseData?.title || (title ? decodeURIComponent(title as string) : 'Course Outline')}</AppText>
@@ -83,7 +88,7 @@ const Index = () => {
         <View style={styles.content}>
           <View style={styles.topicsHeader}>
             <AppText style={styles.topicsTitle}>TOPICS</AppText>
-            <TouchableOpacity style={styles.addCourseBtn} onPress={() => router.push(`/(tabs)/add-course?courseId=${courseId}`)}>
+            <TouchableOpacity style={styles.addCourseBtn} onPress={() => router.navigate(`/(tabs)/add-course?courseId=${courseId}`)}>
               <AppText style={styles.addCourseBtnText}>+ add course outline</AppText>
             </TouchableOpacity>
           </View>
@@ -100,14 +105,16 @@ const Index = () => {
                 style={styles.topicCard}
                 activeOpacity={0.7}
                 onPress={() => {
-                  router.push({
+                  router.navigate({
                     pathname: '/(tabs)/material/details/[id]',
                     params: {
                       id: lesson.id,
                       courseId: courseId as string,
                       videoUrl: lesson.videoUrl ? encodeURIComponent(lesson.videoUrl) : '',
                       title: encodeURIComponent(lesson.title),
-                      description: encodeURIComponent(lesson.description || '')
+                      description: encodeURIComponent(lesson.description || ''),
+                      pdfUrl: lesson.pdfUrl ? encodeURIComponent(lesson.pdfUrl) : '',
+                      from: '/(tabs)/course-outline'
                     },
                   });
                 }}
@@ -124,7 +131,7 @@ const Index = () => {
               <AppText style={{ color: COLORS.grey }}>No topics found for this course.</AppText>
             </View>
           ) : null}
-          {/* Scrollable Bottom Button */}
+          {/* Scrollable Bottom Button - Temporarily commented out
           {courseData?.pdfUrl && (
             <View style={styles.bottomBtnContainer}>
               <TouchableOpacity style={styles.downloadBtn}>
@@ -132,6 +139,7 @@ const Index = () => {
               </TouchableOpacity>
             </View>
           )}
+          */}
         </View>
       </ScrollView>
     </ScreenWrapper>

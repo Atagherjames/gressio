@@ -18,14 +18,13 @@ export const SHARED_SCREENS = [
     '(advert)',
     'news/index',
     'news/[id]',
-    'edit-profile',
     '(marketplace)',
     'studyai',
     'downloads',
     'courses',
     'answer-pq',
     'add-course',
-    'course-outline'
+    'course-outline',
 ];
 
 export const PAGES_TO_HIDE_TAB_BAR = [

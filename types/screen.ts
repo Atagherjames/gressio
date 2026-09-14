@@ -1,6 +1,9 @@
 import { UserRole } from '@/store/auth';
 import type { ReactNode } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import type {
+  ImageStyle,
+  StyleProp, ViewStyle
+} from 'react-native';
 
 export interface QuestionOption {
   id: string;
@@ -43,6 +46,17 @@ export interface Community {
   coverImage?: any;
   isJoined?: boolean;
 }
+
+export interface AvatarProps {
+  uri?: string | null;
+  source?: any;
+  size?: number;
+  iconSize?: number;
+  style?: StyleProp<ImageStyle & ViewStyle>;
+  backgroundColor?: string;
+  iconColor?: string;
+}
+
 
 export interface CommunityCardProps {
   community: Community;

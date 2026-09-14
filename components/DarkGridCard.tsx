@@ -31,7 +31,7 @@ const DarkCardGrid = () => {
       setSelectedFeature(item.label);
       setComingSoonVisible(true);
     } else {
-      router.push(item.route as any);
+      router.navigate(item.route as any);
     }
   };
 

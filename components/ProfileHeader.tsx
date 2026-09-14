@@ -54,7 +54,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         <View style={styles.actions}>
           <TouchableOpacity
             style={styles.messageBtn}
-            onPress={onMessagePress || (() => router.push({ pathname: '/notification', params: { tab: 'message' } }))}
+            onPress={onMessagePress || (() => router.navigate({ pathname: '/notification', params: { tab: 'message' } }))}
           >
             <AppText style={styles.btnMessageText}>MESSAGE</AppText>
           </TouchableOpacity>

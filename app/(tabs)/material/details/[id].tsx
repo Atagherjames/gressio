@@ -5,12 +5,15 @@ import AppText from '@/components/ui/AppText';
 import VideoPlayerCard from '@/components/VideoPlayerCard';
 import COLORS from '@/constants/colors';
 import { COURSE_VIDEOS } from '@/constants/mockData';
-import { useGetCourses, useGetCourseById, useUpdateLessonProgress } from '@/hooks/useCourses';
+import { useGetCourseById, useGetCourses, useUpdateLessonProgress } from '@/hooks/useCourses';
+import { toast } from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
-import { router, useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
+  BackHandler,
   FlatList,
   Image,
   ScrollView,
@@ -19,8 +22,9 @@ import {
   View,
 } from 'react-native';
 
+import { getSecureItem, saveSecureItem } from '@/hooks/function';
 import { useVideoThumbnail } from '@/hooks/useVideoThumbnail';
-import { ActivityIndicator } from 'react-native';
+import { documentDirectory, downloadAsync } from 'expo-file-system/legacy';
 
 const TAB_BAR_HEIGHT = 90;
 
@@ -30,35 +34,36 @@ const RelatedTopicCard = ({ item }: { item: any }) => {
   const displayImage = thumbnailUri || item.thumbnailUrl;
 
   return (
-    <TouchableOpacity 
+    <TouchableOpacity
       style={styles.relatedCard}
       activeOpacity={0.8}
       onPress={() => {
-        router.push({
+        router.navigate({
           pathname: '/(tabs)/material/details/[id]',
-          params: { 
-            id: item.id.toString(), 
+          params: {
+            id: item.id.toString(),
             courseId: item.courseId?.toString() || '',
             title: encodeURIComponent(item.title),
             videoUrl: encodeURIComponent(item.videoUrl),
             description: encodeURIComponent(item.description),
-            pdfUrl: encodeURIComponent(item.pdfUrl)
+            pdfUrl: encodeURIComponent(item.pdfUrl),
+            from: item.courseId ? '/(tabs)/course-outline' : '/(tabs)/material/student'
           }
         });
       }}
     >
       {displayImage ? (
-        <Image 
-          source={{ uri: displayImage }} 
-          style={styles.relatedImagePlaceholder} 
-          resizeMode="cover" 
+        <Image
+          source={{ uri: displayImage }}
+          style={styles.relatedImagePlaceholder}
+          resizeMode="cover"
         />
       ) : (
         <View style={[styles.relatedImagePlaceholder, { alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.greyLightest }]}>
           {thumbLoading ? (
-             <ActivityIndicator color={COLORS.primary} size="small" />
+            <ActivityIndicator color={COLORS.primary} size="small" />
           ) : (
-             <Ionicons name="film-outline" size={24} color={COLORS.grey} />
+            <Ionicons name="film-outline" size={24} color={COLORS.grey} />
           )}
         </View>
       )}
@@ -76,12 +81,14 @@ const RelatedTopicCard = ({ item }: { item: any }) => {
 };
 
 const Index = () => {
-  const { id, courseId, videoUrl, title, description, pdfUrl } = useLocalSearchParams();
+  const { id, courseId, videoUrl, title, description, pdfUrl, from } = useLocalSearchParams();
   const isFocused = useIsFocused();
   const { data: courses } = useGetCourses();
-  const { data: currentCourse } = useGetCourseById((courseId as string) || '');
+  const activeCourseId = (courseId as string) || (id as string) || '';
+  const { data: currentCourse } = useGetCourseById(activeCourseId);
   const { mutateAsync: updateProgress } = useUpdateLessonProgress();
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   // Dynamically compute related topics (excluding current course)
   const relatedTopics = (courses || [])
@@ -116,31 +123,138 @@ const Index = () => {
   // To play the video cards in the horizontal list
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
 
-  const localVideoUrl = videoUrl ? decodeURIComponent(videoUrl as string) : null;
-  const localTitle = title ? decodeURIComponent(title as string) : 'Course Lesson';
-  const localDescription = description ? decodeURIComponent(description as string) : 'No description provided for this lesson.';
-  const localPdfUrl = pdfUrl ? decodeURIComponent(pdfUrl as string) : null;
+  const matchedCourse = (courses || []).find((c: any) => c.id?.toString() === id?.toString() || c.id?.toString() === courseId?.toString());
+  const resolvedPdfUrl = pdfUrl
+    ? decodeURIComponent(pdfUrl as string)
+    : (currentCourse?.pdfUrl || matchedCourse?.pdfUrl || (currentCourse?.lessons?.find((l: any) => l.id === id)?.pdfUrl) || null);
+
+  const localVideoUrl = videoUrl ? decodeURIComponent(videoUrl as string) : (matchedCourse?.previewVideoUrl || currentCourse?.previewVideoUrl || null);
+  const localTitle = title ? decodeURIComponent(title as string) : (matchedCourse?.title || currentCourse?.title || 'Course Lesson');
+  const localDescription = description ? decodeURIComponent(description as string) : (matchedCourse?.description || currentCourse?.description || 'Step into the exciting world of Science with us! Explore how innovation and curiosity shape the future.\n\n👉 What\'s Inside:\n• Quick tour of top science departments\n• Real-life lab moments & student experiences\n• Tips for thriving as a science major\n\nDownload Gressio App to stay updated on lecture notes, campus news, and events.');
+  const localPdfUrl = resolvedPdfUrl;
 
   const handleStepPress = (stepLabel: string) => {
     console.log('step pressed:', stepLabel);
   };
 
   const handleAskQuestion = () => {
-    router.push({
+    router.navigate({
       pathname: '/(tabs)/material/ask/[id]',
       params: { id: id as string, courseId: id as string, title: localTitle },
     });
   };
 
+  const handleCourseBack = useCallback(() => {
+    if (from) {
+      if (typeof from === 'string' && from.includes('course-outline')) {
+        router.navigate({
+          pathname: '/(tabs)/course-outline',
+          params: { courseId: (courseId || id) as string, title: encodeURIComponent(localTitle) }
+        } as any);
+        return;
+      }
+      router.navigate(from as any);
+      return;
+    }
+    if (courseId) {
+      router.navigate({
+        pathname: '/(tabs)/course-outline',
+        params: { courseId: courseId as string, title: encodeURIComponent(localTitle) }
+      } as any);
+      return;
+    }
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.navigate('/(tabs)/material/student');
+    }
+  }, [from, courseId, id, localTitle]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        if (isDescriptionOpen) {
+          setIsDescriptionOpen(false);
+          return true;
+        }
+        handleCourseBack();
+        return true;
+      };
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [isDescriptionOpen, handleCourseBack])
+  );
+
+  const handleDownload = async () => {
+    const targetUrl = resolvedPdfUrl || 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+    try {
+      setIsDownloading(true);
+
+      const extensionMatch = targetUrl.match(/\.([a-zA-Z0-9]+)(?:[\?#]|$)/);
+      const extension = extensionMatch ? extensionMatch[1] : 'pdf';
+
+      // Extract original uploaded file name from the URL if available
+      let extractedFileName = '';
+      try {
+        const cleanUrl = targetUrl.split('?')[0].split('#')[0];
+        const lastSegment = cleanUrl.substring(cleanUrl.lastIndexOf('/') + 1);
+        if (lastSegment && !lastSegment.toLowerCase().includes('dummy') && lastSegment.includes('.')) {
+          extractedFileName = decodeURIComponent(lastSegment);
+        }
+      } catch (e) {
+        console.warn('Could not parse filename from URL:', e);
+      }
+
+      const displayTitle = extractedFileName || `${localTitle}.${extension}`;
+      const safeFsName = `${(extractedFileName || localTitle).replace(/[^a-z0-9._-]/gi, '_').toLowerCase()}`;
+      const fileName = safeFsName.endsWith(`.${extension}`) ? safeFsName : `${safeFsName}.${extension}`;
+      const fileUri = `${documentDirectory}${fileName}`;
+
+      const downloadResult = await downloadAsync(targetUrl, fileUri);
+
+      if (downloadResult.status === 200) {
+        const existingDownloads = (await getSecureItem<any[]>('downloaded_materials')) || [];
+
+        const isAlreadyDownloaded = existingDownloads.some(item => item.id === id);
+        if (!isAlreadyDownloaded) {
+          const newDownload = {
+            id: id,
+            courseId: courseId || '',
+            category: currentCourse?.category || matchedCourse?.category || 'Science',
+            code: currentCourse?.courseCode || matchedCourse?.courseCode || 'DOC',
+            title: displayTitle,
+            extension: extension,
+            uri: downloadResult.uri,
+            date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          };
+          await saveSecureItem('downloaded_materials', [...existingDownloads, newDownload]);
+        }
+
+        toast({ title: 'Success', message: 'Material downloaded successfully. You can find it in the Downloads tab.', preset: 'done' });
+      } else {
+        toast({ title: 'Error', message: 'Failed to download the material.', preset: 'error' });
+      }
+    } catch (error) {
+      console.error('Download error:', error);
+      toast({ title: 'Error', message: 'An error occurred while downloading.', preset: 'error' });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
-
-      {/* Header - Only visible when description is closed */}
       {!isDescriptionOpen && (
         <AppHeader
           title="Course"
           isGradient
+          left={
+            <TouchableOpacity onPress={handleCourseBack} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+            </TouchableOpacity>
+          }
         />
       )}
 
@@ -214,9 +328,9 @@ const Index = () => {
                     item={item}
                     isActive={false}
                     onActivate={() => {
-                      router.push({
+                      router.navigate({
                         pathname: '/(tabs)/material/details/[id]',
-                        params: { id: item.id.toString(), videoUrl: encodeURIComponent(item.source), title: encodeURIComponent(item.title) }
+                        params: { id: item.id.toString(), videoUrl: encodeURIComponent(item.source), title: encodeURIComponent(item.title), from: '/(tabs)/material/student' }
                       });
                     }}
                   />
@@ -231,7 +345,7 @@ const Index = () => {
                 <AppText style={styles.titleBarText}>Title:   {localTitle}</AppText>
               </View>
 
-              {/* Stepper row - Temporarily commented out to reduce complexity
+              {/* Stepper row - Temporarily commented out
               <View style={{ backgroundColor: COLORS.white, paddingVertical: 10 }}>
                 <ScrollView
                   horizontal
@@ -275,25 +389,25 @@ const Index = () => {
 
               {/* Description Modal Card */}
               <View style={styles.descModalCard}>
-                <View style={styles.modalHeaderRow}>
-                  <AppText style={styles.modalTitle}>THE WORLD OF SCIENCE</AppText>
-                  <TouchableOpacity
-                    style={styles.closeIconBtn}
-                    onPress={() => setIsDescriptionOpen(false)}
-                  >
-                    <Ionicons name="close-circle" size={24} color={COLORS.primary} />
-                  </TouchableOpacity>
-                </View>
+                <TouchableOpacity
+                  style={styles.closeIconBtn}
+                  onPress={() => setIsDescriptionOpen(false)}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons name="close-circle" size={24} color={COLORS.textDark} />
+                </TouchableOpacity>
 
                 <AppText style={styles.modalText}>
                   {localDescription}
                 </AppText>
 
-                {localPdfUrl && (
-                  <TouchableOpacity style={styles.downloadBtn}>
-                    <AppText style={styles.downloadBtnText}>DOWNLOAD MATERIAL</AppText>
-                  </TouchableOpacity>
-                )}
+                <TouchableOpacity style={styles.downloadBtn} onPress={handleDownload} disabled={isDownloading}>
+                  {isDownloading ? (
+                    <ActivityIndicator color={COLORS.white} size="small" />
+                  ) : (
+                    <AppText style={styles.downloadBtnText}>DOWNLOAD PDF</AppText>
+                  )}
+                </TouchableOpacity>
               </View>
 
             </View>
@@ -309,7 +423,7 @@ const Index = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.bottomActionBtn}
-            onPress={() => router.push({ pathname: '/(tabs)/answer-pq', params: { topic: localTitle } })}
+            onPress={() => router.navigate({ pathname: '/(tabs)/answer-pq', params: { topic: localTitle } })}
           >
             <AppText style={styles.bottomActionBtnText}>ANSWER PQ</AppText>
           </TouchableOpacity>
@@ -346,21 +460,16 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   descriptionBtn: {
-    width: 309,
-    height: 20,
-    borderRadius: 8,
     backgroundColor: COLORS.blue,
-    flexDirection: 'row',
+    paddingVertical: 14,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    opacity: 1,
     marginTop: 10,
-    paddingHorizontal: 10,
   },
   descriptionBtnText: {
     color: COLORS.white,
-    fontWeight: '800',
+    fontWeight: 'bold',
     fontSize: 14,
   },
   relatedHeaderRow: {
@@ -489,16 +598,14 @@ const styles = StyleSheet.create({
   },
   descModalCard: {
     backgroundColor: COLORS.blueLighterOverlay,
-    marginHorizontal: 25,
-    marginTop: 20,
-    borderRadius: 8,
-    padding: 10,
-    gap: 15,
+    marginHorizontal: 20,
+    marginTop: 16,
+    borderRadius: 12,
+    padding: 16,
+    position: 'relative',
   },
   modalHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    display: 'none',
   },
   modalTitle: {
     fontSize: 16,
@@ -506,13 +613,20 @@ const styles = StyleSheet.create({
     color: COLORS.textDark,
   },
   closeIconBtn: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    zIndex: 10,
     padding: 4,
   },
   modalText: {
     fontSize: 12,
-    color: COLORS.textMedium,
+    color: COLORS.textDark,
     lineHeight: 18,
     marginBottom: 16,
+    paddingRight: 28,
+    textAlign: 'left',
+    alignSelf: 'stretch',
   },
   downloadBtn: {
     backgroundColor: COLORS.bluePurple,

@@ -1,4 +1,5 @@
 import filterOptions from '@/assets/data/filterOptions.json';
+import ComingSoonModal from '@/components/ComingSoonModal';
 import AspirantCard from '@/components/icons/AspirantCard';
 import OthersCard from '@/components/icons/OthersCard';
 import StudentCard from '@/components/icons/StudentCard';
@@ -9,7 +10,6 @@ import Avatar from '@/components/ui/Avatar';
 import CustomInput from '@/components/ui/CustomInput';
 import DropdownSelector from '@/components/ui/DropdownSelector';
 import COLORS from '@/constants/colors';
-import { OTHERS_EMPLOYMENT_DATA, OTHERS_GOAL_DATA, OTHERS_INTEREST_DATA } from '@/constants/dropdownData';
 import { useUpdateStudyProfile } from '@/hooks/useUser';
 import { useAuthStore } from '@/store/auth';
 import { jambRegSchema } from '@/utils/schemas';
@@ -25,6 +25,8 @@ const { width } = Dimensions.get('window');
 const Index = () => {
   const router = useRouter();
   const [activeCard, setActiveCard] = useState<string | null>(null);
+  const [comingSoonVisible, setComingSoonVisible] = useState(false);
+  const [selectedFeature, setSelectedFeature] = useState('');
 
   // Loading State
   const [isLoadingOptions, setIsLoadingOptions] = useState(true);
@@ -148,6 +150,9 @@ const Index = () => {
       <AppHeader
         title="STUDY"
         isGradient
+        left={
+          <View></View>
+        }
         right={
           <View style={styles.avatarContainer}>
             <Avatar uri={user?.profileImage} size={32} />
@@ -248,32 +253,38 @@ const Index = () => {
               />
 
               <View style={styles.rowGroup}>
-                <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
-                  <AppText style={styles.label}>FACULTY</AppText>
-                  <CustomInput
-                    placeholder="FALCULTY OF VET. MEDICINE"
+                <View style={{ flex: 1, marginRight: 8 }}>
+                  <DropdownSelector
+                    label="FACULTY"
+                    placeholder="FACULTY OF ART"
+                    data={filterOptions.FACULTIES || []}
                     value={studentFaculty}
-                    onChangeText={setStudentFaculty}
+                    onSelect={setStudentFaculty}
+                    title="Select Faculty"
                   />
                 </View>
 
-                <View style={[styles.inputGroup, { flex: 1, marginLeft: 8 }]}>
-                  <AppText style={styles.label}>DEPARTMENT</AppText>
-                  <CustomInput
+                <View style={{ flex: 1, marginLeft: 8 }}>
+                  <DropdownSelector
+                    label="DEPARTMENT"
                     placeholder="VET. MEDICINE"
+                    data={filterOptions.DEPARTMENTS || []}
                     value={studentDepartment}
-                    onChangeText={setStudentDepartment}
+                    onSelect={setStudentDepartment}
+                    title="Select Department"
                   />
                 </View>
               </View>
 
               <View style={styles.rowGroup}>
-                <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
-                  <AppText style={styles.label}>LEVEL</AppText>
-                  <CustomInput
+                <View style={{ flex: 1, marginRight: 8 }}>
+                  <DropdownSelector
+                    label="LEVEL"
                     placeholder="500L"
+                    data={['100L', '200L', '300L', '400L', '500L', '600L', '700L']}
                     value={studentLevel}
-                    onChangeText={setStudentLevel}
+                    onSelect={setStudentLevel}
+                    title="Select Level"
                   />
                 </View>
 
@@ -311,6 +322,17 @@ const Index = () => {
 
         {/* Others Card */}
         <View style={styles.cardContainer}>
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => {
+              setSelectedFeature('Others Category');
+              setComingSoonVisible(true);
+            }}
+            style={styles.svgWrapper}
+          >
+            <OthersCard width="100%" height={106} isActive={false} />
+          </TouchableOpacity>
+          {/*
           <TouchableOpacity activeOpacity={0.9} onPress={() => setActiveCard(activeCard === 'others' ? null : 'others')} style={styles.svgWrapper}>
             <OthersCard width="100%" height={106} isActive={activeCard === 'others'} />
           </TouchableOpacity>
@@ -364,8 +386,15 @@ const Index = () => {
               </TouchableOpacity>
             </View>
           )}
+          */}
         </View>
       </KeyboardAwareScrollView>
+
+      <ComingSoonModal
+        visible={comingSoonVisible}
+        onClose={() => setComingSoonVisible(false)}
+        title={selectedFeature}
+      />
     </ScreenWrapper>
   );
 };

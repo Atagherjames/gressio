@@ -10,7 +10,7 @@ import Svg, { Defs, Rect } from 'react-native-svg';
 
 import { ClipsHeaderProps } from '@/types/clips';
 
-const ClipsHeader = ({ onCreatePress }: ClipsHeaderProps = {}) => {
+const ClipsHeader = ({ onCreatePress, activeTab = 'for_you', onTabPress }: ClipsHeaderProps = {}) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -24,25 +24,28 @@ const ClipsHeader = ({ onCreatePress }: ClipsHeaderProps = {}) => {
       </Svg>
 
       <TouchableOpacity 
-        style={[styles.topTab, styles.topTabActive]} 
-        onPress={() => router.push('/(tabs)')}
+        style={[styles.topTab, activeTab === 'for_you' ? styles.topTabActive : styles.topTabInactive]} 
+        onPress={() => onTabPress?.('for_you')}
       >
-        <AppText style={styles.topTabTextActive}>For you</AppText>
+        <AppText style={activeTab === 'for_you' ? styles.topTabTextActive : styles.topTabTextInactive}>For you</AppText>
         <Ionicons name="home" size={14} color={COLORS.black} style={styles.tabIcon} />
       </TouchableOpacity>
 
       <TouchableOpacity 
-        style={[styles.topTab, styles.topTabInactive]}
-        onPress={() => router.push('/(tabs)/notification?tab=message')}
+        style={[styles.topTab, activeTab === 'friend' ? styles.topTabActive : styles.topTabInactive]} 
+        onPress={() => onTabPress?.('friend')}
       >
-        <AppText style={styles.topTabTextInactive}>Inbox</AppText>
-        <Ionicons name="bookmark" size={14} color={COLORS.black} style={styles.tabIcon} />
+        <AppText style={activeTab === 'friend' ? styles.topTabTextActive : styles.topTabTextInactive}>Friend</AppText>
+        <Ionicons name="people" size={14} color={COLORS.black} style={styles.tabIcon} />
       </TouchableOpacity>
 
-      {/* <TouchableOpacity style={[styles.topTab, styles.topTabInactive]}>
-        <AppText style={styles.topTabTextInactive}>Explore</AppText>
-        <Ionicons name="grid" size={14} color={COLORS.black} style={styles.tabIcon} />
-      </TouchableOpacity> */}
+      <TouchableOpacity 
+        style={[styles.topTab, activeTab === 'inbox' ? styles.topTabActive : styles.topTabInactive]}
+        onPress={() => onTabPress?.('inbox')}
+      >
+        <AppText style={activeTab === 'inbox' ? styles.topTabTextActive : styles.topTabTextInactive}>Inbox</AppText>
+        <Ionicons name="bookmark" size={14} color={COLORS.black} style={styles.tabIcon} />
+      </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.createBtn}

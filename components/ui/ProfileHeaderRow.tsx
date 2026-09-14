@@ -52,7 +52,7 @@ const ProfileHeaderRow: React.FC<ProfileHeaderRowProps> = ({ isOwnProfile = true
       <View style={{ flex: 1 }} />
       <View style={{ position: 'relative' }}>
         {isTabsSpaceScreen ? (
-          <TouchableOpacity onPress={() => router.push('/space/settings')}>
+          <TouchableOpacity onPress={() => router.navigate('/settings')}>
             <ProfileSettingIcon width={24} height={24} />
           </TouchableOpacity>
         ) : isOwnProfile ? (
@@ -67,7 +67,7 @@ const ProfileHeaderRow: React.FC<ProfileHeaderRowProps> = ({ isOwnProfile = true
             onClose={() => setShowDropdown(false)}
             onNavigate={(routeStr) => {
               setShowDropdown(false);
-              router.push(routeStr as any);
+              router.navigate(routeStr as any);
             }}
           />
         )}

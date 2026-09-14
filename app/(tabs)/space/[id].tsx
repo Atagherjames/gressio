@@ -6,6 +6,7 @@ import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { useNote, useUpdateNote } from '@/hooks/useSpace';
+import { useFileUpload } from '@/hooks/useFileUpload';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -44,11 +45,28 @@ const NoteDetail = () => {
   const [tags, setTags] = useState('');
   const [showTitleModal, setShowTitleModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [coverImage, setCoverImage] = useState('');
+  const [isImageModalVisible, setIsImageModalVisible] = useState(false);
+
+  const { pickImage, uploadFile, isUploading } = useFileUpload({
+    folderPath: 'NOTES',
+    showSuccessToast: true,
+  });
+
+  const handlePickImage = async () => {
+    const file = await pickImage([16, 9], false);
+    if (!file) return;
+    const url = await uploadFile(file.fileUri, file.fileName, file.fileExt, file.mimeType);
+    if (url) {
+      setCoverImage(url);
+    }
+  };
 
   useEffect(() => {
     if (note) {
       setTitle(note.title);
       setTags((note.tags || []).join(', '));
+      setCoverImage(note.coverImage || '');
 
       let parsedChecklist: { text: string; checked: boolean }[] = [];
       let isJsonChecklist = false;
@@ -106,6 +124,7 @@ const NoteDetail = () => {
       type: title.trim(),
       content: contentToSave,
       tags: tags.split(',').map(t => t.trim()).filter(Boolean),
+      coverImage: coverImage,
     };
 
     updateNote({ id: noteId, payload }, {
@@ -160,7 +179,7 @@ const NoteDetail = () => {
         </View>
 
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <Spinner visible={isPending} color={COLORS.purpleDark} />
+          <Spinner visible={isPending || isUploading} color={COLORS.purpleDark} />
 
           {/* Title Row */}
           <View style={styles.titleRow}>
@@ -180,9 +199,11 @@ const NoteDetail = () => {
           </View>
 
           {/* Cover Image */}
-          {note?.coverImage ? (
+          {coverImage ? (
             <View style={styles.imageCard}>
-              <Image source={{ uri: note?.coverImage }} style={styles.image} resizeMode="cover" />
+              <TouchableOpacity activeOpacity={0.9} onPress={() => !isEditing && setIsImageModalVisible(true)}>
+                <Image source={{ uri: coverImage }} style={styles.image} resizeMode="cover" />
+              </TouchableOpacity>
               {!isEditing && (
                 <TouchableOpacity style={styles.fabWrapper} onPress={() => setIsEditing(true)} activeOpacity={0.8}>
                   <View style={styles.fabCircle}>
@@ -190,8 +211,22 @@ const NoteDetail = () => {
                   </View>
                 </TouchableOpacity>
               )}
+              {isEditing && (
+                <TouchableOpacity style={styles.changeImageOverlay} onPress={handlePickImage} activeOpacity={0.8}>
+                  <View style={styles.fabCircle}>
+                    <Ionicons name="camera" size={24} color={COLORS.purpleDark} />
+                  </View>
+                </TouchableOpacity>
+              )}
             </View>
-          ) : null}
+          ) : (
+            isEditing && (
+              <TouchableOpacity style={styles.addImageBtn} onPress={handlePickImage}>
+                <Ionicons name="image-outline" size={24} color={COLORS.primary} />
+                <AppText style={styles.addImageText}>Add Cover Image</AppText>
+              </TouchableOpacity>
+            )
+          )}
 
           {/* Content Body */}
           {isEditing && !isChecklist ? (
@@ -238,7 +273,7 @@ const NoteDetail = () => {
       </KeyboardAvoidingView>
 
       {/* Global FAB for editing if there is no cover image */}
-      {!note?.coverImage && !isEditing && (
+      {!coverImage && !isEditing && (
         <TouchableOpacity style={styles.globalFab} onPress={() => setIsEditing(true)} activeOpacity={0.8}>
           <View style={styles.fabCircle}>
             <Ionicons name="pencil" size={24} color={COLORS.purpleDark} />
@@ -280,6 +315,27 @@ const NoteDetail = () => {
           </View>
         </TouchableOpacity>
       </Modal>
+
+      <Modal
+        visible={isImageModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsImageModalVisible(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' }}>
+          <TouchableOpacity 
+            style={{ position: 'absolute', top: 50, right: 20, zIndex: 10 }} 
+            onPress={() => setIsImageModalVisible(false)}
+          >
+            <Ionicons name="close" size={32} color={COLORS.white} />
+          </TouchableOpacity>
+          <Image 
+            source={{ uri: coverImage }} 
+            style={{ width: '100%', height: '80%' }} 
+            resizeMode="contain" 
+          />
+        </View>
+      </Modal>
     </ScreenWrapper>
   );
 };
@@ -310,7 +366,7 @@ const styles = StyleSheet.create({
   scroll: { backgroundColor: COLORS.milky },
   scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
   imageCard: { borderRadius: 12, overflow: 'hidden', backgroundColor: COLORS.greyBg, marginBottom: 16 },
-  image: { width: '100%', height: 180 },
+  image: { width: '100%', aspectRatio: 16/9 },
   fabWrapper: { position: 'absolute', bottom: -1, right: -1, padding: 12 },
   globalFab: { position: 'absolute', bottom: 30, right: 20, zIndex: 10 },
   fabCircle: { width: 50, height: 50, borderRadius: 25, backgroundColor: COLORS.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 6 },
@@ -323,6 +379,9 @@ const styles = StyleSheet.create({
   tagText: { fontSize: 11, fontFamily: FONTS.opensan },
   tagPrimary: { backgroundColor: COLORS.tagBg },
   tagPrimaryText: { color: COLORS.tagText, fontWeight: '600' },
+  changeImageOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.3)', alignItems: 'center', justifyContent: 'center' },
+  addImageBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.white, borderRadius: 12, paddingVertical: 16, marginBottom: 16, borderStyle: 'dashed', borderWidth: 1, borderColor: '#D1D5DB' },
+  addImageText: { marginLeft: 8, fontSize: 14, fontFamily: FONTS.opensan, color: COLORS.primary, fontWeight: '600' },
 });
 
 export default NoteDetail;

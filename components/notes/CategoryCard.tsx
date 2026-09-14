@@ -20,7 +20,7 @@ const CategoryCard = ({ item }: CategoryCardProps) => {
     <TouchableOpacity
       style={[styles.noteCard, { backgroundColor: item.bg }]}
       activeOpacity={0.9}
-      onPress={() => item.screen && router.push(item.screen as any)}
+      onPress={() => item.screen && router.navigate(item.screen as any)}
     >
       <View style={styles.noteCardLeft}>
         <View style={styles.noteIconCircle}>{item.icon}</View>

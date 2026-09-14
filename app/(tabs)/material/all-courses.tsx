@@ -5,9 +5,10 @@ import COLORS from '@/constants/colors';
 import { useGetCoursesInfinite } from '@/hooks/useCourses';
 import { useAuthStore } from '@/store/auth';
 import { fmtTime, formatViews } from '@/utils/format';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useMemo } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { ActivityIndicator, BackHandler, FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const AllCoursesScreen = () => {
   const { user } = useAuthStore();
@@ -27,14 +28,27 @@ const AllCoursesScreen = () => {
     return data.pages.flatMap((page) => page.data);
   }, [data]);
 
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        router.navigate('/(tabs)/material/student');
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [router])
+  );
+
   const handleActivate = useCallback((item: any) => {
-    router.push({
+    router.navigate({
       pathname: '/(tabs)/material/details/[id]',
       params: {
         id: String(item.id),
         videoUrl: item.previewVideoUrl ? encodeURIComponent(item.previewVideoUrl) : '',
         title: item.title ? encodeURIComponent(item.title) : '',
-        description: item.description ? encodeURIComponent(item.description) : ''
+        description: item.description ? encodeURIComponent(item.description) : '',
+        pdfUrl: item.pdfUrl ? encodeURIComponent(item.pdfUrl) : '',
+        from: '/(tabs)/material/all-courses'
       },
     });
   }, [router]);
@@ -62,7 +76,18 @@ const AllCoursesScreen = () => {
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
-      <AppHeader title="All Courses" />
+      <AppHeader
+        title="All Courses"
+        isGradient
+        left={
+          <TouchableOpacity
+            onPress={() => router.navigate('/(tabs)/material/student')}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+          </TouchableOpacity>
+        }
+      />
 
       {isLoading ? (
         <View style={styles.center}>
@@ -96,8 +121,9 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   listContent: {
-    paddingVertical: 20,
-    alignItems: 'center' // Center the cards horizontally
+    paddingTop: 80,
+    paddingBottom: 40,
+    alignItems: 'center'
   },
   cardContainer: {
     marginBottom: 20,

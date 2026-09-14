@@ -16,7 +16,7 @@ const QUICK_ACTIONS = [
   { id: 'opportunity', title: 'Opportunity', icon: OpportunityIcon, route: '', comingSoon: true },
   { id: 'studyai', title: 'Study AI', icon: StudyAIIcon, route: '/(tabs)/studyai', comingSoon: true },
   { id: 'chat', title: 'Chat', icon: ChatIcon, route: '/(tabs)/space/chats', comingSoon: true },
-  { id: 'advertize', title: 'Advertize', icon: AdvertIcon, route: '/(tabs)/(advert)/main', comingSoon: false },
+  { id: 'advertize', title: 'Advertize', icon: AdvertIcon, route: '/(tabs)/(advert)/main', comingSoon: true },
   { id: 'task', title: 'Task', icon: TaskEventIcon, route: '/(tabs)/space/timetable', comingSoon: false },
   { id: 'event', title: 'Event', icon: TaskEventIcon, route: '/(tabs)/space/add-event', comingSoon: false },
   { id: 'explore', title: 'Explore', icon: ExploreIcon, route: '/(tabs)/community', comingSoon: true },
@@ -31,7 +31,7 @@ export default function QuickActions() {
       setSelectedFeature(item.title);
       setComingSoonVisible(true);
     } else {
-      router.push(item.route as any);
+      router.navigate(item.route as any);
     }
   };
 

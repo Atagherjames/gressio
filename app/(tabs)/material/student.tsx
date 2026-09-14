@@ -12,7 +12,7 @@ import { useGetStudentStats } from '@/hooks/useUserStats';
 import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
 const TAB_BAR_HEIGHT = 90;
 
@@ -25,9 +25,9 @@ const Index = () => {
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
 
   const handleActivate = useCallback((id: number) => {
-    router.push({
+    router.navigate({
       pathname: '/(tabs)/material/details/[id]',
-      params: { id: String(id) },
+      params: { id: String(id), from: '/(tabs)/material/student' },
     });
   }, [router]);
 
@@ -80,16 +80,22 @@ const Index = () => {
           />
         </View>
         <DarkCardGrid />
-        <View style={styles.allCoursesRow}>
-          <AppText style={styles.allCoursesTitle}>For you</AppText>
-          {/* <TouchableOpacity 
-            style={styles.seeAllBtnContainer}
-            onPress={() => router.push('/(tabs)/material/all-courses')}
-          >
-            <AppText style={styles.seeAllBtnText}>See all</AppText>
-          </TouchableOpacity> */}
-        </View>
-        <CourseVideoList courses={courses} activeVideoId={activeVideoId} />
+        {courses && courses.length > 0 && (
+          <>
+            <View style={styles.allCoursesRow}>
+              <AppText style={styles.allCoursesTitle}>For you</AppText>
+              {courses.length > 1 && (
+                <TouchableOpacity
+                  style={styles.seeAllBtnContainer}
+                  onPress={() => router.navigate('/(tabs)/material/all-courses')}
+                >
+                  <AppText style={styles.seeAllBtnText}>See all</AppText>
+                </TouchableOpacity>
+              )}
+            </View>
+            <CourseVideoList courses={courses} activeVideoId={activeVideoId} />
+          </>
+        )}
       </ScrollView>
     </ScreenWrapper>
   );

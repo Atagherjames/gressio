@@ -6,8 +6,8 @@ export const getTrendsFeedRequest = async (page: number = 1) => {
   return data.data;
 };
 
-export const getClipsFeedRequest = async (page: number = 1) => {
-  const { data } = await apiClient.get('/posts/clips', { params: { page } });
+export const getClipsFeedRequest = async (page: number = 1, feedType: string = 'for_you', sessionStartedAt?: string) => {
+  const { data } = await apiClient.get('/posts/clips', { params: { page, feedType, sessionStartedAt } });
   return data.data;
 };
 
@@ -43,6 +43,16 @@ export const deletePostRequest = async (postId: string) => {
   return data;
 };
 
+export const updatePostRequest = async (postId: string, payload: { title?: string; description?: string }) => {
+  const { data } = await apiClient.patch(`/posts/${postId}`, payload);
+  return data;
+};
+
+export const reportPostRequest = async (postId: string, payload: { reason: string; details?: string }) => {
+  const { data } = await apiClient.post(`/posts/${postId}/report`, payload);
+  return data;
+};
+
 export const likePostRequest = async (postId: string) => {
   const { data } = await apiClient.post(`/posts/${postId}/like`);
   return data;
@@ -50,6 +60,11 @@ export const likePostRequest = async (postId: string) => {
 
 export const savePostRequest = async (postId: string) => {
   const { data } = await apiClient.post(`/posts/${postId}/save`);
+  return data;
+};
+
+export const markPostAsSeenRequest = async (postId: string) => {
+  const { data } = await apiClient.post(`/posts/${postId}/view`);
   return data;
 };
 

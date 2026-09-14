@@ -79,7 +79,10 @@ export default function Index() {
 
 
       {/* Back Button */}
-      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={() => router.canGoBack() ? router.back() : router.navigate('/(tabs)/material')}
+      >
         <View style={styles.backButtonCircle}>
           <Ionicons name="chevron-back" size={24} color={COLORS.white} />
         </View>
@@ -148,7 +151,7 @@ export default function Index() {
                   <TouchableOpacity
                     style={[styles.actionBtn, { backgroundColor: isLocked ? '#D1D5DB' : COLORS.blue }]}
                     disabled={isLocked}
-                    onPress={() => router.push({
+                    onPress={() => router.navigate({
                       pathname: '/(tabs)/material/details/[id]',
                       params: {
                         id: lesson.id,
@@ -157,6 +160,7 @@ export default function Index() {
                         title: encodeURIComponent(lesson.title || ''),
                         description: encodeURIComponent(lesson.description || course?.description || ''),
                         pdfUrl: lesson.pdfUrl ? encodeURIComponent(lesson.pdfUrl) : '',
+                        from: `/(tabs)/material/paid-details/${id}`,
                       }
                     })}
                   >
@@ -190,7 +194,7 @@ export default function Index() {
             onPress={() => {
               if (course?.lessons && course.lessons.length > 0) {
                 const firstLesson = course.lessons[0];
-                router.push({
+                router.navigate({
                   pathname: '/(tabs)/material/details/[id]',
                   params: {
                     id: firstLesson.id,
@@ -199,6 +203,7 @@ export default function Index() {
                     title: encodeURIComponent(firstLesson.title || ''),
                     description: encodeURIComponent(firstLesson.description || course?.description || ''),
                     pdfUrl: firstLesson.pdfUrl ? encodeURIComponent(firstLesson.pdfUrl) : '',
+                    from: `/(tabs)/material/paid-details/${id}`,
                   }
                 });
               }

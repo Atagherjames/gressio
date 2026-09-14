@@ -5,13 +5,13 @@ import CreateClipSheet from '@/components/community/CreateClipSheet';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppText from '@/components/ui/AppText';
 import COLORS from '@/constants/colors';
-import { useClipsFeed } from '@/hooks/usePost';
+import { useClipsFeed, useMarkPostAsSeen } from '@/hooks/usePost';
 import { Ionicons } from '@expo/vector-icons';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useIsFocused } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Dimensions, StyleSheet, TouchableOpacity, View, ViewToken } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Spinner from 'react-native-loading-spinner-overlay';
@@ -26,24 +26,44 @@ const Index = () => {
   const [feedHeight, setFeedHeight] = useState(SCREEN_HEIGHT);
   const isFocused = useIsFocused();
 
+  const [activeTab, setActiveTab] = useState<'for_you' | 'friend'>('for_you');
+  const [sessionStartedAt, setSessionStartedAt] = useState(() => new Date().toISOString());
+  const { mutate: markPostAsSeen } = useMarkPostAsSeen();
+
   const {
     data: clipsPages,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
     isLoading,
-  } = useClipsFeed();
+    refetch,
+  } = useClipsFeed(activeTab, sessionStartedAt);
 
   const clips = clipsPages?.pages.flatMap((p) => p?.data || p) ?? [];
+
 
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: ViewToken[] }) => {
       if (viewableItems.length > 0) {
-        setActiveIndex(viewableItems[0].index ?? 0);
+        const nextIdx = viewableItems[0].index ?? 0;
+        setActiveIndex(nextIdx);
       }
     },
     []
   );
+
+  // Forgiving View Tracking Algorithm
+  // Only mark a video as seen if the user watches it for at least 3 seconds
+  useEffect(() => {
+    const currentClipId = clips[activeIndex]?.id;
+    if (!currentClipId) return;
+
+    const timer = setTimeout(() => {
+      markPostAsSeen(currentClipId);
+    }, 3000);
+
+    return () => clearTimeout(timer); // Cancel if they swipe away before 3 seconds
+  }, [activeIndex, clips, markPostAsSeen]);
 
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
 
@@ -70,9 +90,23 @@ const Index = () => {
         showsVerticalScrollIndicator={false}
         bottomOffset={20}
       >
-        <Spinner visible={isLoading} color={COLORS.primary} />
+        <Spinner visible={isLoading} color={COLORS.white} />
         {/* Top navigation */}
-        <ClipsHeader onCreatePress={() => setIsCreateSheetVisible(true)} />
+        <ClipsHeader
+          activeTab={activeTab}
+          onTabPress={(tab) => {
+            if (tab === 'inbox') {
+              router.navigate('/(tabs)/notification?tab=message');
+            } else if (tab === activeTab) {
+              setSessionStartedAt(new Date().toISOString()); // Restart session
+              refetch(); // Refresh feed on active tab click
+            } else {
+              setSessionStartedAt(new Date().toISOString()); // Restart session for new tab
+              setActiveTab(tab as 'for_you' | 'friend');
+            }
+          }}
+          onCreatePress={() => setIsCreateSheetVisible(true)}
+        />
 
         {/* Clip feed */}
         <View

@@ -1,9 +1,9 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import AppText from './AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import AppText from './AppText';
 
 interface NormalPillProps {
   text: string;

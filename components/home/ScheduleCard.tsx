@@ -71,7 +71,7 @@ export default function ScheduleCard() {
           )}
         </View>
 
-        <TouchableOpacity activeOpacity={0.8} onPress={() => router.push('/(tabs)/space/add-event')}>
+        <TouchableOpacity activeOpacity={0.8} onPress={() => router.navigate('/(tabs)/space/add-event')}>
           <AppText style={styles.actionText}>
             {hasTasks ? 'VIEW TIMELINE' : '+ CREATE SCHEDULE'}
           </AppText>

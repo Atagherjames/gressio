@@ -1,17 +1,8 @@
 import COLORS from '@/constants/colors';
+import { AvatarProps } from '@/types/screen';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Image, ImageStyle, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-
-interface AvatarProps {
-  uri?: string | null;
-  source?: any;
-  size?: number;
-  iconSize?: number;
-  style?: StyleProp<ImageStyle & ViewStyle>;
-  backgroundColor?: string;
-  iconColor?: string;
-}
+import { Image, StyleSheet, View } from 'react-native';
 
 const Avatar: React.FC<AvatarProps> = ({
   uri,

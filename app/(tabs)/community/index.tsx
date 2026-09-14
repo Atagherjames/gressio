@@ -70,7 +70,7 @@ const Index = () => {
   } = useSideMenu();
 
   const handleOpenCommunity = (id: string) => {
-    // router.push(`/community/${id}`);
+    // router.navigate(`/community/${id}`);
   };
 
   const handleJoinCommunity = (id: string) => {
@@ -86,9 +86,9 @@ const Index = () => {
 
   const handleCreateCommunity = () => {
     if (activeTab === 'trends') {
-      router.push('/community/create-trend');
+      router.navigate('/community/create-trend');
     } else {
-      router.push('/community/create');
+      router.navigate('/community/create');
     }
   };
 

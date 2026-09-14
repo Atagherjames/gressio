@@ -1,12 +1,10 @@
-import React, { useState } from 'react';
-import { View, TouchableOpacity, Modal, FlatList, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import AppText from './AppText';
 import COLORS from '@/constants/colors';
 import { FONTS } from '@/constants/font';
 import { DropdownSelectorProps } from '@/types/ui';
-
-
+import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
+import { FlatList, Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import AppText from './AppText';
 
 export default function DropdownSelector({
   label,
@@ -76,18 +74,18 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   selectorLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.black,
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: COLORS.primary,
     fontFamily: FONTS.opensan,
-    marginBottom: 10,
-    marginTop: 6,
+    marginBottom: 6,
+    textTransform: 'uppercase',
   },
   selectorBtn: {
     backgroundColor: COLORS.white,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 7,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -95,8 +93,8 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   selectorText: {
-    fontSize: 12,
-    color: COLORS.black,
+    fontSize: 15,
+    color: COLORS.primary,
     fontFamily: FONTS.opensan,
   },
   modalOverlay: {

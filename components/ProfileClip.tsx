@@ -23,7 +23,7 @@ const ProfileClips: React.FC<Props> = ({ clips, grid }) => {
             key={item.id} 
             style={styles.gridBox}
             activeOpacity={0.9}
-            onPress={() => router.push(`/(tabs)/clips` as any)}
+            onPress={() => router.navigate(`/(tabs)/clips` as any)}
           >
             <Image source={item.image} style={styles.gridImage} />
             <View style={styles.overlay}>
@@ -52,7 +52,7 @@ const ProfileClips: React.FC<Props> = ({ clips, grid }) => {
           key={item.id} 
           style={styles.clipBox}
           activeOpacity={0.9}
-          onPress={() => router.push(`/(tabs)/clips` as any)}
+          onPress={() => router.navigate(`/(tabs)/clips` as any)}
         >
           <Image source={item.image} style={styles.clipImage} />
           <View style={styles.overlay}>

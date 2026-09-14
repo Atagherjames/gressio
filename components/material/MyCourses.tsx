@@ -52,7 +52,7 @@ const MyCourses = ({ courses = [] }: MyCoursesProps) => {
               key={c.id}
               style={[styles.ownedCard, { backgroundColor: colors.bg }]}
               activeOpacity={0.8}
-              onPress={() => router.push({
+              onPress={() => router.navigate({
                 pathname: '/(tabs)/material/paid-details/[id]',
                 params: { id: c.id, owned: 'true' }
               })}
