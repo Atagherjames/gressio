@@ -16,6 +16,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   backgroundColor,
   titleColor,
   left,
+  showBack = true,
   isGradient,
   rightContainerStyle,
 }) => {
@@ -29,7 +30,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     }
   };
 
-  const defaultLeft = (
+  const defaultLeft = showBack ? (
     <TouchableOpacity onPress={handleBack} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
       <Ionicons
         name="arrow-back"
@@ -37,7 +38,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
         color={titleColor || (backgroundColor && backgroundColor !== 'transparent' && !isGradient ? COLORS.black : COLORS.white)}
       />
     </TouchableOpacity>
-  );
+  ) : null;
 
   return (
     <View
@@ -59,7 +60,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
 
       {/* Left: custom if provided, else default back icon */}
       <View style={styles.leftContainer}>
-        {left ?? defaultLeft}
+        {left !== undefined ? left : defaultLeft}
       </View>
 
       {/* Center: title */}

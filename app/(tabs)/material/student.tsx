@@ -10,9 +10,10 @@ import COLORS from '@/constants/colors';
 import { useGetCourses } from '@/hooks/useCourses';
 import { useGetStudentStats } from '@/hooks/useUserStats';
 import { useAuthStore } from '@/store/auth';
+import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
 const TAB_BAR_HEIGHT = 90;
 
@@ -23,6 +24,17 @@ const Index = () => {
   const router = useRouter();
 
   const [activeVideoId, setActiveVideoId] = useState<number | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        router.navigate('/(tabs)');
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [router])
+  );
 
   const handleActivate = useCallback((id: number) => {
     router.navigate({
@@ -41,6 +53,7 @@ const Index = () => {
       <AppHeader
         title="STUDY"
         isGradient
+        showBack={false}
         right={
           <View style={styles.avatarContainer}>
             <Avatar uri={user?.profileImage} size={32} />

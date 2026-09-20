@@ -5,17 +5,17 @@ import {
   createPostRequest,
   deletePostCommentRequest,
   deletePostRequest,
-  updatePostRequest,
-  reportPostRequest,
   getClipsFeedRequest,
   getCommunityPostsRequest,
   getPostCommentsRequest,
   getPostRequest,
-  getUserFeedRequest,
   getTrendsFeedRequest,
+  getUserFeedRequest,
   likePostRequest,
-  savePostRequest,
   markPostAsSeenRequest,
+  reportPostRequest,
+  savePostRequest,
+  updatePostRequest,
 } from '../api/routes/posts';
 
 const PAGE_SIZE = 10;
@@ -108,6 +108,43 @@ export const usePostComments = (postId: string) => {
 
 // ─── Add comment ──────────────────────────────────────────────────────────────
 
+// ─── Cache update helper (in-place across all feeds without refetching) ───────
+const updatePostAcrossCaches = (
+  queryClient: any,
+  postId: string,
+  updater: (post: any) => any,
+) => {
+  const updateInfinitePages = (oldData: any) => {
+    if (!oldData || !Array.isArray(oldData.pages)) return oldData;
+    return {
+      ...oldData,
+      pages: oldData.pages.map((page: any) => {
+        if (Array.isArray(page)) {
+          return page.map((item: any) => (item?.id === postId ? updater(item) : item));
+        }
+        if (page && Array.isArray(page.data)) {
+          return {
+            ...page,
+            data: page.data.map((item: any) => (item?.id === postId ? updater(item) : item)),
+          };
+        }
+        return page;
+      }),
+    };
+  };
+
+  queryClient.setQueriesData({ queryKey: ['clipsFeed'] }, updateInfinitePages);
+  queryClient.setQueriesData({ queryKey: ['trendsFeed'] }, updateInfinitePages);
+  queryClient.setQueriesData({ queryKey: ['communityPosts'] }, updateInfinitePages);
+  queryClient.setQueriesData({ queryKey: ['userFeed'] }, updateInfinitePages);
+  queryClient.setQueriesData({ queryKey: ['post', postId] }, (oldPost: any) => {
+    if (!oldPost || oldPost.id !== postId) return oldPost;
+    return updater(oldPost);
+  });
+};
+
+// ─── Add comment ──────────────────────────────────────────────────────────────
+
 export const useAddComment = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -116,10 +153,12 @@ export const useAddComment = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['post', variables.postId, 'comments'] });
       queryClient.invalidateQueries({ queryKey: ['post', variables.postId] });
-      queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
-      queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
-      queryClient.invalidateQueries({ queryKey: ['userFeed'] });
-      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
+
+      // Optimistically increment commentCount in place across all feeds
+      updatePostAcrossCaches(queryClient, variables.postId, (item) => ({
+        ...item,
+        commentCount: (item.commentCount || 0) + 1,
+      }));
     },
     onError: (error: any) => {
       Burnt.toast({ title: 'Error', message: error?.message || 'Failed to add comment', preset: 'error', duration: 3 });
@@ -137,10 +176,12 @@ export const useDeleteComment = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['post', variables.postId, 'comments'] });
       queryClient.invalidateQueries({ queryKey: ['post', variables.postId] });
-      queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
-      queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
-      queryClient.invalidateQueries({ queryKey: ['userFeed'] });
-      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
+
+      // Optimistically decrement commentCount in place across all feeds
+      updatePostAcrossCaches(queryClient, variables.postId, (item) => ({
+        ...item,
+        commentCount: Math.max(0, (item.commentCount || 1) - 1),
+      }));
     },
     onError: (error: any) => {
       Burnt.toast({ title: 'Error', message: error?.message || 'Failed to delete comment', preset: 'error', duration: 3 });
@@ -240,14 +281,39 @@ export const useLikePost = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (postId: string) => likePostRequest(postId),
-    onSuccess: (data, postId) => {
-      queryClient.invalidateQueries({ queryKey: ['trendsFeed'] });
-      queryClient.invalidateQueries({ queryKey: ['clipsFeed'] });
-      queryClient.invalidateQueries({ queryKey: ['userFeed'] });
-      queryClient.invalidateQueries({ queryKey: ['post', postId] });
-      queryClient.invalidateQueries({ queryKey: ['communityPosts'] });
+    onMutate: async (postId: string) => {
+      // Optimistically update like count and liked state across all feeds
+      updatePostAcrossCaches(queryClient, postId, (item) => {
+        const wasLiked = !!item.isLiked;
+        const currentCount = item.likeCount ?? 0;
+        return {
+          ...item,
+          isLiked: !wasLiked,
+          likeCount: wasLiked ? Math.max(0, currentCount - 1) : currentCount + 1,
+        };
+      });
     },
-    onError: (error: any) => {
+    onSuccess: (data: any, postId: string) => {
+      // If server returned the updated likeCount, sync it into the cache
+      if (data && typeof data.likeCount === 'number') {
+        updatePostAcrossCaches(queryClient, postId, (item) => ({
+          ...item,
+          isLiked: typeof data.liked === 'boolean' ? data.liked : item.isLiked,
+          likeCount: data.likeCount,
+        }));
+      }
+    },
+    onError: (error: any, postId: string) => {
+      // Revert on error
+      updatePostAcrossCaches(queryClient, postId, (item) => {
+        const wasLiked = !!item.isLiked;
+        const currentCount = item.likeCount ?? 0;
+        return {
+          ...item,
+          isLiked: !wasLiked,
+          likeCount: wasLiked ? Math.max(0, currentCount - 1) : currentCount + 1,
+        };
+      });
       Burnt.toast({ title: 'Error', message: error?.message || 'Failed', preset: 'error', duration: 3 });
     },
   });

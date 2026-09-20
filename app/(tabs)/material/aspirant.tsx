@@ -14,10 +14,11 @@ import { useGetCourses } from '@/hooks/useCourses';
 import { useGetStudentStats } from '@/hooks/useUserStats';
 import { useAuthStore } from '@/store/auth';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import React, { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect } from 'react-native-svg';
 
 const TAB_BAR_HEIGHT = 120;
@@ -31,6 +32,17 @@ const Index = () => {
   const [selectedFeature, setSelectedFeature] = useState('');
   const router = useRouter();
 
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        router.navigate('/(tabs)');
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [router])
+  );
+
   return (
     <ScreenWrapper bg={COLORS.milky}>
       {(coursesLoading || statsLoading) && (
@@ -40,6 +52,7 @@ const Index = () => {
       )}
       <AppHeader
         isGradient
+        showBack={false}
         rightContainerStyle={{ width: 'auto', paddingLeft: 10, alignItems: 'flex-end' }}
         right={<TouchableOpacity style={styles.headerRightBtn} onPress={() => WebBrowser.openBrowserAsync('https://efacility.jamb.gov.ng/')}>
           <AppText style={styles.headerRightText}>CHECK ADMISSION STATUS</AppText>

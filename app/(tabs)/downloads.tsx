@@ -96,7 +96,7 @@ const Index = () => {
         const contentUri = await getContentUriAsync(uri);
         await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
           data: contentUri,
-          flags: 1, // FLAG_GRANT_READ_URI_PERMISSION
+          flags: 1,
           type: mimeType,
         });
       } else {
@@ -110,7 +110,6 @@ const Index = () => {
         }
       }
     } catch (e) {
-      console.error('Error opening file:', e);
       try {
         const isAvailable = await Sharing.isAvailableAsync();
         if (isAvailable) {

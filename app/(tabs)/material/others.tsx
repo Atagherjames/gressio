@@ -7,8 +7,10 @@ import Avatar from '@/components/ui/Avatar';
 import COLORS from '@/constants/colors';
 import { useGetCourses } from '@/hooks/useCourses';
 import { useAuthStore } from '@/store/auth';
-import React from 'react';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
+import React, { useCallback } from 'react';
+import { BackHandler, Image, ScrollView, StyleSheet, View } from 'react-native';
 
 import Spinner from 'react-native-loading-spinner-overlay';
 
@@ -16,9 +18,21 @@ const TAB_BAR_HEIGHT = 90;
 
 const Index = () => {
   const { user } = useAuthStore();
+  const router = useRouter();
   const { data: courses, isLoading } = useGetCourses('OTHERS');
   const enrolledCourses = courses?.filter((c: any) => c.isEnrolled) || [];
   const hasBoughtCourses = enrolledCourses.length > 0;
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        router.navigate('/(tabs)');
+        return true;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [router])
+  );
 
   return (
     <ScreenWrapper bg={COLORS.milky}>
@@ -29,10 +43,7 @@ const Index = () => {
             <AppHeader
               title="My courses"
               isGradient
-              left={
-                <View style={{ marginLeft: 6 }}>
-                </View>
-              }
+              showBack={false}
               titleColor={COLORS.primary}
               backgroundColor={COLORS.milky}
             />

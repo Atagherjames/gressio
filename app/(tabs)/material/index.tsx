@@ -150,9 +150,7 @@ const Index = () => {
       <AppHeader
         title="STUDY"
         isGradient
-        left={
-          <View></View>
-        }
+        showBack={false}
         right={
           <View style={styles.avatarContainer}>
             <Avatar uri={user?.profileImage} size={32} />

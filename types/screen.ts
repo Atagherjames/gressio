@@ -133,6 +133,7 @@ export interface AppHeaderProps {
   backgroundColor?: string;
   titleColor?: string;
   left?: ReactNode;
+  showBack?: boolean;
   isGradient?: boolean;
   rightContainerStyle?: StyleProp<ViewStyle>;
 }
