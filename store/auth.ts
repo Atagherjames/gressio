@@ -13,6 +13,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   hasOnboarded: false,
   isLoading: true,
   token: null,
+  refreshToken: null,
   user: null,
   userRole: null,
   isGoogleLoginInProgress: false,
@@ -24,11 +25,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setHasOnboarded: (value) => set({ hasOnboarded: value }),
   setIsLoading: (value) => set({ isLoading: value }),
   setToken: (token) => set({ token }),
+  setRefreshToken: (refreshToken) => set({ refreshToken }),
   setUser: (user) => {
     set({ user });
     const state = get();
     if (state.token && user) {
-      saveSecureItem(AUTH_KEY, { token: state.token, user, role: state.userRole });
+      saveSecureItem(AUTH_KEY, { token: state.token, refreshToken: state.refreshToken, user, role: state.userRole });
     }
   },
   setUserRole: (role) => set({ userRole: role }),
@@ -40,12 +42,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       user: state.user ? { ...state.user, profession } : null,
     })),
 
-  login: async (token, user, role) => {
+  login: async (token, user, role, refreshToken) => {
     const cleanToken = token || (user as any)?.token || (user as any)?.accessToken || null;
+    const cleanRefreshToken = refreshToken || (user as any)?.refreshToken || null;
     const resolvedRole: UserRole = role ?? user?.role ?? 'user';
     try {
       await Promise.all([
-        saveSecureItem(AUTH_KEY, { token: cleanToken, user, role: resolvedRole }),
+        saveSecureItem(AUTH_KEY, { token: cleanToken, refreshToken: cleanRefreshToken, user, role: resolvedRole }),
         saveSecureItem(LAST_ACTIVITY_KEY, Date.now()),
         saveSecureItem(ONBOARDING_KEY, { hasOnboarded: true }),
       ]);
@@ -55,6 +58,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isAuthenticated: Boolean(cleanToken),
       hasOnboarded: true,
       token: cleanToken,
+      refreshToken: cleanRefreshToken,
       user,
       userRole: resolvedRole,
       isGoogleLoginInProgress: false,
@@ -79,6 +83,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({
       isAuthenticated: false,
       token: null,
+      refreshToken: null,
       user: null,
       userRole: null,
       isGoogleLoginInProgress: false,

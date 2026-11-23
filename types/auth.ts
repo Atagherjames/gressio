@@ -26,6 +26,7 @@ export interface AuthState {
   hasOnboarded: boolean;
   isLoading: boolean;
   token: string | null;
+  refreshToken: string | null;
   user: User | null;
   userRole: UserRole | null;
   isGoogleLoginInProgress: boolean;
@@ -37,6 +38,7 @@ export interface AuthState {
   setHasOnboarded: (value: boolean) => void;
   setIsLoading: (value: boolean) => void;
   setToken: (token: string | null) => void;
+  setRefreshToken: (token: string | null) => void;
   setUser: (user: User | null) => void;
   setUserRole: (role: UserRole | null) => void;
   setIsGoogleLoginInProgress: (value: boolean) => void;
@@ -45,7 +47,7 @@ export interface AuthState {
   setAuthError: (error: string | null) => void;
 
   /** Persist login data to SecureStore + update state */
-  login: (token: string, user: User, role?: UserRole) => Promise<void>;
+  login: (token: string, user: User, role?: UserRole, refreshToken?: string | null) => Promise<void>;
 
   /** Clear everything from SecureStore + reset state */
   logout: () => Promise<void>;

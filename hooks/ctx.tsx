@@ -8,6 +8,7 @@ import { useMarketplaceStore } from '@/store/marketplaceStore';
 import { AuthContextType } from '@/types/screen';
 import * as Burnt from '@/utils/toast';
 import NetInfo, { NetInfoState } from '@react-native-community/netinfo';
+import { useQueryClient } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,6 +18,7 @@ import { INACTIVITY_TIMEOUT } from '../constants/data';
 import { getSecureItem, saveSecureItem } from './function';
 import { useGoogleLogin } from './useAuth';
 import { useGoogleAuth } from './useGoogleAuth';
+import { usePushNotifications, unregisterDevicePushToken } from './usePushNotifications';
 
 export function useAuth() {
   const {
@@ -35,7 +37,11 @@ export function useAuth() {
     setAuthError,
   } = useAuthStore();
 
+  const queryClient = useQueryClient();
+
   const logout = async () => {
+    queryClient.clear();
+    await unregisterDevicePushToken();
     await useAuthStore.getState().logout();
     router.replace('/(auth)/login' as any);
   };
@@ -70,6 +76,12 @@ export const useGlobalAuthActions = () => {
 
 function SocketBridge() {
   useSocket();
+  return null;
+}
+
+function NotificationBridge() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  usePushNotifications(isAuthenticated);
   return null;
 }
 
@@ -218,6 +230,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ]);
 
         const storedToken = storedAuth?.token || (storedAuth as any)?.accessToken;
+        const storedRefreshToken = (storedAuth as any)?.refreshToken || null;
 
         if (lastActivity && Date.now() - lastActivity > INACTIVITY_TIMEOUT && storedToken) {
           Burnt.toast({
@@ -236,6 +249,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ...prev,
             isAuthenticated: true,
             token: storedToken,
+            refreshToken: storedRefreshToken,
             user: storedAuth.user ?? null,
             userRole: storedAuth.role ?? 'user',
             hasOnboarded: storedOnboarding?.hasOnboarded ?? true,
@@ -246,6 +260,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           useAuthStoreSetState((prev) => ({
             ...prev,
             isAuthenticated: false,
+            refreshToken: null,
             hasOnboarded: !!storedOnboarding?.hasOnboarded,
             isLoading: false,
             isGoogleLoginInProgress: false,
@@ -275,6 +290,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const newRole = userData.role ?? prev.userRole;
             saveSecureItem(require('@/constants/url').AUTH_KEY, {
               token: prev.token || token,
+              refreshToken: prev.refreshToken,
               user: newUser,
               role: newRole,
             });
@@ -307,7 +323,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const isAuthenticated = useAuthStore.getState().isAuthenticated;
 
-        if (error.response?.status === 401 && !isExcludedRoute && isAuthenticated) {
+        // Only trigger session expired toast if token refresh itself failed
+        if (
+          error.response?.status === 401 &&
+          (originalRequestUrl.includes('/auth/refresh') || !isAuthenticated) &&
+          !isExcludedRoute
+        ) {
           Burnt.toast({
             title: 'Session Expired',
             message: 'Your session has ended, please login.',
@@ -324,7 +345,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // ── Sign out ───────────────────────────────────────────────────────────
 
+  const queryClient = useQueryClient();
+
   const signOut = async () => {
+    queryClient.clear();
+    await unregisterDevicePushToken();
     await useAuthStore.getState().logout();
     router.replace('/login');
   };
@@ -339,6 +364,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider value={{ signInWithGoogle, signOut, isGoogleLoading }}>
       {/* SocketBridge mounts the persistent socket connection */}
       <SocketBridge />
+      <NotificationBridge />
       <View
         style={{ flex: 1 }}
         onStartShouldSetResponderCapture={() => {

@@ -1,8 +1,11 @@
 import { Toaster } from '@/components/ui/Toaster';
 import { AuthProvider } from '@/hooks/ctx';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
-import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
+import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
 import React, { useEffect } from 'react';
 import { AppState, AppStateStatus, Platform } from 'react-native';
@@ -22,11 +25,18 @@ function onAppStateChange(status: AppStateStatus) {
   }
 }
 
-const queryClient = new QueryClient({
+const asyncStoragePersister = createAsyncStoragePersister({
+  storage: AsyncStorage,
+  key: 'GRESSIO_QUERY_OFFLINE_CACHE',
+  throttleTime: 1000,
+});
+
+export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
       staleTime: 1000 * 60 * 5,
+      gcTime: 1000 * 60 * 60 * 24, // 24 hours
     },
   },
 });
@@ -42,12 +52,18 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardProvider>
           <BottomSheetModalProvider>
-            <QueryClientProvider client={queryClient}>
+            <PersistQueryClientProvider
+              client={queryClient}
+              persistOptions={{
+                persister: asyncStoragePersister,
+                maxAge: 1000 * 60 * 60 * 24, // 24 hours
+              }}
+            >
               <AuthProvider>
                 <ProtectedStack />
                 <Toaster position="top-center" />
               </AuthProvider>
-            </QueryClientProvider>
+            </PersistQueryClientProvider>
           </BottomSheetModalProvider>
         </KeyboardProvider>
       </GestureHandlerRootView>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "131390266802",
+    "project_id": "gressio-80916",
+    "storage_bucket": "gressio-80916.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131390266802:android:cfc26813a9014e726c58ab",
+        "android_client_info": {
+          "package_name": "com.gressio.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgNSeCHkdr7Ns89dYSklgpB1gDyx1yoYA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

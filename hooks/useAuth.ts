@@ -16,8 +16,9 @@ export const useLogin = () => {
     },
     onSuccess: async (data) => {
       const token = data?.data?.accessToken ?? data?.data?.token ?? data?.accessToken ?? data?.token;
+      const refreshToken = data?.data?.refreshToken ?? data?.refreshToken;
       const user = data?.data?.user ?? data?.user;
-      await useAuthStore.getState().login(token, user, user?.role);
+      await useAuthStore.getState().login(token, user, user?.role, refreshToken);
       router.replace('/(tabs)');
     },
     onError: (error: any, variables) => {
@@ -43,9 +44,10 @@ export const useRegister = () => {
     },
     onSuccess: async (data, variables) => {
       const token = data?.data?.accessToken ?? data?.data?.token ?? data?.accessToken ?? data?.token;
+      const refreshToken = data?.data?.refreshToken ?? data?.refreshToken;
       const user = data?.data?.user ?? data?.user;
       if (token) {
-        await useAuthStore.getState().login(token, user, user?.role);
+        await useAuthStore.getState().login(token, user, user?.role, refreshToken);
         router.replace('/(tabs)');
       } else {
         Burnt.toast({ title: 'Success', message: 'Registration successful! Please verify your account.', preset: 'done', duration: 3 });
@@ -71,8 +73,9 @@ export const useGoogleLogin = () => {
     },
     onSuccess: async (data) => {
       const token = data?.data?.accessToken ?? data?.data?.token ?? data?.accessToken ?? data?.token;
+      const refreshToken = data?.data?.refreshToken ?? data?.refreshToken;
       const user = data?.data?.user ?? data?.user;
-      await useAuthStore.getState().login(token, user, user?.role);
+      await useAuthStore.getState().login(token, user, user?.role, refreshToken);
       router.replace('/(tabs)');
     },
     onError: (error: any) => {

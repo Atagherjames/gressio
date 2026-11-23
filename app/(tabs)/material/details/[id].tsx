@@ -1,3 +1,4 @@
+import ComingSoonModal from '@/components/ComingSoonModal';
 import CourseMedia from '@/components/CourseMedia';
 import ScreenWrapper from '@/components/ScreenWrapper';
 import AppHeader from '@/components/ui/AppHeader';
@@ -10,7 +11,7 @@ import { toast } from '@/utils/toast';
 import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   BackHandler,
@@ -133,15 +134,14 @@ const Index = () => {
   const localDescription = description ? decodeURIComponent(description as string) : (matchedCourse?.description || currentCourse?.description || 'Step into the exciting world of Science with us! Explore how innovation and curiosity shape the future.\n\n👉 What\'s Inside:\n• Quick tour of top science departments\n• Real-life lab moments & student experiences\n• Tips for thriving as a science major\n\nDownload Gressio App to stay updated on lecture notes, campus news, and events.');
   const localPdfUrl = resolvedPdfUrl;
 
+  const [isComingSoonVisible, setIsComingSoonVisible] = useState(false);
+
   const handleStepPress = (stepLabel: string) => {
     console.log('step pressed:', stepLabel);
   };
 
   const handleAskQuestion = () => {
-    router.navigate({
-      pathname: '/(tabs)/material/ask/[id]',
-      params: { id: id as string, courseId: id as string, title: localTitle },
-    });
+    setIsComingSoonVisible(true);
   };
 
   const handleCourseBack = useCallback(() => {
@@ -401,6 +401,27 @@ const Index = () => {
                   {localDescription}
                 </AppText>
 
+                {!!resolvedPdfUrl && (
+                  <TouchableOpacity
+                    style={[styles.downloadBtn, { backgroundColor: '#ECE8FF', marginBottom: 10 }]}
+                    onPress={() => {
+                      router.push({
+                        pathname: '/document-viewer' as any,
+                        params: {
+                          uri: encodeURIComponent(resolvedPdfUrl),
+                          title: encodeURIComponent(localTitle),
+                          extension: 'pdf',
+                          from: `/(tabs)/material/details/${id}`,
+                        },
+                      });
+                    }}
+                  >
+                    <AppText style={[styles.downloadBtnText, { color: COLORS.bluePurple || '#5B4DFF' }]}>
+                      VIEW DOCUMENT
+                    </AppText>
+                  </TouchableOpacity>
+                )}
+
                 <TouchableOpacity style={styles.downloadBtn} onPress={handleDownload} disabled={isDownloading}>
                   {isDownloading ? (
                     <ActivityIndicator color={COLORS.white} size="small" />
@@ -429,6 +450,12 @@ const Index = () => {
           </TouchableOpacity>
         </View>
       )}
+
+      <ComingSoonModal
+        visible={isComingSoonVisible}
+        onClose={() => setIsComingSoonVisible(false)}
+        title="Ask Question"
+      />
     </ScreenWrapper>
   );
 };

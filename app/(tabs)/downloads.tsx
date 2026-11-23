@@ -88,7 +88,28 @@ const Index = () => {
     return '*/*';
   };
 
-  const handleOpenFile = async (uri: string) => {
+  const handleOpenFile = async (itemOrUri: any) => {
+    const uri = typeof itemOrUri === 'string' ? itemOrUri : itemOrUri?.uri || '';
+    const title = typeof itemOrUri === 'string' ? 'Document' : itemOrUri?.title || 'Document';
+    const ext = (typeof itemOrUri === 'string' ? uri.split('.').pop() : itemOrUri?.extension) || uri.split('.').pop() || '';
+    const cleanExt = ext.toLowerCase();
+
+    // Documents and Images open directly inside the app with DocumentViewer
+    const inAppExtensions = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'csv', 'jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+    if (inAppExtensions.includes(cleanExt)) {
+      router.push({
+        pathname: '/document-viewer' as any,
+        params: {
+          uri: encodeURIComponent(uri),
+          title: encodeURIComponent(title),
+          extension: cleanExt,
+          from: '/(tabs)/downloads',
+        },
+      });
+      return;
+    }
+
     try {
       const mimeType = getMimeType(uri);
 
@@ -187,7 +208,7 @@ const Index = () => {
               <PdfItem
                 key={item.id}
                 item={{ ...item, code: item.code || item.courseId || '', category: item.category || 'Science' }}
-                onOpen={() => handleOpenFile(item.uri)}
+                onOpen={() => handleOpenFile(item)}
                 onDelete={() => handleDeleteMaterial(item.id)}
               />
             ))}
@@ -210,7 +231,7 @@ const Index = () => {
               <TouchableOpacity
                 key={item.id}
                 style={isGrid ? styles.imageItemGrid : styles.imageItemList}
-                onPress={() => handleOpenFile(item.uri)}
+                onPress={() => handleOpenFile(item)}
                 onLongPress={() => handleDeleteMaterial(item.id)}
               >
                 <Image

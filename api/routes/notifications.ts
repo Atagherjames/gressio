@@ -1,4 +1,5 @@
 import apiClient from '@/api/interceptor';
+import { RegisterPushTokenPayload } from '@/types/notification';
 
 // ─── Notifications ────────────────────────────────────────────────────────
 
@@ -29,5 +30,19 @@ export const getGlobalAnnouncementRequest = async () => {
 
 export const deleteNotificationRequest = async (id: string) => {
   const { data } = await apiClient.delete(`/notifications/${id}`);
+  return data;
+};
+
+// ─── Push Tokens ──────────────────────────────────────────────────────────
+
+export const registerPushTokenRequest = async (payload: RegisterPushTokenPayload) => {
+  const { data } = await apiClient.post('/notifications/push-token', payload);
+  return data;
+};
+
+export const unregisterPushTokenRequest = async (token: string) => {
+  const { data } = await apiClient.delete('/notifications/push-token', {
+    data: { token },
+  });
   return data;
 };

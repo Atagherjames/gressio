@@ -97,6 +97,12 @@ export const verifyResetOtpRequest = async (payload: { identifier: string; otp: 
   return data;
 };
 
+export const refreshTokenRequest = async (refreshToken: string) => {
+  const { data } = await apiClient.post('/auth/refresh', { refreshToken });
+  return data;
+};
+
+
 // export const sheerIdRequest = async (payload: { verificationId: string; university?: string }) => {
 //   const { data } = await apiClient.post('/auth/sheerid', payload);
 //   return data;
